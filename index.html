@@ -3,126 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vishal Mart & Pay - Customer Dashboard</title>
+  <title>Vishal Mart & Pay - Customer Portal</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --success: #059669;
-      --danger: #dc2626;
-      --warning: #d97706;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
+    :root { --primary: #1d4ed8; --primary-dark: #1e3a8a; --success: #059669; --danger: #dc2626; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
     .app-container { width: 100%; max-width: 450px; background: var(--card); min-height: 100vh; box-shadow: 0 0 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; position: relative; padding-bottom: 72px; }
 
-    /* Top Header & Dual Wallet */
+    /* Login Screen */
+    .login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-box { background: white; width: 100%; max-width: 380px; border-radius: 22px; padding: 26px 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
+
+    /* Header & Dual Wallet */
     .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 16px 16px 24px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .brand { font-size: 17px; font-weight: 800; letter-spacing: 0.3px; }
-    .user-select { background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 5px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; outline: none; }
-    .user-select option { color: #111; }
-
+    .brand { font-size: 16px; font-weight: 800; }
+    .logout-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
     .profile-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 13px; }
     .status-badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
     .status-badge.inactive { background: #ef4444; }
-
     .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .w-card { background: rgba(255,255,255,0.14); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 12px; }
+    .w-card { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 12px; }
     .w-title { font-size: 11px; opacity: 0.9; margin-bottom: 4px; }
     .w-amt { font-size: 20px; font-weight: 800; }
     .w-sub-btn { margin-top: 6px; background: white; color: var(--primary); border: none; padding: 4px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-    /* Stats Bar */
+    /* Stats & Grid */
     .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: -14px 14px 14px; position: relative; z-index: 3; }
     .stat-box { background: white; padding: 10px 8px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
     .stat-val { font-size: 16px; font-weight: 800; color: var(--primary); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    /* Content Sections */
     .content { padding: 0 14px; flex: 1; }
-    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page { display: none; }
     .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-    /* 8-Button Action Grid */
     .sec-title { font-size: 14px; font-weight: 700; margin: 12px 0 10px; color: #1e293b; display: flex; justify-content: space-between; align-items: center; }
     .action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .act-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; transition: 0.15s; }
-    .act-item:active { transform: scale(0.96); background: #eff6ff; }
+    .act-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; }
     .act-icon { font-size: 22px; margin-bottom: 4px; display: block; }
-    .act-label { font-size: 11px; font-weight: 600; color: #334155; line-height: 1.2; }
+    .act-label { font-size: 11px; font-weight: 600; color: #334155; }
 
-    /* Cards & Forms */
-    .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+    /* UI Elements */
+    .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .field { margin-bottom: 11px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
     .input { width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; outline: none; }
-    .input:focus { border-color: var(--primary); }
     .btn { padding: 11px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: var(--primary); color: white; width: 100%; }
     .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    /* Shop Products */
     .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .prod-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; background: white; display: flex; flex-direction: column; justify-content: space-between; }
-    .prod-emoji { font-size: 32px; text-align: center; background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 8px; }
-    .prod-name { font-size: 13px; font-weight: 700; }
-    .prod-meta { font-size: 11px; color: var(--muted); margin: 4px 0; }
-    .prod-price { font-size: 14px; font-weight: 800; color: var(--primary); }
-    .bv-tag { background: #dcfce7; color: #166534; font-size: 10px; padding: 2px 6px; border-radius: 6px; font-weight: 700; }
-
-    /* Lists (Team, Passbook, Orders) */
-    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid #f1f5f9; }
+    .prod-emoji { font-size: 30px; text-align: center; background: #f8fafc; padding: 10px; border-radius: 10px; margin-bottom: 6px; }
+    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
     .list-row:last-child { border-bottom: none; }
     .row-title { font-size: 13px; font-weight: 700; }
-    .row-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .row-sub { font-size: 11px; color: var(--muted); }
 
-    /* Bottom Navigation */
+    /* Bottom Nav & Modals */
     .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; background: white; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0; z-index: 40; }
-    .nav-tab { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 0; }
+    .nav-tab { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
     .nav-tab span:first-child { font-size: 18px; }
     .nav-tab.active { color: var(--primary); }
-
-    /* Modals */
     .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
     .modal.show { display: flex; }
-    .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; animation: pop 0.2s ease; }
-    @keyframes pop { from { transform: scale(0.93); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
     .close-btn { background: #f1f5f9; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer; }
-
-    #qrcode { display: inline-block; padding: 12px; border: 2px solid #f1f5f9; border-radius: 14px; margin: 10px 0; background: white; }
+    #qrcode { display: inline-block; padding: 12px; border: 2px solid #f1f5f9; border-radius: 14px; margin: 10px 0; }
     #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
-
-    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 24px; font-size: 12px; display: none; z-index: 60; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+    .loader { position: fixed; inset: 0; background: rgba(255,255,255,0.75); z-index: 120; display: none; align-items: center; justify-content: center; font-weight: 800; color: var(--primary); font-size: 16px; }
+    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 24px; font-size: 12px; display: none; z-index: 130; white-space: nowrap; }
   </style>
 </head>
 <body>
 
-<div class="app-container">
-  <!-- HEADER & DUAL WALLET -->
+<div id="loader" class="loader">⏳ सर्वर से सिंक हो रहा है...</div>
+<div id="toast" class="toast"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-box">
+    <h2 style="text-align:center; color:var(--primary); margin-bottom:4px;">🛍️ VISHAL MART & PAY</h2>
+    <p style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:18px;">कस्टमर एवं एसोसिएट लॉगिन पोर्टल</p>
+    <form onsubmit="handleLogin(event)">
+      <div class="field">
+        <label>Member ID</label>
+        <input type="text" id="loginId" class="input" placeholder="उदा. VM101" value="VM101" required>
+      </div>
+      <div class="field">
+        <label>सुरक्षा PIN / पासवर्ड</label>
+        <input type="password" id="loginPin" class="input" placeholder="••••" value="1234" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:13px; font-size:15px;">लॉगिन करें ➔</button>
+    </form>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-container" id="mainApp" style="display:none;">
   <div class="header">
     <div class="top-bar">
       <div class="brand">🛍️ VISHAL MART & PAY</div>
-      <select id="userSelect" class="user-select" onchange="switchUser(this.value)"></select>
-    </div>
-
-    <div class="profile-strip">
       <div>
-        <strong id="uName">Sanjay Kumar Bagheli</strong> (<span id="uId">VM101</span>)<br>
-        <span style="font-size:11px; opacity:0.85;">रैंक: <b id="uRank">Star Leader</b></span>
+        <button class="logout-btn" onclick="syncServer()">🔄 Sync</button>
+        <button class="logout-btn" onclick="logout()">Logout</button>
       </div>
+    </div>
+    <div class="profile-strip">
+      <div><strong id="uName"></strong> (<span id="uId"></span>)</div>
       <span id="uStatus" class="status-badge">ACTIVE</span>
     </div>
-
     <div class="wallet-grid">
       <div class="w-card">
         <div class="w-title">🛒 Shopping / QR Wallet</div>
@@ -137,140 +129,68 @@
     </div>
   </div>
 
-  <!-- QUICK STATS -->
   <div class="stats-row">
-    <div class="stat-box">
-      <div class="stat-val" id="statDirect">0</div>
-      <div class="stat-lbl">डायरेक्ट टीम</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-val" id="statTeam">0</div>
-      <div class="stat-lbl">कुल डाउनलाइन</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-val" id="statBV">0</div>
-      <div class="stat-lbl">कुल पर्सनल BV</div>
-    </div>
+    <div class="stat-box"><div class="stat-val" id="statDirect">0</div><div class="stat-lbl">डायरेक्ट टीम</div></div>
+    <div class="stat-box"><div class="stat-val" id="statTeam">0</div><div class="stat-lbl">कुल डाउनलाइन</div></div>
+    <div class="stat-box"><div class="stat-val" id="statBV">0</div><div class="stat-lbl">पर्सनल BV</div></div>
   </div>
 
-  <!-- MAIN CONTENT PAGES -->
   <div class="content">
-
-    <!-- PAGE 1: HOME DASHBOARD -->
+    <!-- HOME -->
     <div id="homePage" class="page active">
-      <div class="sec-title">
-        <span>क्विक सेवाएं (Quick Actions)</span>
-        <button class="btn btn-outline btn-sm" onclick="resetDemo()" style="font-size:11px;">🔄 डेटा रीसेट</button>
-      </div>
-
+      <div class="sec-title"><span>क्विक सेवाएं</span></div>
       <div class="action-grid">
-        <div class="act-item" onclick="openModal('scanPayModal')">
-          <span class="act-icon">📷</span>
-          <span class="act-label">Scan & Pay</span>
-        </div>
-        <div class="act-item" onclick="openMyQR()">
-          <span class="act-icon">🔳</span>
-          <span class="act-label">My QR</span>
-        </div>
-        <div class="act-item" onclick="openJoinModal()">
-          <span class="act-icon">➕</span>
-          <span class="act-label">Join Member</span>
-        </div>
-        <div class="act-item" onclick="shareReferral()">
-          <span class="act-icon">🔗</span>
-          <span class="act-label">Share Link</span>
-        </div>
-        <div class="act-item" onclick="openModal('withdrawModal')">
-          <span class="act-icon">💸</span>
-          <span class="act-label">Withdraw</span>
-        </div>
-        <div class="act-item" onclick="openOrdersModal()">
-          <span class="act-icon">📦</span>
-          <span class="act-label">My Orders</span>
-        </div>
-        <div class="act-item" onclick="openModal('pinModal')">
-          <span class="act-icon">🔐</span>
-          <span class="act-label">Change PIN</span>
-        </div>
-        <div class="act-item" onclick="contactSupport()">
-          <span class="act-icon">💬</span>
-          <span class="act-label">Support</span>
-        </div>
+        <div class="act-item" onclick="openModal('scanPayModal')"><span class="act-icon">📷</span><span class="act-label">Scan & Pay</span></div>
+        <div class="act-item" onclick="openMyQR()"><span class="act-icon">🔳</span><span class="act-label">My QR</span></div>
+        <div class="act-item" onclick="openJoinModal()"><span class="act-icon">➕</span><span class="act-label">Join Member</span></div>
+        <div class="act-item" onclick="shareReferral()"><span class="act-icon">🔗</span><span class="act-label">Share Link</span></div>
+        <div class="act-item" onclick="openModal('withdrawModal')"><span class="act-icon">💸</span><span class="act-label">Withdraw</span></div>
+        <div class="act-item" onclick="openOrdersModal()"><span class="act-icon">📦</span><span class="act-label">My Orders</span></div>
+        <div class="act-item" onclick="openModal('pinModal')"><span class="act-icon">🔐</span><span class="act-label">Change PIN</span></div>
+        <div class="act-item" onclick="contactSupport()"><span class="act-icon">💬</span><span class="act-label">Support</span></div>
       </div>
 
-      <!-- Referral Banner -->
       <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
-        <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:4px;">🎁 रेफर करें और 20 लेवल तक कमीशन पाएं!</div>
-        <div style="font-size:12px; color:#334155; margin-bottom:8px;">
-          डायरेक्ट जॉइनिंग पर <b>50%</b>, लेवल 2 पर <b>20%</b>, लेवल 3 पर <b>5%</b> और लेवल 4–20 तक <b>1%</b> कमीशन।
-        </div>
+        <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:4px;">🎁 रेफरल लिंक (20-लेवल कमीशन)</div>
         <div style="display:flex; gap:6px;">
           <input type="text" id="refLinkBox" class="input" readonly style="font-size:12px; background:white;">
           <button class="btn btn-primary btn-sm" style="width:auto;" onclick="copyRefLink()">कॉपी</button>
         </div>
       </div>
 
-      <!-- Recent Activity Preview -->
-      <div class="sec-title">
-        <span>हाल के ट्रांजेक्शन</span>
-        <a href="#" onclick="switchTab('passbookPage', document.querySelectorAll('.nav-tab')[3]); return false;" style="font-size:12px; color:var(--primary); text-decoration:none;">सभी देखें ➔</a>
-      </div>
+      <div class="sec-title"><span>हाल के ट्रांजेक्शन</span></div>
       <div class="card" id="homeRecentTx"></div>
     </div>
 
-    <!-- PAGE 2: SHOP (E-COMMERCE WITH BV) -->
+    <!-- SHOP -->
     <div id="shopPage" class="page">
       <div class="sec-title">
-        <span>🛍️ स्वदेशी एवं आयुर्वेदिक स्टोर</span>
+        <span>🛍️ प्रोडक्ट स्टोर</span>
         <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openCartModal()">🛒 कार्ट (<span id="cartCount">0</span>)</button>
-      </div>
-      <div style="font-size:11px; color:var(--success); font-weight:700; margin-bottom:10px;">
-        ✨ हर खरीदारी पर 20% सेल्फ कैशबैक + 20-लेवल अपलाइन BV कमीशन!
       </div>
       <div class="prod-grid" id="productGrid"></div>
     </div>
 
-    <!-- PAGE 3: MY TEAM -->
+    <!-- TEAM -->
     <div id="teamPage" class="page">
-      <div class="sec-title">
-        <span>🌳 मेरी डाउनलाइन टीम (20 लेवल तक)</span>
-      </div>
+      <div class="sec-title"><span>🌳 मेरी डाउनलाइन टीम</span></div>
       <div class="card" id="teamListContainer"></div>
     </div>
 
-    <!-- PAGE 4: PASSBOOK -->
+    <!-- PASSBOOK -->
     <div id="passbookPage" class="page">
-      <div class="sec-title">
-        <span>📜 वॉलेट पासबुक एवं कमीशन लेजर</span>
-      </div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <button class="btn btn-outline btn-sm" onclick="renderPassbook('ALL')">सभी</button>
-        <button class="btn btn-outline btn-sm" onclick="renderPassbook('IN')">आया (+)</button>
-        <button class="btn btn-outline btn-sm" onclick="renderPassbook('OUT')">गया (-)</button>
-      </div>
+      <div class="sec-title"><span>📜 वॉलेट पासबुक</span></div>
       <div class="card" id="fullPassbookList"></div>
     </div>
 
-    <!-- PAGE 5: PROFILE & SETTINGS -->
+    <!-- PROFILE -->
     <div id="profilePage" class="page">
-      <div class="sec-title"><span>👤 प्रोफाइल और सुरक्षा</span></div>
-      <div class="card">
-        <div class="list-row"><span class="row-sub">नाम</span><strong id="pName"></strong></div>
-        <div class="list-row"><span class="row-sub">Member ID</span><strong id="pId"></strong></div>
-        <div class="list-row"><span class="row-sub">मोबाइल नंबर</span><strong id="pMobile"></strong></div>
-        <div class="list-row"><span class="row-sub">स्पॉन्सर ID</span><strong id="pSponsor"></strong></div>
-        <div class="list-row"><span class="row-sub">पता</span><strong id="pAddress"></strong></div>
-      </div>
-      <div style="display:grid; gap:8px;">
-        <button class="btn btn-outline" onclick="openModal('pinModal')">🔐 सुरक्षा PIN बदलें (Change PIN)</button>
-        <button class="btn btn-outline" onclick="openOrdersModal()">📦 मेरे पुराने ऑर्डर व बिल (Invoice)</button>
-        <button class="btn btn-outline" onclick="contactSupport()">💬 एडमिन सपोर्ट (WhatsApp)</button>
-      </div>
+      <div class="sec-title"><span>👤 प्रोफाइल विवरण</span></div>
+      <div class="card" id="profileDetailsCard"></div>
+      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="openModal('pinModal')">🔐 सुरक्षा PIN बदलें</button>
     </div>
-
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR -->
   <div class="bottom-nav">
     <button class="nav-tab active" onclick="switchTab('homePage', this)"><span>🏠</span><span>Home</span></button>
     <button class="nav-tab" onclick="switchTab('shopPage', this)"><span>🛒</span><span>Shop</span></button>
@@ -280,761 +200,331 @@
   </div>
 </div>
 
-<!-- ================= MODALS ================= -->
-
-<!-- 1. SCAN & PAY MODAL -->
-<div id="scanPayModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>📷 QR स्कैन और वॉलेट ट्रांसफर</h4>
-      <button class="close-btn" onclick="closeModal('scanPayModal'); stopScanner();">✕</button>
-    </div>
-    <div id="reader"></div>
-    <div style="display:flex; gap:6px; margin-bottom:8px;">
-      <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="startScanner()">📷 कैमरा खोलें</button>
-      <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer;">
-        🖼️ गैलरी से QR <input type="file" accept="image/*" style="display:none;" onchange="scanFileQR(event)">
-      </label>
-    </div>
-    <div style="margin-bottom:10px; font-size:11px; color:var(--muted);">
-      डेमो स्कैन: 
-      <button type="button" class="btn btn-outline btn-sm" onclick="fillQR('VM102')">VM102</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="fillQR('VM103|250')">VM103 (₹250)</button>
-    </div>
-    <form onsubmit="submitQRPay(event)">
-      <div class="field">
-        <label>पाने वाले की Member ID</label>
-        <input type="text" id="qrRecId" class="input" placeholder="उदा. VM102" oninput="verifyPayee()" required>
-        <div id="payeeStatus" style="font-size:11px; font-weight:700; margin-top:3px;"></div>
-      </div>
-      <div class="field">
-        <label>राशि (₹)</label>
-        <input type="number" id="qrPayAmt" class="input" placeholder="₹ 0.00" min="1" required>
-      </div>
-      <div class="field">
-        <label>सुरक्षा PIN (Demo: 1234)</label>
-        <input type="password" id="qrPayPin" class="input" placeholder="••••" maxlength="6" required>
-      </div>
-      <button type="submit" class="btn btn-primary">वॉलेट से पेमेंट भेजें ➔</button>
-    </form>
+<!-- MODALS (ScanPay, MyQR, Join, Cart, Withdraw, Pin, Orders, AddMoney) -->
+<div id="scanPayModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>📷 QR स्कैन व पेमेंट</h4><button class="close-btn" onclick="closeModal('scanPayModal'); stopScanner();">✕</button></div>
+  <div id="reader"></div>
+  <div style="display:flex; gap:6px; margin-bottom:10px;">
+    <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="startScanner()">📷 कैमरा</button>
+    <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer;">🖼️ गैलरी QR<input type="file" accept="image/*" style="display:none;" onchange="scanFileQR(event)"></label>
   </div>
-</div>
+  <form onsubmit="submitQRPay(event)">
+    <div class="field"><label>पाने वाले की Member ID</label><input type="text" id="qrRecId" class="input" oninput="verifyPayee()" required><div id="payeeStatus" style="font-size:11px; font-weight:700; margin-top:3px;"></div></div>
+    <div class="field"><label>राशि (₹)</label><input type="number" id="qrPayAmt" class="input" min="1" required></div>
+    <div class="field"><label>सुरक्षा PIN</label><input type="password" id="qrPayPin" class="input" required></div>
+    <button type="submit" class="btn btn-primary">पेमेंट भेजें ➔</button>
+  </form>
+</div></div>
 
-<!-- 2. MY QR MODAL -->
-<div id="myQrModal" class="modal">
-  <div class="modal-card" style="text-align:center;">
-    <div class="modal-head">
-      <h4>🔳 मेरा पेमेंट व रेफरल QR</h4>
-      <button class="close-btn" onclick="closeModal('myQrModal')">✕</button>
-    </div>
-    <div id="qrcode"></div>
-    <h4 id="qrTitleName"></h4>
-    <div id="qrTitleId" style="color:var(--primary); font-weight:800; margin-bottom:8px;"></div>
-    <input type="number" id="fixedQrAmt" class="input" placeholder="फिक्स राशि सेट करें (उदा. 250)" oninput="renderMyQRCode()" style="margin-bottom:10px;">
-    <button class="btn btn-primary" onclick="downloadQRImg()">⬇️ QR कोड डाउनलोड करें</button>
-  </div>
-</div>
+<div id="myQrModal" class="modal"><div class="modal-card" style="text-align:center;">
+  <div class="modal-head"><h4>🔳 मेरा QR कोड</h4><button class="close-btn" onclick="closeModal('myQrModal')">✕</button></div>
+  <div id="qrcode"></div><h4 id="qrTitleName"></h4><div id="qrTitleId" style="color:var(--primary); font-weight:800; margin-bottom:8px;"></div>
+  <input type="number" id="fixedQrAmt" class="input" placeholder="फिक्स राशि (उदा. 250)" oninput="renderMyQRCode()" style="margin-bottom:10px;">
+  <button class="btn btn-primary" onclick="downloadQRImg()">⬇️ डाउनलोड QR</button>
+</div></div>
 
-<!-- 3. JOIN NEW MEMBER MODAL -->
-<div id="joinModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>➕ नया मेंबर रजिस्ट्रेशन</h4>
-      <button class="close-btn" onclick="closeModal('joinModal')">✕</button>
-    </div>
-    <form onsubmit="registerMember(event)">
-      <div class="field">
-        <label>स्पॉन्सर ID</label>
-        <input type="text" id="joinSponsorId" class="input" readonly style="background:#f1f5f9;">
-      </div>
-      <div class="field">
-        <label>नई Member ID (जैसे VM104)</label>
-        <input type="text" id="joinNewId" class="input" required>
-      </div>
-      <div class="field">
-        <label>पूरा नाम</label>
-        <input type="text" id="joinName" class="input" placeholder="नए मेंबर का नाम" required>
-      </div>
-      <div class="field">
-        <label>मोबाइल नंबर</label>
-        <input type="tel" id="joinMobile" class="input" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required>
-      </div>
-      <div class="field">
-        <label>जॉइनिंग पैकेज शुल्क (₹)</label>
-        <select id="joinFee" class="input">
-          <option value="1000">₹1,000 (स्टार्टर पैक - तुरंत कमीशन)</option>
-          <option value="2000">₹2,000 (बिज़नेस पैक - तुरंत कमीशन)</option>
-        </select>
-      </div>
-      <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">
-        * जॉइनिंग शुल्क आपके Shopping Wallet से कटेगा और अपलाइन को 20-लेवल कमीशन तुरंत मिलेगा।
-      </div>
-      <button type="submit" class="btn btn-primary">रजिस्टर करें और कमीशन बांटें</button>
-    </form>
-  </div>
-</div>
+<div id="joinModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>➕ नया मेंबर जोड़ें</h4><button class="close-btn" onclick="closeModal('joinModal')">✕</button></div>
+  <form onsubmit="registerMember(event)">
+    <div class="field"><label>स्पॉन्सर ID</label><input type="text" id="joinSponsorId" class="input" readonly></div>
+    <div class="field"><label>नई Member ID</label><input type="text" id="joinNewId" class="input" placeholder="उदा. VM104" required></div>
+    <div class="field"><label>पूरा नाम</label><input type="text" id="joinName" class="input" required></div>
+    <div class="field"><label>मोबाइल नंबर</label><input type="tel" id="joinMobile" class="input" maxlength="10" required></div>
+    <div class="field"><label>पैकेज शुल्क</label><select id="joinFee" class="input"><option value="1000">₹1,000 पैक</option><option value="2000">₹2,000 पैक</option></select></div>
+    <button type="submit" class="btn btn-primary">रजिस्टर करें</button>
+  </form>
+</div></div>
 
-<!-- 4. CART & CHECKOUT MODAL -->
-<div id="cartModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>🛒 शॉपिंग कार्ट व बिलिंग</h4>
-      <button class="close-btn" onclick="closeModal('cartModal')">✕</button>
-    </div>
-    <div id="cartItemsList"></div>
-    <div id="cartSummary" style="background:#f8fafc; padding:10px; border-radius:10px; margin:10px 0; font-size:13px;"></div>
-    <div class="field">
-      <label>भुगतान का तरीका</label>
-      <select id="payMethod" class="input">
-        <option value="WALLET">Shopping Wallet से भुगतान करें</option>
-        <option value="CASH">Cash / UPI से भुगतान करें</option>
-      </select>
-    </div>
-    <button class="btn btn-primary" onclick="checkoutCart()">ऑर्डर कन्फर्म करें (Confirm Order)</button>
-  </div>
-</div>
+<div id="cartModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>🛒 शॉपिंग कार्ट</h4><button class="close-btn" onclick="closeModal('cartModal')">✕</button></div>
+  <div id="cartItemsList"></div>
+  <div id="cartSummary" style="background:#f8fafc; padding:10px; border-radius:10px; margin:10px 0; font-size:13px;"></div>
+  <div class="field"><label>भुगतान माध्यम</label><select id="payMethod" class="input"><option value="WALLET">Shopping Wallet</option><option value="CASH">Cash / UPI</option></select></div>
+  <button class="btn btn-primary" onclick="checkoutCart()">ऑर्डर कन्फर्म करें</button>
+</div></div>
 
-<!-- 5. WITHDRAW MODAL -->
-<div id="withdrawModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>💸 कमीशन वॉलेट निकासी (Withdraw)</h4>
-      <button class="close-btn" onclick="closeModal('withdrawModal')">✕</button>
-    </div>
-    <div style="font-size:12px; margin-bottom:10px;">उपलब्ध कमीशन बैलेंस: <strong id="wdAvail" style="color:var(--success);">₹0.00</strong></div>
-    <form onsubmit="submitWithdraw(event)">
-      <div class="field">
-        <label>निकासी राशि (न्यूनतम ₹200)</label>
-        <input type="number" id="wdAmount" class="input" min="200" oninput="calcWithdrawNet()" required>
-        <div id="wdCalcInfo" style="font-size:11px; color:var(--muted); margin-top:4px;"></div>
-      </div>
-      <div class="field">
-        <label>आपका UPI ID या बैंक खाता नंबर</label>
-        <input type="text" id="wdUpi" class="input" placeholder="उदा. mobile@upi" required>
-      </div>
-      <div class="field">
-        <label>सुरक्षा PIN (Demo: 1234)</label>
-        <input type="password" id="wdPin" class="input" maxlength="6" required>
-      </div>
-      <button type="submit" class="btn btn-primary">निकासी अनुरोध भेजें</button>
-    </form>
-  </div>
-</div>
+<div id="withdrawModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>💸 कमीशन निकासी</h4><button class="close-btn" onclick="closeModal('withdrawModal')">✕</button></div>
+  <form onsubmit="submitWithdraw(event)">
+    <div class="field"><label>राशि (न्यूनतम ₹200)</label><input type="number" id="wdAmount" class="input" min="200" required></div>
+    <div class="field"><label>UPI ID / बैंक खाता</label><input type="text" id="wdUpi" class="input" required></div>
+    <div class="field"><label>सुरक्षा PIN</label><input type="password" id="wdPin" class="input" required></div>
+    <button type="submit" class="btn btn-primary">अनुरोध भेजें</button>
+  </form>
+</div></div>
 
-<!-- 6. CHANGE PIN MODAL -->
-<div id="pinModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>🔐 सुरक्षा PIN बदलें</h4>
-      <button class="close-btn" onclick="closeModal('pinModal')">✕</button>
-    </div>
-    <form onsubmit="changeUserPin(event)">
-      <div class="field">
-        <label>पुराना PIN (Demo: 1234)</label>
-        <input type="password" id="oldPin" class="input" maxlength="6" required>
-      </div>
-      <div class="field">
-        <label>नया PIN (4–6 अंक)</label>
-        <input type="password" id="newPin" class="input" maxlength="6" required>
-      </div>
-      <div class="field">
-        <label>नया PIN दोबारा डालें</label>
-        <input type="password" id="confPin" class="input" maxlength="6" required>
-      </div>
-      <button type="submit" class="btn btn-primary">नया PIN सेव करें</button>
-    </form>
-  </div>
-</div>
+<div id="pinModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>🔐 PIN बदलें</h4><button class="close-btn" onclick="closeModal('pinModal')">✕</button></div>
+  <form onsubmit="changeUserPin(event)">
+    <div class="field"><label>पुराना PIN</label><input type="password" id="oldPin" class="input" required></div>
+    <div class="field"><label>नया PIN</label><input type="password" id="newPin" class="input" required></div>
+    <button type="submit" class="btn btn-primary">PIN अपडेट करें</button>
+  </form>
+</div></div>
 
-<!-- 7. ORDERS & INVOICE MODAL -->
-<div id="ordersModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>📦 मेरे ऑर्डर और रसीद (Invoice)</h4>
-      <button class="close-btn" onclick="closeModal('ordersModal')">✕</button>
-    </div>
-    <div id="ordersListContainer"></div>
-  </div>
-</div>
+<div id="ordersModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>📦 मेरे ऑर्डर</h4><button class="close-btn" onclick="closeModal('ordersModal')">✕</button></div>
+  <div id="ordersListContainer"></div>
+</div></div>
 
-<!-- 8. ADD MONEY MODAL -->
-<div id="addMoneyModal" class="modal">
-  <div class="modal-card">
-    <div class="modal-head">
-      <h4>➕ Shopping Wallet टॉप-अप</h4>
-      <button class="close-btn" onclick="closeModal('addMoneyModal')">✕</button>
-    </div>
-    <div style="display:flex; gap:6px; margin-bottom:10px;">
-      <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('topupVal').value=500">+₹500</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('topupVal').value=1000">+₹1000</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('topupVal').value=3000">+₹3000</button>
-    </div>
-    <input type="number" id="topupVal" class="input" placeholder="राशि दर्ज करें ₹" style="margin-bottom:12px;">
-    <button class="btn btn-primary" onclick="addWalletMoney()">वॉलेट में जमा करें</button>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
+<div id="addMoneyModal" class="modal"><div class="modal-card">
+  <div class="modal-head"><h4>➕ वॉलेट टॉप-अप</h4><button class="close-btn" onclick="closeModal('addMoneyModal')">✕</button></div>
+  <input type="number" id="topupVal" class="input" placeholder="राशि दर्ज करें ₹" style="margin-bottom:12px;">
+  <button class="btn btn-primary" onclick="addWalletMoney()">जमा करें</button>
+</div></div>
 
 <script>
-  // =========================================================
-  // 1. INITIAL DATABASE (Members, Products, Transactions)
-  // =========================================================
-  const DEFAULT_DB = {
-    members: {
-      "VM101": { name: "Sanjay Kumar Bagheli", mobile: "9826100101", sponsor: "ROOT", address: "चर्च रोड, कांसाबेल, जशपुर", status: "Active", pin: "1234", shopWallet: 5000, commWallet: 1250, personalBV: 400 },
-      "VM102": { name: "Rahul Verma", mobile: "9826100102", sponsor: "VM101", address: "कांसाबेल", status: "Active", pin: "1234", shopWallet: 1500, commWallet: 300, personalBV: 200 },
-      "VM103": { name: "Anita Sahu", mobile: "9826100103", sponsor: "VM102", address: "बगीचा रोड", status: "Active", pin: "1234", shopWallet: 2000, commWallet: 150, personalBV: 150 }
-    },
-    products: [
-      { id: "P1", name: "Ezykart Robust-H", emoji: "🌿", mrp: 1200, dp: 950, bv: 400 },
-      { id: "P2", name: "प्रोवोस्टेज सप्लीमेंट", emoji: "💊", mrp: 1500, dp: 1150, bv: 500 },
-      { id: "P3", name: "शुद्ध हल्दी चूर्ण (500g)", emoji: "🟡", mrp: 220, dp: 180, bv: 60 },
-      { id: "P4", name: "त्रिकटु व त्रिफला पैक", emoji: "🍃", mrp: 350, dp: 280, bv: 100 }
-    ],
-    txns: [
-      { id: "TXN1001", memberId: "VM101", type: "IN", wallet: "Commission", amount: 500, desc: "Level 1 Joining Bonus (VM102)", time: "आज, 09:30 AM" },
-      { id: "TXN1002", memberId: "VM101", type: "IN", wallet: "Shopping", amount: 5000, desc: "Opening Wallet Balance", time: "आज, 09:00 AM" }
-    ],
-    orders: []
-  };
+  // =========================================================================
+  // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
+  // =========================================================================
+  const API_URL = "यहाँ_अपना_EXEC_लिंक_पेस्ट_करें";
 
-  let db = JSON.parse(localStorage.getItem("vishal_super_dash")) || JSON.parse(JSON.stringify(DEFAULT_DB));
-  let currentUser = "VM101";
+  let appState = null;
   let cart = [];
   let scanner = null;
 
-  window.onload = () => {
-    populateUserDropdown();
-    refreshDashboard();
-    renderProducts();
-  };
-
-  function saveDB() {
-    localStorage.setItem("vishal_super_dash", JSON.stringify(db));
-  }
-
-  function populateUserDropdown() {
-    const sel = document.getElementById("userSelect");
-    sel.innerHTML = Object.keys(db.members).map(id => `<option value="${id}">${id} • ${db.members[id].name.split(" ")[0]}</option>`).join("");
-    sel.value = currentUser;
-  }
-
-  function switchUser(id) {
-    currentUser = id;
-    cart = [];
-    updateCartBadge();
-    refreshDashboard();
-    toast("अकाउंट बदला गया: " + db.members[id].name);
-  }
-
-  // =========================================================
-  // 2. REFRESH DASHBOARD & STATS
-  // =========================================================
-  function refreshDashboard() {
-    const m = db.members[currentUser];
-    document.getElementById("uName").textContent = m.name;
-    document.getElementById("uId").textContent = currentUser;
-    document.getElementById("shopWalletBal").textContent = "₹" + m.shopWallet.toFixed(2);
-    document.getElementById("commWalletBal").textContent = "₹" + m.commWallet.toFixed(2);
-    document.getElementById("statBV").textContent = m.personalBV;
-
-    const stEl = document.getElementById("uStatus");
-    stEl.textContent = m.status.toUpperCase();
-    stEl.className = "status-badge" + (m.status === "Active" ? "" : " inactive");
-
-    // Calculate Direct & Total Downline (up to 20 levels)
-    const downline = getDownlineTree(currentUser);
-    const directCount = downline.filter(x => x.level === 1).length;
-    document.getElementById("statDirect").textContent = directCount;
-    document.getElementById("statTeam").textContent = downline.length;
-    document.getElementById("uRank").textContent = downline.length >= 5 ? "Silver Star" : "Executive";
-
-    // Referral Link
-    document.getElementById("refLinkBox").value = `${location.origin}${location.pathname}?ref=${currentUser}`;
-
-    // Profile Page
-    document.getElementById("pName").textContent = m.name;
-    document.getElementById("pId").textContent = currentUser;
-    document.getElementById("pMobile").textContent = m.mobile;
-    document.getElementById("pSponsor").textContent = m.sponsor;
-    document.getElementById("pAddress").textContent = m.address;
-
-    renderRecentHomeTx();
-    renderTeamList(downline);
-    renderPassbook("ALL");
-  }
-
-  function getDownlineTree(rootId) {
-    let result = [];
-    let queue = [{ id: rootId, level: 0 }];
-    while (queue.length > 0) {
-      let curr = queue.shift();
-      if (curr.level >= 20) continue;
-      Object.keys(db.members).forEach(mid => {
-        if (db.members[mid].sponsor === curr.id) {
-          result.push({ id: mid, level: curr.level + 1, ...db.members[mid] });
-          queue.push({ id: mid, level: curr.level + 1 });
-        }
-      });
+  // सर्वर API कॉल हेल्पर
+  async function callAPI(payload) {
+    if (!API_URL || API_URL.includes("यहाँ_अपना")) {
+      toast("⚠️ कृपया पहले कोड में अपना Google Apps Script URL डालें!");
+      return null;
     }
-    return result;
-  }
-
-  // =========================================================
-  // 3. 20-LEVEL COMMISSION ENGINE (50%, 20%, 5%, 1%x17)
-  // =========================================================
-  function distribute20LevelCommission(buyerId, baseAmount, reasonLabel) {
-    const rates = [0.50, 0.20, 0.05];
-    for (let i = 3; i < 20; i++) rates.push(0.01);
-
-    let currId = buyerId;
-    const timeStr = nowTime();
-
-    for (let lvl = 0; lvl < 20; lvl++) {
-      const currMember = db.members[currId];
-      if (!currMember || !currMember.sponsor || currMember.sponsor === "ROOT") break;
-
-      const sponsorId = currMember.sponsor;
-      const sponsor = db.members[sponsorId];
-      if (!sponsor) break;
-
-      if (sponsor.status === "Active") {
-        const comm = Number((baseAmount * rates[lvl]).toFixed(2));
-        if (comm > 0) {
-          sponsor.commWallet = Number((sponsor.commWallet + comm).toFixed(2));
-          db.txns.unshift({
-            id: "CM" + randId(),
-            memberId: sponsorId,
-            type: "IN",
-            wallet: "Commission",
-            amount: comm,
-            desc: `L${lvl + 1} ${reasonLabel} (${buyerId} से)`,
-            time: timeStr
-          });
-        }
+    document.getElementById("loader").style.display = "flex";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+      const data = await res.json();
+      document.getElementById("loader").style.display = "none";
+      if (data.status === "error") {
+        toast(data.message);
+        return null;
       }
-      currId = sponsorId;
+      return data;
+    } catch (err) {
+      document.getElementById("loader").style.display = "none";
+      toast("नेटवर्क त्रुटि: " + err.message);
+      return null;
     }
   }
 
-  // =========================================================
-  // 4. QR SCAN & PAY + MY QR
-  // =========================================================
+  // 1. लॉगिन और सिंक
+  async function handleLogin(e) {
+    e.preventDefault();
+    const memberId = document.getElementById("loginId").value.trim().toUpperCase();
+    const pin = document.getElementById("loginPin").value.trim();
+    const data = await callAPI({ action: "login", memberId, pin });
+    if (data && data.status === "success") {
+      appState = data;
+      localStorage.setItem("vmp_logged_id", memberId);
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("mainApp").style.display = "flex";
+      renderAll();
+      toast("स्वागत है, " + data.user.name);
+    }
+  }
+
+  async function syncServer() {
+    if (!appState) return;
+    const data = await callAPI({ action: "sync", memberId: appState.user.id });
+    if (data) { appState = data; renderAll(); toast("✅ डेटा सिंक हो गया"); }
+  }
+
+  function logout() {
+    appState = null;
+    localStorage.removeItem("vmp_logged_id");
+    document.getElementById("mainApp").style.display = "none";
+    document.getElementById("loginScreen").style.display = "flex";
+  }
+
+  // 2. डैशबोर्ड रेंडरिंग
+  function renderAll() {
+    const u = appState.user;
+    document.getElementById("uName").textContent = u.name;
+    document.getElementById("uId").textContent = u.id;
+    document.getElementById("shopWalletBal").textContent = "₹" + u.shopWallet.toFixed(2);
+    document.getElementById("commWalletBal").textContent = "₹" + u.commWallet.toFixed(2);
+    document.getElementById("statDirect").textContent = appState.downline.filter(d => d.level === 1).length;
+    document.getElementById("statTeam").textContent = appState.downline.length;
+    document.getElementById("statBV").textContent = u.personalBV;
+    document.getElementById("refLinkBox").value = `${location.origin}${location.pathname}?ref=${u.id}`;
+
+    // Products
+    document.getElementById("productGrid").innerHTML = appState.products.map(p => `
+      <div class="prod-card">
+        <div><div class="prod-emoji">${p.emoji}</div><div class="row-title">${p.name}</div><div class="row-sub">MRP: <s>₹${p.mrp}</s> • BV: ${p.bv}</div></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <strong style="color:var(--primary);">₹${p.dp}</strong>
+          <button class="btn btn-primary btn-sm" style="width:auto;" onclick="addToCart('${p.id}')">+ जोड़ें</button>
+        </div>
+      </div>
+    `).join("");
+
+    // Team
+    document.getElementById("teamListContainer").innerHTML = appState.downline.length
+      ? appState.downline.map(m => `<div class="list-row"><div><div class="row-title">${m.name} (${m.id})</div><div class="row-sub">Level ${m.level} • स्पॉन्सर: ${m.sponsor}</div></div><span class="status-badge">${m.status}</span></div>`).join("")
+      : `<div class="row-sub" style="text-align:center; padding:16px;">कोई डाउनलाइन नहीं मिली</div>`;
+
+    // Passbook
+    const txHTML = appState.txns.map(t => `
+      <div class="list-row">
+        <div><div class="row-title">${t.desc}</div><div class="row-sub">${t.wallet} • ${t.time}</div></div>
+        <strong style="color:${t.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${t.type === 'IN' ? '+' : '-'}₹${t.amount.toFixed(2)}</strong>
+      </div>
+    `).join("") || `<div class="row-sub" style="text-align:center; padding:16px;">कोई रिकॉर्ड नहीं</div>`;
+    document.getElementById("homeRecentTx").innerHTML = appState.txns.slice(0, 4).map(t => `
+      <div class="list-row"><div><div class="row-title">${t.desc}</div><div class="row-sub">${t.time}</div></div><strong style="color:${t.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${t.type === 'IN' ? '+' : '-'}₹${t.amount.toFixed(2)}</strong></div>
+    `).join("") || txHTML;
+    document.getElementById("fullPassbookList").innerHTML = txHTML;
+
+    // Profile
+    document.getElementById("profileDetailsCard").innerHTML = `
+      <div class="list-row"><span class="row-sub">नाम</span><strong>${u.name}</strong></div>
+      <div class="list-row"><span class="row-sub">Member ID</span><strong>${u.id}</strong></div>
+      <div class="list-row"><span class="row-sub">मोबाइल</span><strong>${u.mobile}</strong></div>
+      <div class="list-row"><span class="row-sub">स्पॉन्सर</span><strong>${u.sponsor}</strong></div>
+      <div class="list-row"><span class="row-sub">पता</span><strong>${u.address}</strong></div>
+    `;
+  }
+
+  // 3. QR & Actions
   function openMyQR() {
-    const m = db.members[currentUser];
-    document.getElementById("qrTitleName").textContent = m.name;
-    document.getElementById("qrTitleId").textContent = currentUser;
-    document.getElementById("fixedQrAmt").value = "";
+    document.getElementById("qrTitleName").textContent = appState.user.name;
+    document.getElementById("qrTitleId").textContent = appState.user.id;
     renderMyQRCode();
     openModal("myQrModal");
   }
-
   function renderMyQRCode() {
     const amt = document.getElementById("fixedQrAmt").value.trim();
-    const text = (amt && Number(amt) > 0) ? `${currentUser}|${amt}` : currentUser;
-    const box = document.getElementById("qrcode");
-    box.innerHTML = "";
-    new QRCode(box, { text, width: 180, height: 180 });
+    const txt = (amt && Number(amt) > 0) ? `${appState.user.id}|${amt}` : appState.user.id;
+    document.getElementById("qrcode").innerHTML = "";
+    new QRCode(document.getElementById("qrcode"), { text: txt, width: 180, height: 180 });
   }
-
   function downloadQRImg() {
     const img = document.querySelector("#qrcode img");
     if (!img) return;
-    const a = document.createElement("a");
-    a.href = img.src;
-    a.download = `${currentUser}_QR.png`;
-    a.click();
+    const a = document.createElement("a"); a.href = img.src; a.download = `${appState.user.id}_QR.png`; a.click();
   }
-
   function startScanner() {
-    if (location.protocol !== "https:" && location.hostname !== "localhost") {
-      return toast("⚠️ कैमरा केवल HTTPS (GitHub Pages) पर खुलेगा। गैलरी से QR चुनें।");
-    }
+    if (location.protocol !== "https:" && location.hostname !== "localhost") return toast("⚠️ लाइव कैमरे के लिए HTTPS लिंक ज़रूरी है");
     if (!scanner) scanner = new Html5Qrcode("reader");
-    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 210 }, (txt) => {
-      fillQR(txt);
-      stopScanner();
-    }).catch(() => toast("कैमरा अनुमति नहीं मिली"));
+    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, txt => { fillQR(txt); stopScanner(); }).catch(() => toast("कैमरा अनुमति नहीं मिली"));
   }
-
-  function stopScanner() {
-    if (scanner && scanner.isScanning) scanner.stop().catch(() => {});
-  }
-
+  function stopScanner() { if (scanner && scanner.isScanning) scanner.stop().catch(() => {}); }
   function scanFileQR(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    if (!e.target.files[0]) return;
     if (!scanner) scanner = new Html5Qrcode("reader");
-    scanner.scanFile(file, true).then(txt => fillQR(txt)).catch(() => toast("फोटो में QR कोड नहीं मिला"));
+    scanner.scanFile(e.target.files[0], true).then(txt => fillQR(txt)).catch(() => toast("QR कोड नहीं मिला"));
   }
-
   function fillQR(raw) {
     const [id, amt] = raw.trim().split("|");
     document.getElementById("qrRecId").value = id.toUpperCase();
     if (amt) document.getElementById("qrPayAmt").value = amt;
     verifyPayee();
-    toast("QR स्कैन सफल: " + id.toUpperCase());
   }
-
   function verifyPayee() {
     const id = document.getElementById("qrRecId").value.trim().toUpperCase();
     const el = document.getElementById("payeeStatus");
-    if (!id) { el.textContent = ""; return false; }
-    if (id === currentUser) { el.style.color = "var(--danger)"; el.textContent = "⚠️ स्वयं को नहीं भेज सकते"; return false; }
-    if (db.members[id]) { el.style.color = "var(--success)"; el.textContent = "✓ " + db.members[id].name; return true; }
-    el.style.color = "var(--danger)"; el.textContent = "✕ अमान्य ID"; return false;
+    if (appState.directory[id]) { el.style.color = "var(--success)"; el.textContent = "✓ " + appState.directory[id]; }
+    else { el.style.color = "var(--danger)"; el.textContent = id ? "✕ अमान्य ID" : ""; }
   }
 
-  function submitQRPay(e) {
+  async function submitQRPay(e) {
     e.preventDefault();
-    const recId = document.getElementById("qrRecId").value.trim().toUpperCase();
-    const amt = parseFloat(document.getElementById("qrPayAmt").value);
-    const pin = document.getElementById("qrPayPin").value.trim();
-    const sender = db.members[currentUser];
-
-    if (!verifyPayee()) return toast("सही Member ID डालें");
-    if (amt > sender.shopWallet) return toast("❌ Shopping Wallet में पर्याप्त बैलेंस नहीं है");
-    if (pin !== sender.pin) return toast("❌ गलत PIN (Demo: 1234)");
-
-    sender.shopWallet = Number((sender.shopWallet - amt).toFixed(2));
-    db.members[recId].shopWallet = Number((db.members[recId].shopWallet + amt).toFixed(2));
-
-    const t = nowTime();
-    db.txns.unshift({ id: "QR" + randId(), memberId: currentUser, type: "OUT", wallet: "Shopping", amount: amt, desc: `QR भेजा: ${db.members[recId].name} (${recId})`, time: t });
-    db.txns.unshift({ id: "QR" + randId(), memberId: recId, type: "IN", wallet: "Shopping", amount: amt, desc: `QR प्राप्त: ${sender.name} (${currentUser})`, time: t });
-
-    saveDB();
-    refreshDashboard();
-    closeModal("scanPayModal");
-    e.target.reset();
-    toast(`✅ ₹${amt} सफलतापूर्वक भेजा गया!`);
+    const res = await callAPI({
+      action: "qr_pay", fromId: appState.user.id,
+      toId: document.getElementById("qrRecId").value,
+      amount: document.getElementById("qrPayAmt").value,
+      pin: document.getElementById("qrPayPin").value
+    });
+    if (res) { appState = res; renderAll(); closeModal("scanPayModal"); e.target.reset(); toast("✅ QR पेमेंट सफल!"); }
   }
 
-  // =========================================================
-  // 5. SHOPPING CART & ORDER BILLING
-  // =========================================================
-  function renderProducts() {
-    document.getElementById("productGrid").innerHTML = db.products.map(p => `
-      <div class="prod-card">
-        <div>
-          <div class="prod-emoji">${p.emoji}</div>
-          <div class="prod-name">${p.name}</div>
-          <div class="prod-meta">MRP: <s>₹${p.mrp}</s> • <span class="bv-tag">${p.bv} BV</span></div>
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-          <span class="prod-price">₹${p.dp}</span>
-          <button class="btn btn-primary btn-sm" style="width:auto;" onclick="addToCart('${p.id}')">+ जोड़ें</button>
-        </div>
-      </div>
-    `).join("");
+  function openJoinModal() { document.getElementById("joinSponsorId").value = appState.user.id; openModal("joinModal"); }
+  async function registerMember(e) {
+    e.preventDefault();
+    const res = await callAPI({
+      action: "join_member", sponsorId: appState.user.id,
+      newId: document.getElementById("joinNewId").value,
+      name: document.getElementById("joinName").value,
+      mobile: document.getElementById("joinMobile").value,
+      fee: document.getElementById("joinFee").value
+    });
+    if (res) { appState = res; renderAll(); closeModal("joinModal"); e.target.reset(); toast("✅ नया मेंबर जुड़ गया और कमीशन बंट गया!"); }
   }
 
   function addToCart(pid) {
     const item = cart.find(x => x.id === pid);
-    if (item) item.qty++;
-    else cart.push({ ...db.products.find(p => p.id === pid), qty: 1 });
-    updateCartBadge();
+    if (item) item.qty++; else cart.push({ ...appState.products.find(p => p.id === pid), qty: 1 });
+    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
     toast("कार्ट में जोड़ा गया");
   }
-
-  function updateCartBadge() {
-    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-  }
-
   function openCartModal() {
-    if (!cart.length) return toast("आपका कार्ट खाली है");
-    let totalDP = 0, totalBV = 0;
-    document.getElementById("cartItemsList").innerHTML = cart.map((c, idx) => {
-      totalDP += c.dp * c.qty;
-      totalBV += c.bv * c.qty;
-      return `<div class="list-row">
-        <div><div class="row-title">${c.name} × ${c.qty}</div><div class="row-sub">DP: ₹${c.dp} | BV: ${c.bv * c.qty}</div></div>
-        <div><strong>₹${c.dp * c.qty}</strong> <button class="btn btn-outline btn-sm" onclick="removeCart(${idx})">✕</button></div>
-      </div>`;
-    }).join("");
-
-    const selfCashback = Number((totalBV * 0.20).toFixed(2));
-    document.getElementById("cartSummary").innerHTML = `
-      कुल बिल राशि: <b>₹${totalDP.toFixed(2)}</b><br>
-      कुल Business Volume: <b>${totalBV} BV</b><br>
-      आपका 20% सेल्फ कैशबैक: <b style="color:var(--success);">+₹${selfCashback}</b>
-    `;
-    openModal("cartModal");
-  }
-
-  function removeCart(idx) {
-    cart.splice(idx, 1);
-    updateCartBadge();
-    if (!cart.length) closeModal("cartModal");
-    else openCartModal();
-  }
-
-  function checkoutCart() {
-    const method = document.getElementById("payMethod").value;
-    const m = db.members[currentUser];
+    if (!cart.length) return toast("कार्ट खाली है");
     const totalDP = cart.reduce((s, c) => s + c.dp * c.qty, 0);
     const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
-
-    if (method === "WALLET" && m.shopWallet < totalDP) {
-      return toast("❌ Shopping Wallet में पर्याप्त बैलेंस नहीं है");
-    }
-
-    const t = nowTime();
-    if (method === "WALLET") {
-      m.shopWallet = Number((m.shopWallet - totalDP).toFixed(2));
-      db.txns.unshift({ id: "ORD" + randId(), memberId: currentUser, type: "OUT", wallet: "Shopping", amount: totalDP, desc: `प्रोडक्ट खरीदारी बिल`, time: t });
-    }
-
-    // 20% Self BV Cashback + Upline 20-Level Commission
-    const selfCB = Number((totalBV * 0.20).toFixed(2));
-    m.commWallet = Number((m.commWallet + selfCB).toFixed(2));
-    m.personalBV += totalBV;
-
-    db.txns.unshift({ id: "CB" + randId(), memberId: currentUser, type: "IN", wallet: "Commission", amount: selfCB, desc: `20% Self Purchase Bonus (${totalBV} BV)`, time: t });
-    distribute20LevelCommission(currentUser, totalBV, "Team BV Commission");
-
-    db.orders.unshift({
-      orderId: "INV" + randId(),
-      memberId: currentUser,
-      items: [...cart],
-      total: totalDP,
-      bv: totalBV,
-      method,
-      time: t
+    document.getElementById("cartItemsList").innerHTML = cart.map(c => `<div class="list-row"><span>${c.name} × ${c.qty}</span><strong>₹${c.dp * c.qty}</strong></div>`).join("");
+    document.getElementById("cartSummary").innerHTML = `कुल बिल: <b>₹${totalDP}</b> | कुल BV: <b>${totalBV}</b> | 20% सेल्फ बोनस: <b>₹${(totalBV * 0.2).toFixed(2)}</b>`;
+    openModal("cartModal");
+  }
+  async function checkoutCart() {
+    const totalDP = cart.reduce((s, c) => s + c.dp * c.qty, 0);
+    const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
+    const itemsText = cart.map(c => `${c.name} (${c.qty})`).join(", ");
+    const res = await callAPI({
+      action: "checkout", memberId: appState.user.id, totalDP, totalBV, itemsText,
+      method: document.getElementById("payMethod").value
     });
-
-    cart = [];
-    updateCartBadge();
-    saveDB();
-    refreshDashboard();
-    closeModal("cartModal");
-    toast(`🎉 ऑर्डर सफल! ₹${selfCB} सेल्फ कैशबैक मिला!`);
+    if (res) { cart = []; document.getElementById("cartCount").textContent = "0"; appState = res; renderAll(); closeModal("cartModal"); toast("🎉 ऑर्डर सफल!"); }
   }
 
-  // =========================================================
-  // 6. JOIN MEMBER, WITHDRAW, CHANGE PIN & ORDERS
-  // =========================================================
-  function openJoinModal() {
-    document.getElementById("joinSponsorId").value = currentUser;
-    document.getElementById("joinNewId").value = "VM" + (101 + Object.keys(db.members).length);
-    openModal("joinModal");
-  }
-
-  function registerMember(e) {
+  async function submitWithdraw(e) {
     e.preventDefault();
-    const newId = document.getElementById("joinNewId").value.trim().toUpperCase();
-    const name = document.getElementById("joinName").value.trim();
-    const mobile = document.getElementById("joinMobile").value.trim();
-    const fee = parseFloat(document.getElementById("joinFee").value);
-    const sponsor = db.members[currentUser];
-
-    if (db.members[newId]) return toast("❌ यह Member ID पहले से मौजूद है");
-    if (sponsor.shopWallet < fee) return toast("❌ Shopping Wallet में पर्याप्त बैलेंस नहीं है");
-
-    sponsor.shopWallet = Number((sponsor.shopWallet - fee).toFixed(2));
-    const t = nowTime();
-    db.txns.unshift({ id: "JN" + randId(), memberId: currentUser, type: "OUT", wallet: "Shopping", amount: fee, desc: `नई जॉइनिंग शुल्क (${newId})`, time: t });
-
-    db.members[newId] = {
-      name, mobile, sponsor: currentUser, address: "कांसाबेल, छत्तीसगढ़",
-      status: "Active", pin: "1234", shopWallet: 500, commWallet: 0, personalBV: 0
-    };
-
-    // 20-Level Joining Commission
-    distribute20LevelCommission(newId, fee, "Joining Commission");
-
-    populateUserDropdown();
-    saveDB();
-    refreshDashboard();
-    closeModal("joinModal");
-    e.target.reset();
-    toast(`✅ ${name} (${newId}) जुड़ गए और कमीशन बंट गया!`);
+    const res = await callAPI({
+      action: "withdraw", memberId: appState.user.id,
+      amount: document.getElementById("wdAmount").value,
+      upi: document.getElementById("wdUpi").value,
+      pin: document.getElementById("wdPin").value
+    });
+    if (res) { appState = res; renderAll(); closeModal("withdrawModal"); e.target.reset(); toast("✅ निकासी अनुरोध भेजा गया!"); }
   }
 
-  function calcWithdrawNet() {
-    const amt = parseFloat(document.getElementById("wdAmount").value) || 0;
-    const tds = amt * 0.05;
-    const admin = amt * 0.02;
-    const net = amt - tds - admin;
-    document.getElementById("wdCalcInfo").textContent = amt > 0 ? `5% TDS (₹${tds.toFixed(1)}) + 2% Admin (₹${admin.toFixed(1)}) कटकर बैंक में आएंगे: ₹${net.toFixed(2)}` : "";
-  }
-
-  function submitWithdraw(e) {
+  async function changeUserPin(e) {
     e.preventDefault();
-    const amt = parseFloat(document.getElementById("wdAmount").value);
-    const upi = document.getElementById("wdUpi").value.trim();
-    const pin = document.getElementById("wdPin").value.trim();
-    const m = db.members[currentUser];
-
-    if (amt > m.commWallet) return toast("❌ पर्याप्त कमीशन बैलेंस नहीं है");
-    if (pin !== m.pin) return toast("❌ गलत सुरक्षा PIN");
-
-    m.commWallet = Number((m.commWallet - amt).toFixed(2));
-    db.txns.unshift({ id: "WD" + randId(), memberId: currentUser, type: "OUT", wallet: "Commission", amount: amt, desc: `Withdrawal Request (${upi})`, time: nowTime() });
-
-    saveDB();
-    refreshDashboard();
-    closeModal("withdrawModal");
-    e.target.reset();
-    toast("✅ निकासी अनुरोध सफलतापूर्वक दर्ज हो गया!");
+    const res = await callAPI({
+      action: "change_pin", memberId: appState.user.id,
+      oldPin: document.getElementById("oldPin").value,
+      newPin: document.getElementById("newPin").value
+    });
+    if (res) { closeModal("pinModal"); e.target.reset(); toast(res.message); }
   }
 
-  function changeUserPin(e) {
-    e.preventDefault();
-    const oldP = document.getElementById("oldPin").value.trim();
-    const newP = document.getElementById("newPin").value.trim();
-    const confP = document.getElementById("confPin").value.trim();
-    const m = db.members[currentUser];
-
-    if (oldP !== m.pin) return toast("❌ पुराना PIN गलत है");
-    if (newP.length < 4) return toast("⚠️ नया PIN कम से कम 4 अंकों का रखें");
-    if (newP !== confP) return toast("❌ दोनों नए PIN मेल नहीं खाते");
-
-    m.pin = newP;
-    saveDB();
-    closeModal("pinModal");
-    e.target.reset();
-    toast("✅ आपका सुरक्षा PIN बदल दिया गया है!");
+  async function addWalletMoney() {
+    const amt = document.getElementById("topupVal").value;
+    if (!amt || amt <= 0) return toast("सही राशि डालें");
+    const res = await callAPI({ action: "add_money", memberId: appState.user.id, amount: amt });
+    if (res) { appState = res; renderAll(); closeModal("addMoneyModal"); document.getElementById("topupVal").value = ""; toast("✅ वॉलेट में पैसे जुड़ गए!"); }
   }
 
   function openOrdersModal() {
-    const myOrders = db.orders.filter(o => o.memberId === currentUser);
-    const box = document.getElementById("ordersListContainer");
-    if (!myOrders.length) {
-      box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px;">अभी तक कोई ऑर्डर नहीं है</div>`;
-    } else {
-      box.innerHTML = myOrders.map(o => `
-        <div class="card" style="background:#f8fafc;">
-          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
-            <span>बिल नं: ${o.orderId}</span>
-            <span style="color:var(--primary);">₹${o.total.toFixed(2)}</span>
-          </div>
-          <div style="font-size:11px; color:var(--muted); margin:4px 0;">${o.time} • भुगतान: ${o.method} • कुल BV: ${o.bv}</div>
-          <div style="font-size:12px; border-top:1px dashed #cbd5e1; padding-top:4px; margin-top:4px;">
-            ${o.items.map(i => `${i.name} (${i.qty})`).join(", ")}
-          </div>
-        </div>
-      `).join("");
-    }
+    document.getElementById("ordersListContainer").innerHTML = appState.orders.length
+      ? appState.orders.map(o => `<div class="card"><div style="display:flex; justify-content:space-between;"><strong>${o.orderId}</strong><strong>₹${o.total}</strong></div><div class="row-sub">${o.time} • BV: ${o.bv}</div><div style="font-size:12px; margin-top:4px;">${o.items}</div></div>`).join("")
+      : `<div class="row-sub" style="text-align:center; padding:16px;">कोई ऑर्डर नहीं</div>`;
     openModal("ordersModal");
   }
 
-  // =========================================================
-  // 7. RENDER LISTS & UTILITIES
-  // =========================================================
-  function renderRecentHomeTx() {
-    const list = db.txns.filter(t => t.memberId === currentUser).slice(0, 4);
-    document.getElementById("homeRecentTx").innerHTML = renderTxHTML(list);
-  }
-
-  function renderPassbook(filter) {
-    let list = db.txns.filter(t => t.memberId === currentUser);
-    if (filter !== "ALL") list = list.filter(t => t.type === filter);
-    document.getElementById("fullPassbookList").innerHTML = renderTxHTML(list);
-  }
-
-  function renderTxHTML(list) {
-    if (!list.length) return `<div style="text-align:center; color:var(--muted); padding:16px; font-size:12px;">कोई ट्रांजेक्शन नहीं मिला</div>`;
-    return list.map(t => `
-      <div class="list-row">
-        <div>
-          <div class="row-title">${t.desc}</div>
-          <div class="row-sub">${t.wallet} Wallet • ${t.time}</div>
-        </div>
-        <div style="font-weight:800; font-size:14px; color:${t.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">
-          ${t.type === 'IN' ? '+' : '-'}₹${t.amount.toFixed(2)}
-        </div>
-      </div>
-    `).join("");
-  }
-
-  function renderTeamList(downline) {
-    const box = document.getElementById("teamListContainer");
-    if (!downline.length) {
-      box.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px; font-size:13px;">अभी आपकी टीम में कोई मेंबर नहीं है</div>`;
-      return;
-    }
-    box.innerHTML = downline.map(m => `
-      <div class="list-row">
-        <div>
-          <div class="row-title">${m.name} (${m.id})</div>
-          <div class="row-sub">Level ${m.level} • स्पॉन्सर: ${m.sponsor} • 📱 ${m.mobile}</div>
-        </div>
-        <span class="status-badge ${m.status === 'Active' ? '' : 'inactive'}">${m.status}</span>
-      </div>
-    `).join("");
-  }
-
-  function addWalletMoney() {
-    const val = parseFloat(document.getElementById("topupVal").value);
-    if (isNaN(val) || val <= 0) return toast("सही राशि डालें");
-    db.members[currentUser].shopWallet = Number((db.members[currentUser].shopWallet + val).toFixed(2));
-    db.txns.unshift({ id: "TP" + randId(), memberId: currentUser, type: "IN", wallet: "Shopping", amount: val, desc: "Wallet Top-up", time: nowTime() });
-    saveDB();
-    refreshDashboard();
-    closeModal("addMoneyModal");
-    document.getElementById("topupVal").value = "";
-    toast(`✅ ₹${val} Shopping Wallet में जुड़ गए!`);
-  }
-
-  function switchTab(pageId, btn) {
+  function switchTab(id, btn) {
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-    document.getElementById(pageId).classList.add("active");
-    btn.classList.add("active");
+    document.getElementById(id).classList.add("active"); btn.classList.add("active");
   }
-
-  function openModal(id) {
-    if (id === "withdrawModal") {
-      document.getElementById("wdAvail").textContent = "₹" + db.members[currentUser].commWallet.toFixed(2);
-    }
-    document.getElementById(id).classList.add("show");
-  }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove("show");
-  }
-
-  function copyRefLink() {
-    navigator.clipboard.writeText(document.getElementById("refLinkBox").value);
-    toast("रेफरल लिंक कॉपी हो गया!");
-  }
-
+  function openModal(id) { document.getElementById(id).classList.add("show"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+  function copyRefLink() { navigator.clipboard.writeText(document.getElementById("refLinkBox").value); toast("लिंक कॉपी हो गया!"); }
   function shareReferral() {
-    const link = document.getElementById("refLinkBox").value;
-    const text = `विशाल मार्ट एवं पे से जुड़ें और घर बैठे खरीदारी व रेफरल से कमाएं! मेरी रेफरल ID: ${currentUser}\nलिंक: ${link}`;
-    if (navigator.share) navigator.share({ title: "Vishal Mart Referral", text }).catch(() => {});
-    else { navigator.clipboard.writeText(text); toast("रेफरल मैसेज कॉपी हो गया!"); }
+    const txt = `विशाल मार्ट से जुड़ें! मेरी रेफरल ID: ${appState.user.id}\nलिंक: ${document.getElementById("refLinkBox").value}`;
+    if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { navigator.clipboard.writeText(txt); toast("मैसेज कॉपी हो गया!"); }
   }
-
-  function contactSupport() {
-    const msg = encodeURIComponent(`नमस्ते एडमिन, मुझे सहायता चाहिए। मेरी Member ID: ${currentUser} (${db.members[currentUser].name})`);
-    window.open(`https://wa.me/919826100101?text=${msg}`, "_blank");
-  }
-
-  function resetDemo() {
-    localStorage.removeItem("vishal_super_dash");
-    db = JSON.parse(JSON.stringify(DEFAULT_DB));
-    currentUser = "VM101";
-    populateUserDropdown();
-    refreshDashboard();
-    toast("सारा डेमो डेटा रीसेट हो गया");
-  }
-
-  function nowTime() {
-    return "आज, " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  }
-  function randId() {
-    return Math.floor(10000 + Math.random() * 90000);
-  }
-  function toast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.style.display = "block";
-    clearTimeout(window._tm);
-    window._tm = setTimeout(() => t.style.display = "none", 3000);
-  }
+  function contactSupport() { window.open(`https://wa.me/919826100101?text=${encodeURIComponent("नमस्ते एडमिन, मेरी ID: " + appState.user.id)}`, "_blank"); }
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 3000); }
 </script>
 </body>
 </html>
