@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vishal Mart & Pay - Master Admin Panel</title>
+  <style>
+    :root { --primary: #0f172a; --accent: #2563eb; --success: #059669; --danger: #dc2626; --warning: #d97706; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); }
+
+    /* Login Overlay */
+    .login-wrap { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .login-card { background: white; width: 100%; max-width: 380px; border-radius: 18px; padding: 26px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+
+    /* Top Header */
+    .topbar { background: var(--primary); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
+    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { background: var(--accent); }
+
+    /* Main Layout */
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: white; padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    .stat-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+    /* Cards & Tables */
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: white; border-radius: 14px; padding: 18px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 18px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .input { padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
+    .input:focus { border-color: var(--accent); }
+    .btn { padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { background: #f8fafc; padding: 10px; border-bottom: 2px solid #e2e8f0; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    td { padding: 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .badge-active { background: #d1fae5; color: #065f46; }
+    .badge-inactive { background: #fee2e2; color: #991b1b; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    /* Modal */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 80; align-items: center; justify-content: center; padding: 16px; }
+    .modal.show { display: flex; }
+    .modal-box { background: white; width: 100%; max-width: 440px; border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .field .input { width: 100%; }
+
+    .loader { position: fixed; inset: 0; background: rgba(255,255,255,0.75); z-index: 150; display: none; align-items: center; justify-content: center; font-weight: 800; color: var(--accent); font-size: 16px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: white; padding: 10px 18px; border-radius: 10px; font-size: 13px; display: none; z-index: 160; }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="loader">⏳ डेटा लोड / अपडेट हो रहा है...</div>
+<div id="toast" class="toast"></div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLoginWrap" class="login-wrap">
+  <div class="login-card">
+    <h2 style="text-align:center; color:var(--primary); margin-bottom:4px;">🛡️ MASTER ADMIN PANEL</h2>
+    <p style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:18px;">Vishal Mart & Pay Control Center</p>
+    <form onsubmit="adminLogin(event)">
+      <div class="field">
+        <label>एडमिन पासवर्ड (Default: admin123)</label>
+        <input type="password" id="adminPassInput" class="input" placeholder="पासवर्ड डालें" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">डैशबोर्ड खोलें ➔</button>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminApp" style="display:none;">
+  <div class="topbar">
+    <div class="brand">🛡️ VISHAL MART ADMIN</div>
+    <div class="nav-pills">
+      <button class="nav-btn active" onclick="showTab('membersTab', this)">👥 मेंबर्स</button>
+      <button class="nav-btn" onclick="showTab('withdrawTab', this)">💸 विड्रॉल अनुरोध</button>
+      <button class="nav-btn" onclick="showTab('productsTab', this)">🛍️ प्रोडक्ट्स</button>
+      <button class="nav-btn" onclick="showTab('ordersTab', this)">📦 ऑर्डर्स व लेजर</button>
+      <button class="nav-btn" style="background:#059669;" onclick="syncAdmin()">🔄 Sync</button>
+      <button class="nav-btn" style="background:#dc2626;" onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- SUMMARY STATS -->
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-title">कुल रजिस्टर्ड मेंबर्स</div><div class="stat-num" id="stMembers">0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल Shopping Wallet बैलेंस</div><div class="stat-num" style="color:var(--accent);" id="stShopBal">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल Commission Wallet बैलेंस</div><div class="stat-num" style="color:var(--success);" id="stCommBal">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">पेंडिंग विड्रॉल अनुरोध</div><div class="stat-num" style="color:var(--danger);" id="stPendingWd">0</div></div>
+    </div>
+
+    <!-- TAB 1: MEMBERS CONTROL -->
+    <div id="membersTab" class="panel active">
+      <div class="card">
+        <div class="toolbar">
+          <h3>👥 सभी मेंबर्स का नियंत्रण</h3>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="memberSearch" class="input" placeholder="ID, नाम या मोबाइल खोजें..." oninput="renderMembersTable()">
+            <select id="statusFilter" class="input" onchange="renderMembersTable()">
+              <option value="ALL">सभी स्टेटस</option>
+              <option value="Active">केवल Active</option>
+              <option value="Inactive">केवल Inactive</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Member ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>स्टेटस</th><th>PIN</th><th>Shop Wallet</th><th>Comm Wallet</th><th>एक्शन</th>
+            </tr>
+          </thead>
+          <tbody id="membersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: WITHDRAWAL REQUESTS -->
+    <div id="withdrawTab" class="panel">
+      <div class="card">
+        <div class="toolbar"><h3>💸 कस्टमर निकासी (Withdrawal) अनुरोध</h3></div>
+        <table>
+          <thead>
+            <tr><th>Req ID</th><th>दिनांक</th><th>Member ID</th><th>कुल राशि</th><th>Net Payable (93%)</th><th>UPI / बैंक</th><th>स्टेटस</th><th>निर्णय</th></tr>
+          </thead>
+          <tbody id="withdrawTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: PRODUCTS MANAGER -->
+    <div id="productsTab" class="panel">
+      <div class="card">
+        <div class="toolbar">
+          <h3>🛍️ प्रोडक्ट एवं BV लिस्ट</h3>
+          <button class="btn btn-primary" onclick="openProductModal()">+ नया प्रोडक्ट जोड़ें</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>आइकन</th><th>प्रोडक्ट का नाम</th><th>MRP</th><th>DP (बिक्री मूल्य)</th><th>BV</th><th>एक्शन</th></tr>
+          </thead>
+          <tbody id="productsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: ORDERS & LEDGER -->
+    <div id="ordersTab" class="panel">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">📦 हाल के शॉपिंग ऑर्डर्स</h3>
+        <table>
+          <thead><tr><th>Order ID</th><th>समय</th><th>Member ID</th><th>आइटम्स</th><th>कुल बिल</th><th>BV</th><th>माध्यम</th></tr></thead>
+          <tbody id="ordersTbody"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;">📜 मास्टर ट्रांजेक्शन लेजर (आखिरी 100)</h3>
+        <table>
+          <thead><tr><th>Txn ID</th><th>समय</th><th>Member ID</th><th>प्रकार</th><th>वॉलेट</th><th>राशि</th><th>विवरण</th></tr></thead>
+          <tbody id="ledgerTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MEMBER MODAL -->
+<div id="editMemberModal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">✏️ मेंबर एडिट व वॉलेट कंट्रोल</h3>
+    <form onsubmit="saveMemberChanges(event)">
+      <div class="field"><label>Member ID</label><input type="text" id="emId" class="input" readonly style="background:#f1f5f9;"></div>
+      <div class="field"><label>पूरा नाम</label><input type="text" id="emName" class="input" required></div>
+      <div class="field"><label>मोबाइल नंबर</label><input type="text" id="emMobile" class="input" required></div>
+      <div class="field"><label>पता</label><input type="text" id="emAddress" class="input"></div>
+      <div class="field">
+        <label>अकाउंट स्टेटस (कमीशन पात्रता)</label>
+        <select id="emStatus" class="input">
+          <option value="Active">Active (कमीशन चालू)</option>
+          <option value="Inactive">Inactive (कमीशन बंद)</option>
+        </select>
+      </div>
+      <div class="field"><label>सुरक्षा PIN (यहाँ से रीसेट करें)</label><input type="text" id="emPin" class="input" required></div>
+      <div class="field"><label>Shopping Wallet बैलेंस (₹)</label><input type="number" step="0.01" id="emShop" class="input" required></div>
+      <div class="field"><label>Commission Wallet बैलेंस (₹)</label><input type="number" step="0.01" id="emComm" class="input" required></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('editMemberModal')">रद्द करें</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">अपडेट सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div id="productModal" class="modal">
+  <div class="modal-box">
+    <h3 style="margin-bottom:12px;">🛍️ प्रोडक्ट जोड़ें / अपडेट करें</h3>
+    <form onsubmit="saveProduct(event)">
+      <div class="field"><label>Product ID (जैसे P5)</label><input type="text" id="prId" class="input" required></div>
+      <div class="field"><label>प्रोडक्ट का नाम</label><input type="text" id="prName" class="input" required></div>
+      <div class="field"><label>आइकन (Emoji जैसे 🌿, 🍯)</label><input type="text" id="prEmoji" class="input" value="📦"></div>
+      <div class="field"><label>MRP (₹)</label><input type="number" id="prMrp" class="input" required></div>
+      <div class="field"><label>DP - कस्टमर मूल्य (₹)</label><input type="number" id="prDp" class="input" required></div>
+      <div class="field"><label>Business Volume (BV)</label><input type="number" id="prBv" class="input" required></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('productModal')">रद्द करें</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">प्रोडक्ट सेव करें</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
+  // =========================================================================
+  const API_URL = "यहाँ_अपना_EXEC_लिंक_पेस्ट_करें";
+
+  let adminPass = "";
+  let adminData = null;
+
+  async function adminAPI(payload) {
+    if (!API_URL || API_URL.includes("यहाँ_अपना")) {
+      toast("⚠️ कृपया पहले कोड में अपना Google Apps Script URL डालें!");
+      return null;
+    }
+    document.getElementById("loader").style.display = "flex";
+    try {
+      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ ...payload, adminPass }) });
+      const data = await res.json();
+      document.getElementById("loader").style.display = "none";
+      if (data.status === "error") { toast(data.message); return null; }
+      return data;
+    } catch (err) {
+      document.getElementById("loader").style.display = "none";
+      toast("नेटवर्क त्रुटि: " + err.message);
+      return null;
+    }
+  }
+
+  async function adminLogin(e) {
+    e.preventDefault();
+    adminPass = document.getElementById("adminPassInput").value.trim();
+    const res = await adminAPI({ action: "admin_login" });
+    if (res) {
+      adminData = res;
+      document.getElementById("adminLoginWrap").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      renderAdminDashboard();
+      toast("✅ एडमिन पैनल में स्वागत है");
+    }
+  }
+
+  async function syncAdmin() {
+    const res = await adminAPI({ action: "admin_sync" });
+    if (res) { adminData = res; renderAdminDashboard(); toast("✅ डेटा अपडेट हो गया"); }
+  }
+
+  function adminLogout() {
+    adminPass = ""; adminData = null;
+    document.getElementById("adminApp").style.display = "none";
+    document.getElementById("adminLoginWrap").style.display = "flex";
+  }
+
+  function renderAdminDashboard() {
+    const mList = adminData.members || [];
+    const wList = adminData.withdrawals || [];
+    
+    document.getElementById("stMembers").textContent = mList.length;
+    document.getElementById("stShopBal").textContent = "₹" + mList.reduce((s, m) => s + m.shopWallet, 0).toLocaleString("en-IN");
+    document.getElementById("stCommBal").textContent = "₹" + mList.reduce((s, m) => s + m.commWallet, 0).toLocaleString("en-IN");
+    document.getElementById("stPendingWd").textContent = wList.filter(w => w.status === "Pending").length;
+
+    renderMembersTable();
+    renderWithdrawTable();
+    renderProductsTable();
+    renderOrdersAndLedger();
+  }
+
+  function renderMembersTable() {
+    const q = document.getElementById("memberSearch").value.toLowerCase();
+    const st = document.getElementById("statusFilter").value;
+    const filtered = adminData.members.filter(m => {
+      const matchQ = m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || String(m.mobile).includes(q);
+      const matchSt = st === "ALL" || m.status === st;
+      return matchQ && matchSt;
+    });
+
+    document.getElementById("membersTbody").innerHTML = filtered.map(m => `
+      <tr>
+        <td><strong>${m.id}</strong></td>
+        <td>${m.name}</td>
+        <td>${m.mobile}</td>
+        <td>${m.sponsor}</td>
+        <td><span class="badge ${m.status === 'Active' ? 'badge-active' : 'badge-inactive'}">${m.status}</span></td>
+        <td><code>${m.pin}</code></td>
+        <td><strong>₹${m.shopWallet.toFixed(2)}</strong></td>
+        <td style="color:var(--success);"><strong>₹${m.commWallet.toFixed(2)}</strong></td>
+        <td><button class="btn btn-primary btn-sm" onclick="openEditMember('${m.id}')">✏️ Edit / Wallet</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function openEditMember(id) {
+    const m = adminData.members.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById("emId").value = m.id;
+    document.getElementById("emName").value = m.name;
+    document.getElementById("emMobile").value = m.mobile;
+    document.getElementById("emAddress").value = m.address;
+    document.getElementById("emStatus").value = m.status;
+    document.getElementById("emPin").value = m.pin;
+    document.getElementById("emShop").value = m.shopWallet;
+    document.getElementById("emComm").value = m.commWallet;
+    document.getElementById("editMemberModal").classList.add("show");
+  }
+
+  async function saveMemberChanges(e) {
+    e.preventDefault();
+    const res = await adminAPI({
+      action: "admin_update_member",
+      memberId: document.getElementById("emId").value,
+      name: document.getElementById("emName").value,
+      mobile: document.getElementById("emMobile").value,
+      address: document.getElementById("emAddress").value,
+      status: document.getElementById("emStatus").value,
+      pin: document.getElementById("emPin").value,
+      shopWallet: document.getElementById("emShop").value,
+      commWallet: document.getElementById("emComm").value
+    });
+    if (res) { adminData = res; renderAdminDashboard(); closeModal("editMemberModal"); toast("✅ मेंबर रिकॉर्ड अपडेट हो गया!"); }
+  }
+
+  function renderWithdrawTable() {
+    document.getElementById("withdrawTbody").innerHTML = adminData.withdrawals.map(w => `
+      <tr>
+        <td><strong>${w.reqId}</strong></td>
+        <td>${w.time}</td>
+        <td>${w.memberId}</td>
+        <td>₹${w.amount}</td>
+        <td style="color:var(--success);"><strong>₹${w.net}</strong></td>
+        <td><code>${w.upi}</code></td>
+        <td><span class="badge ${w.status === 'Approved' ? 'badge-active' : (w.status === 'Rejected' ? 'badge-inactive' : 'badge-pending')}">${w.status}</span></td>
+        <td>
+          ${w.status === 'Pending' ? `
+            <button class="btn btn-success btn-sm" onclick="processWd('${w.reqId}', 'Approved')">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="processWd('${w.reqId}', 'Rejected')">✕ Reject</button>
+          ` : '-'}
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="8" style="text-align:center; color:var(--muted);">कोई विड्रॉल अनुरोध नहीं है</td></tr>`;
+  }
+
+  async function processWd(reqId, decision) {
+    if (!confirm(`क्या आप वाकई इस अनुरोध को ${decision} करना चाहते हैं?`)) return;
+    const res = await adminAPI({ action: "admin_process_wd", reqId, decision });
+    if (res) { adminData = res; renderAdminDashboard(); toast(`✅ अनुरोध ${decision} कर दिया गया`); }
+  }
+
+  function renderProductsTable() {
+    document.getElementById("productsTbody").innerHTML = adminData.products.map(p => `
+      <tr>
+        <td><strong>${p.id}</strong></td>
+        <td style="font-size:20px;">${p.emoji}</td>
+        <td>${p.name}</td>
+        <td>₹${p.mrp}</td>
+        <td><strong>₹${p.dp}</strong></td>
+        <td>${p.bv} BV</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function openProductModal(id = null) {
+    if (id) {
+      const p = adminData.products.find(x => x.id === id);
+      document.getElementById("prId").value = p.id;
+      document.getElementById("prName").value = p.name;
+      document.getElementById("prEmoji").value = p.emoji;
+      document.getElementById("prMrp").value = p.mrp;
+      document.getElementById("prDp").value = p.dp;
+      document.getElementById("prBv").value = p.bv;
+    } else {
+      document.getElementById("prId").value = "P" + (adminData.products.length + 1);
+      document.getElementById("prName").value = "";
+      document.getElementById("prEmoji").value = "📦";
+      document.getElementById("prMrp").value = "";
+      document.getElementById("prDp").value = "";
+      document.getElementById("prBv").value = "";
+    }
+    document.getElementById("productModal").classList.add("show");
+  }
+
+  async function saveProduct(e) {
+    e.preventDefault();
+    const res = await adminAPI({
+      action: "admin_save_product",
+      id: document.getElementById("prId").value,
+      name: document.getElementById("prName").value,
+      emoji: document.getElementById("prEmoji").value,
+      mrp: document.getElementById("prMrp").value,
+      dp: document.getElementById("prDp").value,
+      bv: document.getElementById("prBv").value
+    });
+    if (res) { adminData = res; renderAdminDashboard(); closeModal("productModal"); toast("✅ प्रोडक्ट सेव हो गया!"); }
+  }
+
+  async function deleteProduct(id) {
+    if (!confirm("इस प्रोडक्ट को हटाएं?")) return;
+    const res = await adminAPI({ action: "admin_delete_product", id });
+    if (res) { adminData = res; renderAdminDashboard(); toast("प्रोडक्ट हटा दिया गया"); }
+  }
+
+  function renderOrdersAndLedger() {
+    document.getElementById("ordersTbody").innerHTML = adminData.orders.map(o => `
+      <tr><td><strong>${o.orderId}</strong></td><td>${o.time}</td><td>${o.memberId}</td><td>${o.items}</td><td><strong>₹${o.total}</strong></td><td>${o.bv}</td><td>${o.method}</td></tr>
+    `).join("") || `<tr><td colspan="7" style="text-align:center;">कोई ऑर्डर नहीं</td></tr>`;
+
+    document.getElementById("ledgerTbody").innerHTML = adminData.ledger.map(l => `
+      <tr><td>${l.id}</td><td>${l.time}</td><td><strong>${l.memberId}</strong></td><td style="color:${l.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${l.type}</td><td>${l.wallet}</td><td><strong>₹${l.amount}</strong></td><td>${l.desc}</td></tr>
+    `).join("");
+  }
+
+  function showTab(tabId, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 3000); }
+</script>
+</body>
+</html>
