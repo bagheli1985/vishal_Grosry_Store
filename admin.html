@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vishal Mart & Pay - Master Admin Panel</title>
+  <title>Vishal Mart & Pay - Enterprise Admin Panel</title>
   <style>
     :root { --primary: #0f172a; --accent: #2563eb; --success: #059669; --danger: #dc2626; --warning: #d97706; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --muted: #64748b; }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
@@ -11,37 +11,39 @@
     .login-wrap { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .login-card { background: white; width: 100%; max-width: 380px; border-radius: 18px; padding: 26px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
     .topbar { background: var(--primary); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .brand { font-size: 18px; font-weight: 800; }
+    .brand { font-size: 17px; font-weight: 800; }
     .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .nav-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .nav-btn.active { background: var(--accent); }
-    .container { max-width: 1240px; margin: 20px auto; padding: 0 16px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .stat-card { background: white; padding: 15px; border-radius: 14px; border: 1px solid #e2e8f0; }
-    .stat-title { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .container { max-width: 1280px; margin: 18px auto; padding: 0 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { background: white; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; }
+    .stat-title { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--primary); margin-top: 4px; }
     .panel { display: none; }
     .panel.active { display: block; }
-    .card { background: white; border-radius: 14px; padding: 18px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 18px; }
+    .card { background: white; border-radius: 14px; padding: 16px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 16px; }
     .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .input { padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; }
-    .btn { padding: 9px 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .input { padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; }
+    .btn { padding: 9px 13px; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .btn-primary { background: var(--accent); color: white; }
     .btn-success { background: var(--success); color: white; }
     .btn-danger { background: var(--danger); color: white; }
     .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
-    th { background: #f8fafc; padding: 10px; border-bottom: 2px solid #e2e8f0; color: var(--muted); white-space: nowrap; }
-    td { padding: 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; vertical-align: middle; }
+    th { background: #f8fafc; padding: 9px; border-bottom: 2px solid #e2e8f0; color: var(--muted); white-space: nowrap; }
+    td { padding: 9px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; vertical-align: middle; }
     .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
     .badge-active { background: #d1fae5; color: #065f46; }
     .badge-inactive { background: #fee2e2; color: #991b1b; }
     .badge-pending { background: #fef3c7; color: #92400e; }
+    .pos-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    @media (max-width: 800px) { .pos-grid { grid-template-columns: 1fr; } }
     .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 80; align-items: center; justify-content: center; padding: 16px; }
     .modal.show { display: flex; }
     .modal-box { background: white; width: 100%; max-width: 440px; border-radius: 16px; padding: 20px; max-height: 90vh; overflow-y: auto; }
-    .field { margin-bottom: 11px; }
+    .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
     .field .input { width: 100%; }
     .loader { position: fixed; inset: 0; background: rgba(255,255,255,0.75); z-index: 150; display: none; align-items: center; justify-content: center; font-weight: 800; color: var(--accent); font-size: 16px; }
@@ -68,30 +70,85 @@
   <div class="topbar">
     <div class="brand">🛡️ VISHAL MART ADMIN</div>
     <div class="nav-pills">
-      <button class="nav-btn active" onclick="showTab('topupTab', this)">💳 टॉप-अप अप्रूवल</button>
+      <button class="nav-btn active" onclick="showTab('posTab', this)">🧾 काउंटर POS</button>
+      <button class="nav-btn" onclick="showTab('custReportTab', this)">📊 खरीद रिकॉर्ड</button>
+      <button class="nav-btn" onclick="showTab('topupTab', this)">💳 टॉप-अप</button>
       <button class="nav-btn" onclick="showTab('withdrawTab', this)">💸 विड्रॉल</button>
       <button class="nav-btn" onclick="showTab('membersTab', this)">👥 मेंबर्स</button>
       <button class="nav-btn" onclick="showTab('productsTab', this)">🛍️ प्रोडक्ट्स</button>
       <button class="nav-btn" onclick="showTab('ordersTab', this)">📦 ऑर्डर्स व लेजर</button>
-      <button class="nav-btn" onclick="showTab('settingsTab', this)">⚙️ सेटिंग्स</button>
+      <button class="nav-btn" onclick="showTab('settingsTab', this)">⚙️ कूपन व सेटिंग्स</button>
       <button class="nav-btn" style="background:#059669;" onclick="syncAdmin()">🔄 Sync</button>
       <button class="nav-btn" style="background:#dc2626;" onclick="adminLogout()">Logout</button>
     </div>
   </div>
 
   <div class="container">
+    <!-- PROFIT-LOSS & SUMMARY STATS -->
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-title">पेंडिंग टॉप-अप अप्रूवल</div><div class="stat-num" style="color:var(--warning);" id="stPendingTopup">0</div></div>
-      <div class="stat-card"><div class="stat-title">पेंडिंग विड्रॉल अनुरोध</div><div class="stat-num" style="color:var(--danger);" id="stPendingWd">0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल बिक्री (Total Sales)</div><div class="stat-num" style="color:var(--accent);" id="stTotalSales">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">अनुमानित शुद्ध लाभ (Gross Profit)</div><div class="stat-num" style="color:var(--success);" id="stGrossProfit">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">पेंडिंग टॉप-अप / विड्रॉल</div><div class="stat-num" style="color:var(--warning);" id="stPendingReqs">0 / 0</div></div>
       <div class="stat-card"><div class="stat-title">कुल मेंबर्स</div><div class="stat-num" id="stMembers">0</div></div>
-      <div class="stat-card"><div class="stat-title">कुल Shop Wallet</div><div class="stat-num" style="color:var(--accent);" id="stShopBal">₹0</div></div>
-      <div class="stat-card"><div class="stat-title">कुल Comm Wallet</div><div class="stat-num" style="color:var(--success);" id="stCommBal">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">कम स्टॉक आइटम (&lt;10)</div><div class="stat-num" style="color:var(--danger);" id="stLowStock">0</div></div>
     </div>
 
-    <!-- TAB 1: TOPUP APPROVALS -->
-    <div id="topupTab" class="panel active">
+    <!-- TAB 1: COUNTER POS BILLING -->
+    <div id="posTab" class="panel active">
+      <div class="pos-grid">
+        <div class="card">
+          <div class="toolbar">
+            <h3>🧾 दुकान काउंटर बिलिंग (POS)</h3>
+            <input type="text" id="posProdSearch" class="input" placeholder="🔍 प्रोडक्ट ID या नाम खोजें..." oninput="renderPosProducts()">
+          </div>
+          <div id="posProductsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px;"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">🛒 वर्तमान कस्टमर बिल</h3>
+          <div class="field">
+            <label>कस्टमर Member ID या मोबाइल नंबर</label>
+            <input type="text" id="posCustInput" class="input" style="width:100%;" placeholder="उदा. VM101 या 9826100101" oninput="findPosCustomer()">
+            <div id="posCustInfo" style="font-size:12px; font-weight:700; margin-top:4px;"></div>
+          </div>
+          <div id="posCartList" style="border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:8px 0; margin:10px 0; max-height:220px; overflow-y:auto;"></div>
+          <div id="posSummaryBox" style="background:#f8fafc; padding:10px; border-radius:8px; font-size:13px; margin-bottom:10px;"></div>
+          <div class="field">
+            <label>भुगतान माध्यम</label>
+            <select id="posPayMethod" class="input" style="width:100%;">
+              <option value="CASH">Cash / UPI (काउंटर पर प्राप्त)</option>
+              <option value="WALLET">Customer Shopping Wallet</option>
+            </select>
+          </div>
+          <button class="btn btn-success" style="width:100%; padding:12px; font-size:14px;" onclick="submitPosOrder()">✅ बिल बनाएं व कमीशन बांटें</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: CUSTOMER ITEM-WISE PURCHASE & DATE RECORD -->
+    <div id="custReportTab" class="panel">
       <div class="card">
-        <div class="toolbar"><h3>💳 कस्टमर Wallet Add Money (टॉप-अप) अनुरोध</h3></div>
+        <div class="toolbar">
+          <h3>📊 कस्टमर-वार सामान खरीद व तारीख रिकॉर्ड</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="text" id="repMemberId" class="input" placeholder="Member ID या नाम (उदा. VM101)" oninput="renderCustomerPurchaseReport()">
+            <input type="date" id="repFromDate" class="input" onchange="renderCustomerPurchaseReport()">
+            <input type="date" id="repToDate" class="input" onchange="renderCustomerPurchaseReport()">
+            <button class="btn btn-outline" onclick="printPurchaseReport()">🖨️ रिपोर्ट प्रिंट</button>
+          </div>
+        </div>
+        <div id="custReportSummary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+        <div id="custItemTotalsBox" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px; display:none;"></div>
+        <table>
+          <thead><tr><th>दिनांक व समय</th><th>Order ID</th><th>कस्टमर ID व नाम</th><th>खरीदा गया सामान (मात्रा सहित)</th><th>कुल राशि</th><th>BV</th><th>स्टेटस</th></tr></thead>
+          <tbody id="custReportTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: TOPUP APPROVALS -->
+    <div id="topupTab" class="panel">
+      <div class="card">
+        <div class="toolbar"><h3>💳 कस्टमर Wallet Top-up (Add Money) अनुरोध</h3></div>
         <table>
           <thead><tr><th>Req ID</th><th>समय</th><th>Member ID</th><th>राशि (₹)</th><th>UTR / Ref No.</th><th>स्टेटस</th><th>निर्णय</th></tr></thead>
           <tbody id="topupTbody"></tbody>
@@ -99,7 +156,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: WITHDRAWAL REQUESTS -->
+    <!-- TAB 4: WITHDRAWAL REQUESTS -->
     <div id="withdrawTab" class="panel">
       <div class="card">
         <div class="toolbar"><h3>💸 कस्टमर निकासी (Withdrawal) अनुरोध</h3></div>
@@ -110,7 +167,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: MEMBERS CONTROL -->
+    <!-- TAB 5: MEMBERS CONTROL -->
     <div id="membersTab" class="panel">
       <div class="card">
         <div class="toolbar">
@@ -131,24 +188,28 @@
       </div>
     </div>
 
-    <!-- TAB 4: PRODUCTS MANAGER -->
+    <!-- TAB 6: PRODUCTS MANAGER (WITH COST PRICE, STOCK & CSV BULK UPLOAD) -->
     <div id="productsTab" class="panel">
       <div class="card">
         <div class="toolbar">
-          <h3>🛍️ प्रोडक्ट, स्टॉक एवं इमेज मैनेजर</h3>
-          <button class="btn btn-primary" onclick="openProductModal()">+ नया प्रोडक्ट जोड़ें</button>
+          <h3>🛍️ प्रोडक्ट, खरीद मूल्य (Cost), स्टॉक व इमेज</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="btn btn-outline" style="cursor:pointer;">📥 Bulk CSV अपलोड<input type="file" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)"></label>
+            <button class="btn btn-primary" onclick="openProductModal()">+ नया प्रोडक्ट जोड़ें</button>
+          </div>
         </div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:10px;">* Bulk CSV कॉलम क्रम: <code>ID, Name, Emoji, MRP, DP, BV, Stock, CostPrice, Category</code></div>
         <table>
-          <thead><tr><th>ID</th><th>फोटो</th><th>प्रोडक्ट का नाम</th><th>MRP</th><th>DP</th><th>BV</th><th>Stock</th><th>एक्शन</th></tr></thead>
+          <thead><tr><th>ID</th><th>फोटो</th><th>प्रोडक्ट का नाम</th><th>खरीद मूल्य</th><th>MRP</th><th>DP</th><th>BV</th><th>Stock</th><th>एक्शन</th></tr></thead>
           <tbody id="productsTbody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- TAB 5: ORDERS & LEDGER -->
+    <!-- TAB 7: ORDERS & LEDGER -->
     <div id="ordersTab" class="panel">
       <div class="card">
-        <h3 style="margin-bottom:12px;">📦 शॉपिंग ऑर्डर्स (रसीद प्रिंट व रिटर्न कंट्रोल)</h3>
+        <h3 style="margin-bottom:12px;">📦 सभी ऑर्डर्स (थर्मल/A4 प्रिंट व रिटर्न कंट्रोल)</h3>
         <table>
           <thead><tr><th>Order ID</th><th>समय</th><th>Member ID</th><th>आइटम्स</th><th>कुल बिल</th><th>BV</th><th>स्टेटस</th><th>एक्शन</th></tr></thead>
           <tbody id="ordersTbody"></tbody>
@@ -163,16 +224,33 @@
       </div>
     </div>
 
-    <!-- TAB 6: SETTINGS -->
+    <!-- TAB 8: COUPONS & SETTINGS -->
     <div id="settingsTab" class="panel">
-      <div class="card" style="max-width:480px;">
-        <h3 style="margin-bottom:14px;">⚙️ दुकान और UPI पेमेंट सेटिंग्स</h3>
-        <form onsubmit="saveSettings(event)">
-          <div class="field"><label>दुकान / पोर्टल का नाम</label><input type="text" id="cfgShopName" class="input" required></div>
-          <div class="field"><label>आपका UPI ID (कस्टमर Add Money QR के लिए)</label><input type="text" id="cfgAdminUpi" class="input" required></div>
-          <div class="field"><label>सपोर्ट WhatsApp नंबर (91 सहित)</label><input type="text" id="cfgSupportWa" class="input" required></div>
-          <button type="submit" class="btn btn-primary">सेटिंग्स सेव करें</button>
-        </form>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">⚙️ दुकान और UPI सेटिंग्स</h3>
+          <form onsubmit="saveSettings(event)">
+            <div class="field"><label>दुकान / पोर्टल का नाम</label><input type="text" id="cfgShopName" class="input" required></div>
+            <div class="field"><label>दुकान का पता</label><input type="text" id="cfgShopAddr" class="input" required></div>
+            <div class="field"><label>आपका UPI ID (Add Money QR के लिए)</label><input type="text" id="cfgAdminUpi" class="input" required></div>
+            <div class="field"><label>सपोर्ट WhatsApp नंबर (91 सहित)</label><input type="text" id="cfgSupportWa" class="input" required></div>
+            <button type="submit" class="btn btn-primary">सेटिंग्स सेव करें</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">🎟️ डिस्काउंट कूपन कोड मैनेजर</h3>
+          <form onsubmit="saveCoupon(event)" style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+            <input type="text" id="cpCode" class="input" placeholder="कोड (VISHAL50)" style="flex:1;" required>
+            <input type="number" id="cpDisc" class="input" placeholder="छूट ₹" style="width:90px;" required>
+            <input type="number" id="cpMin" class="input" placeholder="Min ऑर्डर" style="width:100px;" required>
+            <button type="submit" class="btn btn-success">+ जोड़ें</button>
+          </form>
+          <table>
+            <thead><tr><th>कोड</th><th>छूट (₹)</th><th>न्यूनतम बिल</th><th>एक्शन</th></tr></thead>
+            <tbody id="couponsTbody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -206,6 +284,7 @@
     <form onsubmit="saveProduct(event)">
       <div class="field"><label>Product ID (जैसे P5)</label><input type="text" id="prId" class="input" required></div>
       <div class="field"><label>प्रोडक्ट का नाम</label><input type="text" id="prName" class="input" required></div>
+      <div class="field"><label>कैटेगरी (Ayurveda / Grocery)</label><input type="text" id="prCat" class="input" value="Ayurveda"></div>
       <div class="field">
         <label>प्रोडक्ट फोटो चुनें (गैलरी / कैमरा)</label>
         <input type="file" id="prFile" class="input" accept="image/*" onchange="compressProductImage(event)">
@@ -214,8 +293,9 @@
         </div>
       </div>
       <div class="field"><label>या इमेज लिंक / Emoji</label><input type="text" id="prImage" class="input" value="📦"></div>
+      <div class="field"><label>खरीद मूल्य - Cost Price (₹)</label><input type="number" id="prCost" class="input" required></div>
       <div class="field"><label>MRP (₹)</label><input type="number" id="prMrp" class="input" required></div>
-      <div class="field"><label>DP - कस्टमर मूल्य (₹)</label><input type="number" id="prDp" class="input" required></div>
+      <div class="field"><label>DP - बिक्री मूल्य (₹)</label><input type="number" id="prDp" class="input" required></div>
       <div class="field"><label>Business Volume (BV)</label><input type="number" id="prBv" class="input" required></div>
       <div class="field"><label>उपलब्ध स्टॉक (Stock Qty)</label><input type="number" id="prStock" class="input" value="50" required></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
@@ -230,11 +310,13 @@
   // =========================================================================
   // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
   // =========================================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbx9nSvsRvOTBgtyeTzWXmjtJiZtMZbj2fdBTBoM60E_sVTae0_lS2uzua6ulNNy0Kv82g/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbxCb-SK-2IYw4105gESvrBNeCB0ul0gnR5-8oAYNqP_XvYweaxp93T6ej2G6gcoQgFtNw/exec";
 
   let adminPass = sessionStorage.getItem("vmp_admin_pass") || "";
   let adminData = null;
   let compressedBase64 = "";
+  let posCart = [];
+  let posMatchedMember = null;
 
   window.onload = () => { if (adminPass) syncAdmin(true); };
 
@@ -298,25 +380,202 @@
     const mList = adminData.members || [];
     const wList = adminData.withdrawals || [];
     const tList = adminData.topups || [];
-    document.getElementById("stPendingTopup").textContent = tList.filter(t => t.status === "Pending").length;
-    document.getElementById("stPendingWd").textContent = wList.filter(w => w.status === "Pending").length;
+    const oList = (adminData.orders || []).filter(o => o.status !== "Cancelled");
+    const pList = adminData.products || [];
+
+    const totalSales = oList.reduce((s, o) => s + Number(o.total || 0), 0);
+    const totalCost = oList.reduce((s, o) => s + Number(o.cost || 0), 0);
+    const grossProfit = totalSales - totalCost;
+
+    document.getElementById("stTotalSales").textContent = "₹" + totalSales.toLocaleString("en-IN");
+    document.getElementById("stGrossProfit").textContent = "₹" + grossProfit.toLocaleString("en-IN");
+    document.getElementById("stPendingReqs").textContent = `${tList.filter(t => t.status === "Pending").length} / ${wList.filter(w => w.status === "Pending").length}`;
     document.getElementById("stMembers").textContent = mList.length;
-    document.getElementById("stShopBal").textContent = "₹" + mList.reduce((s, m) => s + m.shopWallet, 0).toLocaleString("en-IN");
-    document.getElementById("stCommBal").textContent = "₹" + mList.reduce((s, m) => s + m.commWallet, 0).toLocaleString("en-IN");
+    document.getElementById("stLowStock").textContent = pList.filter(p => Number(p.stock) < 10).length;
 
     if (adminData.settings) {
       document.getElementById("cfgShopName").value = adminData.settings.SHOP_NAME || "";
+      document.getElementById("cfgShopAddr").value = adminData.settings.SHOP_ADDR || "";
       document.getElementById("cfgAdminUpi").value = adminData.settings.ADMIN_UPI || "";
       document.getElementById("cfgSupportWa").value = adminData.settings.SUPPORT_WA || "";
     }
 
+    renderPosProducts();
+    renderPosCart();
+    renderCustomerPurchaseReport();
     renderTopupTable();
     renderWithdrawTable();
     renderMembersTable();
     renderProductsTable();
     renderOrdersAndLedger();
+    renderCouponsTable();
   }
 
+  // COUNTER POS FUNCTIONS
+  function renderPosProducts() {
+    const q = (document.getElementById("posProdSearch").value || "").toLowerCase();
+    const list = (adminData.products || []).filter(p => p.name.toLowerCase().includes(q) || String(p.id).toLowerCase().includes(q));
+    document.getElementById("posProductsGrid").innerHTML = list.map(p => `
+      <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; background:#f8fafc;">
+        <div style="font-size:12px; font-weight:700;">${p.name}</div>
+        <div style="font-size:11px; color:var(--muted);">DP: ₹${p.dp} • BV: ${p.bv} • Stock: ${p.stock}</div>
+        <button class="btn btn-primary btn-sm" style="width:100%; margin-top:6px;" onclick="addPosItem('${p.id}')">+ जोड़ें</button>
+      </div>
+    `).join("");
+  }
+
+  function findPosCustomer() {
+    const q = document.getElementById("posCustInput").value.trim().toUpperCase();
+    const el = document.getElementById("posCustInfo");
+    posMatchedMember = (adminData.members || []).find(m => String(m.id).toUpperCase() === q || String(m.mobile) === q);
+    if (posMatchedMember) {
+      el.style.color = "var(--success)";
+      el.textContent = `✓ ${posMatchedMember.name} (${posMatchedMember.id}) | Shop Wallet: ₹${posMatchedMember.shopWallet}`;
+    } else {
+      el.style.color = "var(--danger)";
+      el.textContent = q ? "✕ कस्टमर नहीं मिला" : "";
+    }
+  }
+
+  function addPosItem(pid) {
+    const p = adminData.products.find(x => x.id === pid);
+    if (!p || p.stock <= 0) return toast("⚠️ स्टॉक उपलब्ध नहीं है");
+    const ex = posCart.find(c => c.id === pid);
+    if (ex) {
+      if (ex.qty + 1 > p.stock) return toast("⚠️ अधिकतम स्टॉक सीमा");
+      ex.qty++;
+    } else posCart.push({ ...p, qty: 1 });
+    renderPosCart();
+  }
+
+  function changePosQty(idx, delta) {
+    posCart[idx].qty += delta;
+    if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+    renderPosCart();
+  }
+
+  function renderPosCart() {
+    const box = document.getElementById("posCartList");
+    if (!posCart.length) {
+      box.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:12px; padding:12px;">कार्ट खाली है</div>`;
+      document.getElementById("posSummaryBox").innerHTML = "कुल बिल: <b>₹0.00</b>";
+      return;
+    }
+    let dp = 0, bv = 0;
+    box.innerHTML = posCart.map((c, idx) => {
+      dp += c.dp * c.qty; bv += c.bv * c.qty;
+      return `<div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; font-size:12px;">
+        <div><b>${c.name}</b><br>₹${c.dp} × ${c.qty}</div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="changePosQty(${idx}, -1)">−</button>
+          <b>${c.qty}</b>
+          <button class="btn btn-outline btn-sm" onclick="changePosQty(${idx}, 1)">+</button>
+        </div>
+      </div>`;
+    }).join("");
+    document.getElementById("posSummaryBox").innerHTML = `कुल देय राशि: <b>₹${dp.toFixed(2)}</b> • कुल BV: <b>${bv} BV</b>`;
+  }
+
+  async function submitPosOrder() {
+    if (!posMatchedMember) return toast("⚠️ कृपया पहले सही कस्टमर ID या मोबाइल नंबर डालें");
+    if (!posCart.length) return toast("⚠️ कृपया कम से कम एक आइटम जोड़ें");
+    const totalDP = posCart.reduce((s, c) => s + c.dp * c.qty, 0);
+    const totalBV = posCart.reduce((s, c) => s + c.bv * c.qty, 0);
+    const itemsText = posCart.map(c => `${c.name} (${c.qty})`).join(", ");
+
+    const res = await adminAPI({
+      action: "admin_pos_checkout",
+      memberId: posMatchedMember.id,
+      totalDP, totalBV, itemsText,
+      cartJSON: JSON.stringify(posCart.map(c => ({ id: c.id, name: c.name, qty: c.qty }))),
+      method: document.getElementById("posPayMethod").value
+    });
+    if (res) {
+      adminData = res;
+      posCart = [];
+      renderAdminDashboard();
+      toast("✅ काउंटर बिल बन गया और कमीशन बंट गया!");
+      if (res.lastOrder) printThermalBill(res.lastOrder);
+    }
+  }
+
+  // CUSTOMER ITEM-WISE PURCHASE & DATE RECORD
+  function renderCustomerPurchaseReport() {
+    const qId = (document.getElementById("repMemberId").value || "").trim().toUpperCase();
+    const fromD = document.getElementById("repFromDate").value;
+    const toD = document.getElementById("repToDate").value;
+
+    const memberMap = {};
+    (adminData.members || []).forEach(m => { memberMap[String(m.id).toUpperCase()] = m.name; });
+
+    const filtered = (adminData.orders || []).filter(o => {
+      if (o.status === "Cancelled") return false;
+      const matchId = !qId || String(o.memberId).toUpperCase().includes(qId) || (memberMap[String(o.memberId).toUpperCase()] || "").toUpperCase().includes(qId);
+      let matchDate = true;
+      if (fromD || toD) {
+        const parsed = new Date(o.time);
+        if (!isNaN(parsed)) {
+          const iso = parsed.toISOString().split("T")[0];
+          if (fromD && iso < fromD) matchDate = false;
+          if (toD && iso > toD) matchDate = false;
+        }
+      }
+      return matchId && matchDate;
+    });
+
+    let totalAmt = 0, totalBV = 0;
+    const itemCounts = {};
+
+    filtered.forEach(o => {
+      totalAmt += Number(o.total || 0);
+      totalBV += Number(o.bv || 0);
+      String(o.items || "").split(",").forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        const match = clean.match(/^(.*)\((\d+)\)$/);
+        if (match) {
+          const pName = match[1].trim();
+          itemCounts[pName] = (itemCounts[pName] || 0) + Number(match[2]);
+        } else {
+          itemCounts[clean] = (itemCounts[clean] || 0) + 1;
+        }
+      });
+    });
+
+    document.getElementById("custReportSummary").innerHTML = `
+      <div class="stat-card"><div class="stat-title">कुल ऑर्डर संख्या</div><div class="stat-num">${filtered.length} बार</div></div>
+      <div class="stat-card"><div class="stat-title">कुल खरीदारी राशि</div><div class="stat-num" style="color:var(--accent);">₹${totalAmt.toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-title">कुल अर्जित BV</div><div class="stat-num" style="color:var(--success);">${totalBV} BV</div></div>
+    `;
+
+    const itemKeys = Object.keys(itemCounts);
+    const itemBox = document.getElementById("custItemTotalsBox");
+    if (itemKeys.length > 0) {
+      itemBox.style.display = "block";
+      itemBox.innerHTML = `<div style="font-size:12px; font-weight:700; margin-bottom:6px; color:var(--primary);">📦 कुल खरीदे गए सामान का सारांश:</div>` +
+        itemKeys.map(k => `<span style="display:inline-block; background:white; border:1px solid #cbd5e1; padding:4px 10px; border-radius:16px; font-size:12px; margin:3px 4px 3px 0;"><b>${k}:</b> ${itemCounts[k]} पीस</span>`).join("");
+    } else itemBox.style.display = "none";
+
+    document.getElementById("custReportTbody").innerHTML = filtered.map(o => `
+      <tr>
+        <td>${o.time}</td>
+        <td><strong>${o.orderId}</strong></td>
+        <td><strong>${o.memberId}</strong> (${memberMap[String(o.memberId).toUpperCase()] || "-"})</td>
+        <td style="white-space:normal; min-width:200px;">${o.items}</td>
+        <td><strong>₹${Number(o.total).toFixed(2)}</strong></td>
+        <td>${o.bv} BV</td>
+        <td><span class="badge badge-active">${o.status}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" style="text-align:center; color:var(--muted);">कोई खरीद रिकॉर्ड नहीं मिला</td></tr>`;
+  }
+
+  function printPurchaseReport() {
+    const content = document.getElementById("custReportTab").innerHTML;
+    const w = window.open("", "_blank", "width=900,height=650");
+    w.document.write(`<html><head><title>Customer Purchase Report</title><style>body{font-family:sans-serif;padding:20px;} table{width:100%;border-collapse:collapse;font-size:12px;} th,td{border:1px solid #cbd5e1;padding:8px;text-align:left;} .toolbar,button,input{display:none;}</style></head><body><h2>${adminData.settings.SHOP_NAME} - कस्टमर खरीद रिकॉर्ड</h2>${content}<script>window.print();<\/script></body></html>`);
+  }
+
+  // TOPUP & WITHDRAWALS
   function renderTopupTable() {
     document.getElementById("topupTbody").innerHTML = (adminData.topups || []).map(t => `
       <tr>
@@ -388,6 +647,7 @@
     if (res) { adminData = res; renderAdminDashboard(); toast(`✅ अनुरोध ${decision} कर दिया गया`); }
   }
 
+  // PRODUCTS & BULK CSV
   function compressProductImage(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -415,7 +675,8 @@
         : `<span style="font-size:22px;">${src}</span>`;
       return `
         <tr>
-          <td><strong>${p.id}</strong></td><td>${imgHTML}</td><td>${p.name}</td><td>₹${p.mrp}</td><td><strong>₹${p.dp}</strong></td><td>${p.bv} BV</td><td><strong>${p.stock}</strong></td>
+          <td><strong>${p.id}</strong></td><td>${imgHTML}</td><td>${p.name}</td><td>₹${p.cost}</td><td>₹${p.mrp}</td><td><strong>₹${p.dp}</strong></td><td>${p.bv} BV</td>
+          <td style="color:${p.stock < 10 ? 'var(--danger)' : 'inherit'};"><strong>${p.stock}</strong></td>
           <td><button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button> <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button></td>
         </tr>
       `;
@@ -429,13 +690,16 @@
       const p = adminData.products.find(x => x.id === id);
       const src = formatImgUrl(p.image);
       document.getElementById("prId").value = p.id; document.getElementById("prName").value = p.name;
+      document.getElementById("prCat").value = p.category || "General";
       document.getElementById("prImage").value = src;
       if (src.startsWith("http")) { prev.src = src; prev.style.display = "block"; }
-      document.getElementById("prMrp").value = p.mrp; document.getElementById("prDp").value = p.dp;
-      document.getElementById("prBv").value = p.bv; document.getElementById("prStock").value = p.stock;
+      document.getElementById("prCost").value = p.cost; document.getElementById("prMrp").value = p.mrp;
+      document.getElementById("prDp").value = p.dp; document.getElementById("prBv").value = p.bv;
+      document.getElementById("prStock").value = p.stock;
     } else {
       document.getElementById("prId").value = "P" + (adminData.products.length + 1);
-      document.getElementById("prName").value = ""; document.getElementById("prImage").value = "📦";
+      document.getElementById("prName").value = ""; document.getElementById("prCat").value = "Ayurveda";
+      document.getElementById("prImage").value = "📦"; document.getElementById("prCost").value = "";
       document.getElementById("prMrp").value = ""; document.getElementById("prDp").value = "";
       document.getElementById("prBv").value = ""; document.getElementById("prStock").value = "50";
     }
@@ -446,12 +710,33 @@
     e.preventDefault();
     const res = await adminAPI({
       action: "admin_save_product", id: document.getElementById("prId").value,
-      name: document.getElementById("prName").value, image: document.getElementById("prImage").value,
-      imageBase64: compressedBase64, mrp: document.getElementById("prMrp").value,
+      name: document.getElementById("prName").value, category: document.getElementById("prCat").value,
+      image: document.getElementById("prImage").value, imageBase64: compressedBase64,
+      cost: document.getElementById("prCost").value, mrp: document.getElementById("prMrp").value,
       dp: document.getElementById("prDp").value, bv: document.getElementById("prBv").value,
       stock: document.getElementById("prStock").value
     });
-    if (res) { adminData = res; renderAdminDashboard(); closeModal("productModal"); toast("✅ प्रोडक्ट और फोटो सेव हो गई!"); }
+    if (res) { adminData = res; renderAdminDashboard(); closeModal("productModal"); toast("✅ प्रोडक्ट सेव हो गया!"); }
+  }
+
+  function handleCsvUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+      const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(",");
+        if (cols.length >= 6) {
+          rows.push({ id: cols[0], name: cols[1], image: cols[2], mrp: cols[3], dp: cols[4], bv: cols[5], stock: cols[6] || 50, cost: cols[7] || 0, category: cols[8] || "General" });
+        }
+      }
+      if (!rows.length) return toast("CSV में सही डेटा नहीं मिला");
+      const res = await adminAPI({ action: "admin_bulk_products", rows });
+      if (res) { adminData = res; renderAdminDashboard(); toast(`✅ ${rows.length} प्रोडक्ट्स एक साथ जुड़ गए!`); }
+    };
+    reader.readAsText(file);
   }
 
   async function deleteProduct(id) {
@@ -466,7 +751,8 @@
         <td><strong>${o.orderId}</strong></td><td>${o.time}</td><td>${o.memberId}</td><td>${o.items}</td><td><strong>₹${o.total}</strong></td><td>${o.bv}</td>
         <td><span class="badge ${o.status === 'Cancelled' ? 'badge-inactive' : 'badge-active'}">${o.status}</span></td>
         <td>
-          <button class="btn btn-outline btn-sm" onclick='printInvoice(${JSON.stringify(o)})'>🖨️ Bill</button>
+          <button class="btn btn-outline btn-sm" onclick='printThermalBill(${JSON.stringify(o)})'>🧾 Thermal</button>
+          <button class="btn btn-outline btn-sm" onclick='printA4Invoice(${JSON.stringify(o)})'>📄 A4</button>
           ${o.status !== 'Cancelled' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.orderId}')">✕ Return</button>` : ''}
         </td>
       </tr>
@@ -478,9 +764,28 @@
   }
 
   async function cancelOrder(orderId) {
-    if (!confirm("क्या आप इस ऑर्डर को रद्द/रिटर्न करना चाहते हैं? इससे वॉलेट रिफंड और 20-लेवल कमीशन रिवर्स हो जाएगा।")) return;
+    if (!confirm("क्या आप इस ऑर्डर को रद्द/रिटर्न करना चाहते हैं?")) return;
     const res = await adminAPI({ action: "admin_cancel_order", orderId });
     if (res) { adminData = res; renderAdminDashboard(); toast("✅ ऑर्डर रद्द हुआ और कमीशन रिवर्स हो गया"); }
+  }
+
+  // COUPONS & SETTINGS
+  function renderCouponsTable() {
+    document.getElementById("couponsTbody").innerHTML = (adminData.coupons || []).map(c => `
+      <tr><td><strong>${c.code}</strong></td><td>₹${c.discount}</td><td>₹${c.minOrder}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteCoupon('${c.code}')">Delete</button></td></tr>
+    `).join("") || `<tr><td colspan="4" style="text-align:center;">कोई कूपन नहीं</td></tr>`;
+  }
+
+  async function saveCoupon(e) {
+    e.preventDefault();
+    const res = await adminAPI({ action: "admin_save_coupon", code: document.getElementById("cpCode").value, discount: document.getElementById("cpDisc").value, minOrder: document.getElementById("cpMin").value });
+    if (res) { adminData = res; renderAdminDashboard(); e.target.reset(); toast("✅ कूपन सेव हो गया!"); }
+  }
+
+  async function deleteCoupon(code) {
+    const res = await adminAPI({ action: "admin_delete_coupon", code });
+    if (res) { adminData = res; renderAdminDashboard(); toast("कूपन हटाया गया"); }
   }
 
   async function saveSettings(e) {
@@ -488,22 +793,41 @@
     const res = await adminAPI({
       action: "admin_save_settings",
       shopName: document.getElementById("cfgShopName").value,
+      shopAddr: document.getElementById("cfgShopAddr").value,
       adminUpi: document.getElementById("cfgAdminUpi").value,
       supportWa: document.getElementById("cfgSupportWa").value
     });
     if (res) { adminData = res; renderAdminDashboard(); toast("✅ सेटिंग्स सेव हो गईं!"); }
   }
 
-  function printInvoice(o) {
-    const w = window.open("", "_blank", "width=420,height=600");
-    w.document.write(`<html><body style="font-family:monospace; padding:16px; max-width:340px; margin:auto;">
-      <h2 style="text-align:center; margin:0;">${adminData.settings.SHOP_NAME}</h2>
-      <p style="text-align:center; font-size:12px;">चर्च रोड, कांसाबेल, जशपुर (छ.ग.)</p><hr>
-      <p><b>बिल नं:</b> ${o.orderId}<br><b>दिनांक:</b> ${o.time}<br><b>कस्टमर ID:</b> ${o.memberId}<br><b>भुगतान:</b> ${o.method}</p><hr>
-      <p><b>विवरण:</b><br>${o.items}</p><hr>
-      <h3>कुल राशि: ₹${o.total.toFixed(2)}</h3>
-      <p>कुल अर्जित BV: ${o.bv} BV</p><hr>
-      <p style="text-align:center; font-size:12px;">धन्यवाद! पुनः पधारें।</p>
+  // THERMAL & A4 PRINT
+  function printThermalBill(o) {
+    const w = window.open("", "_blank", "width=340,height=550");
+    w.document.write(`<html><body style="font-family:monospace; width:280px; margin:auto; padding:10px; font-size:12px;">
+      <h3 style="text-align:center; margin:0;">${adminData.settings.SHOP_NAME}</h3>
+      <p style="text-align:center; font-size:10px; margin:2px 0;">${adminData.settings.SHOP_ADDR}</p><hr>
+      <p>बिल नं: ${o.orderId}<br>दिनांक: ${o.time}<br>ID: ${o.memberId}<br>भुगतान: ${o.method}</p><hr>
+      <p>${o.items}</p><hr>
+      <h3 style="margin:4px 0;">कुल: ₹${Number(o.total).toFixed(2)}</h3>
+      <p>अर्जित BV: ${o.bv} BV</p><hr>
+      <p style="text-align:center; font-size:10px;">धन्यवाद! पुनः पधारें।</p>
+      <script>window.print();<\/script></body></html>`);
+  }
+
+  function printA4Invoice(o) {
+    const w = window.open("", "_blank", "width=800,height=700");
+    w.document.write(`<html><body style="font-family:sans-serif; padding:30px; max-width:750px; margin:auto; border:1px solid #ccc;">
+      <div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:10px;">
+        <div><h1 style="margin:0;">${adminData.settings.SHOP_NAME}</h1><p>${adminData.settings.SHOP_ADDR}</p></div>
+        <div style="text-align:right;"><h3>TAX / RETAIL INVOICE</h3><p>Bill No: <b>${o.orderId}</b><br>Date: ${o.time}</p></div>
+      </div>
+      <p style="margin:15px 0;"><b>Customer ID:</b> ${o.memberId} | <b>Payment Mode:</b> ${o.method}</p>
+      <table style="width:100%; border-collapse:collapse; margin:15px 0;" border="1" cellpadding="10">
+        <tr style="background:#f1f5f9;"><th>खरीदा गया विवरण (Items & Qty)</th><th>कुल BV</th><th>कुल राशि (₹)</th></tr>
+        <tr><td>${o.items}</td><td>${o.bv} BV</td><td><b>₹${Number(o.total).toFixed(2)}</b></td></tr>
+      </table>
+      <div style="text-align:right; margin-top:20px;"><h2>Grand Total: ₹${Number(o.total).toFixed(2)}</h2></div>
+      <p style="margin-top:40px; text-align:center; font-size:12px;">यह कंप्यूटर जनित रसीद है। धन्यवाद!</p>
       <script>window.print();<\/script></body></html>`);
   }
 
