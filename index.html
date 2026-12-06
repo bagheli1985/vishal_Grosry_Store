@@ -580,13 +580,60 @@
     toast("कार्ट में जोड़ा गया");
   }
   function openCartModal() {
-    if (!cart.length) return toast("कार्ट खाली है");
+    if (!cart.length) {
+      closeModal("cartModal");
+      return toast("आपका कार्ट खाली है");
+    }
     const totalDP = cart.reduce((s, c) => s + c.dp * c.qty, 0);
     const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
-    document.getElementById("cartItemsList").innerHTML = cart.map(c => `<div class="list-row"><span>${c.name} × ${c.qty}</span><strong>₹${c.dp * c.qty}</strong></div>`).join("");
-    document.getElementById("cartSummary").innerHTML = `कुल बिल: <b>₹${totalDP}</b> | कुल BV: <b>${totalBV}</b> | 20% सेल्फ बोनस: <b>₹${(totalBV * 0.2).toFixed(2)}</b>`;
+
+    document.getElementById("cartItemsList").innerHTML = cart.map((c, idx) => `
+      <div class="list-row" style="gap:8px;">
+        <div style="flex:1;">
+          <div class="row-title">${c.name}</div>
+          <div class="row-sub">₹${c.dp} × ${c.qty} = <strong>₹${(c.dp * c.qty).toFixed(2)}</strong> • BV: ${c.bv * c.qty}</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-weight:800;" onclick="changeCartQty(${idx}, -1)">−</button>
+          <strong style="min-width:20px; text-align:center; font-size:13px;">${c.qty}</strong>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-weight:800;" onclick="changeCartQty(${idx}, 1)">+</button>
+          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; color:var(--danger); border-color:#fecaca;" onclick="removeCartItem(${idx})">🗑️</button>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("cartSummary").innerHTML = `
+      कुल बिल राशि: <b>₹${totalDP.toFixed(2)}</b><br>
+      कुल Business Volume: <b>${totalBV} BV</b><br>
+      आपका 20% सेल्फ कैशबैक: <b style="color:var(--success);">+₹${(totalBV * 0.2).toFixed(2)}</b>
+    `;
     openModal("cartModal");
   }
+
+  function changeCartQty(idx, delta) {
+    const item = cart[idx];
+    if (!item) return;
+    const prod = appState.products.find(p => p.id === item.id);
+    const maxStock = prod ? Number(prod.stock) : 999;
+
+    if (delta > 0 && item.qty + 1 > maxStock) {
+      return toast("⚠️ अधिकतम उपलब्ध स्टॉक (" + maxStock + ") ही जोड़ सकते हैं");
+    }
+
+    item.qty += delta;
+    if (item.qty <= 0) {
+      cart.splice(idx, 1);
+    }
+    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+    openCartModal();
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
+    openCartModal();
+  }
+  
   async function checkoutCart() {
     const totalDP = cart.reduce((s, c) => s + c.dp * c.qty, 0);
     const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
