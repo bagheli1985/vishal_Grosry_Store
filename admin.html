@@ -171,7 +171,7 @@
   </div>
 </div>
 
-<!-- ADD/EDIT PRODUCT MODAL (WITH IMAGE UPLOAD) -->
+<!-- ADD/EDIT PRODUCT MODAL -->
 <div id="productModal" class="modal">
   <div class="modal-box">
     <h3 style="margin-bottom:12px;">🛍️ प्रोडक्ट जोड़ें / अपडेट करें</h3>
@@ -182,7 +182,7 @@
         <label>प्रोडक्ट फोटो चुनें (गैलरी / कैमरा)</label>
         <input type="file" id="prFile" class="input" accept="image/*" onchange="compressProductImage(event)">
         <div style="text-align:center; margin-top:8px;">
-          <img id="prPreview" src="" style="max-height:90px; border-radius:8px; display:none; margin:auto; border:1px solid #cbd5e1;">
+          <img id="prPreview" src="" referrerpolicy="no-referrer" style="max-height:90px; border-radius:8px; display:none; margin:auto; border:1px solid #cbd5e1;">
         </div>
       </div>
       <div class="field"><label>या इमेज लिंक / Emoji</label><input type="text" id="prImage" class="input" value="📦"></div>
@@ -201,11 +201,20 @@
   // =========================================================================
   // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
   // =========================================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbyz2rubkao1fvvzlm-CxJ-vuvWK0cHvo4fufXP1jwh8pvftoB4t-AZTlMcq5PR8RrVDCQ/exec";
+  const API_URL = "यहाँ_अपना_EXEC_लिंक_पेस्ट_करें";
 
   let adminPass = "";
   let adminData = null;
   let compressedBase64 = "";
+
+  function formatImgUrl(raw) {
+    const str = String(raw || "").trim();
+    if (!str.startsWith("http")) return str || "📦";
+    let fid = "";
+    if (str.includes("id=")) fid = str.split("id=")[1].split("&")[0];
+    else if (str.includes("/d/")) fid = str.split("/d/")[1].split("/")[0];
+    return fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w500` : str;
+  }
 
   async function adminAPI(payload) {
     if (!API_URL || API_URL.includes("यहाँ_अपना")) {
@@ -342,9 +351,10 @@
 
   function renderProductsTable() {
     document.getElementById("productsTbody").innerHTML = adminData.products.map(p => {
-      const imgHTML = String(p.image).startsWith("http")
-        ? `<img src="${p.image}" style="width:42px; height:42px; object-fit:cover; border-radius:8px;">`
-        : `<span style="font-size:22px;">${p.image || '📦'}</span>`;
+      const src = formatImgUrl(p.image);
+      const imgHTML = src.startsWith("http")
+        ? `<img src="${src}" referrerpolicy="no-referrer" style="width:42px; height:42px; object-fit:cover; border-radius:8px;">`
+        : `<span style="font-size:22px;">${src}</span>`;
       return `
         <tr>
           <td><strong>${p.id}</strong></td><td>${imgHTML}</td><td>${p.name}</td><td>₹${p.mrp}</td><td><strong>₹${p.dp}</strong></td><td>${p.bv} BV</td>
@@ -362,9 +372,10 @@
 
     if (id) {
       const p = adminData.products.find(x => x.id === id);
+      const src = formatImgUrl(p.image);
       document.getElementById("prId").value = p.id; document.getElementById("prName").value = p.name;
-      document.getElementById("prImage").value = p.image || "📦";
-      if (String(p.image).startsWith("http")) { prev.src = p.image; prev.style.display = "block"; }
+      document.getElementById("prImage").value = src;
+      if (src.startsWith("http")) { prev.src = src; prev.style.display = "block"; }
       document.getElementById("prMrp").value = p.mrp; document.getElementById("prDp").value = p.dp; document.getElementById("prBv").value = p.bv;
     } else {
       document.getElementById("prId").value = "P" + (adminData.products.length + 1);
