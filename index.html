@@ -1,168 +1,497 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट - डेटा एंट्री पोर्टल</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 15px;
-        }
-        .form-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 420px;
-            padding: 28px;
-            border-radius: 16px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 22px;
-            border-bottom: 2px solid #f0f2f5;
-            padding-bottom: 12px;
-        }
-        .header h2 { margin: 0; color: #1e3c72; font-size: 22px; }
-        .header p { margin: 5px 0 0 0; color: #666; font-size: 13px; }
-        
-        .input-group { margin-bottom: 15px; }
-        label {
-            display: block;
-            font-size: 13px;
-            font-weight: bold;
-            color: #333;
-            margin-bottom: 6px;
-        }
-        input, textarea {
-            width: 100%;
-            padding: 11px 12px;
-            border: 1.5px solid #d1d9e6;
-            border-radius: 8px;
-            font-size: 15px;
-            transition: border-color 0.2s;
-        }
-        input:focus, textarea:focus {
-            outline: none;
-            border-color: #1e3c72;
-        }
-        .submit-btn {
-            width: 100%;
-            padding: 13px;
-            background: linear-gradient(90deg, #1e3c72, #2a5298);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: opacity 0.2s;
-        }
-        .submit-btn:hover { opacity: 0.92; }
-        .submit-btn:disabled { background: #999; cursor: not-allowed; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vishal Pay - QR Wallet Transfer</title>
+  <!-- QR Code Generator & Scanner Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e40af;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app-container { width: 100%; max-width: 430px; background: var(--card); min-height: 100vh; box-shadow: 0 0 25px rgba(0,0,0,0.08); display: flex; flex-direction: column; position: relative; }
+    
+    /* Header & Wallet Card */
+    .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 20px 18px 28px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+    .user-switcher { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 6px 10px; border-radius: 8px; font-size: 13px; outline: none; }
+    .user-switcher option { color: #111; }
+    
+    .balance-box { background: rgba(255,255,255,0.14); backdrop-filter: blur(6px); padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.2); }
+    .balance-label { font-size: 12px; opacity: 0.9; text-transform: uppercase; letter-spacing: 0.8px; }
+    .balance-amount { font-size: 32px; font-weight: 800; margin: 4px 0; }
+    .member-meta { font-size: 13px; opacity: 0.95; display: flex; justify-content: space-between; }
 
-        .status-box {
-            margin-top: 15px;
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 14px;
-            font-weight: bold;
-            display: none;
-        }
-        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
-    </style>
+    /* Navigation Tabs */
+    .tabs { display: flex; background: #e5e7eb; margin: -16px 18px 16px; padding: 4px; border-radius: 12px; position: relative; z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+    .tab-btn { flex: 1; padding: 10px 6px; border: none; background: transparent; font-size: 13px; font-weight: 600; color: var(--muted); border-radius: 9px; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    /* Content Sections */
+    .content { padding: 0 18px 80px; flex: 1; }
+    .section { display: none; animation: fadeIn 0.25s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Scan & Pay */
+    .scanner-card { background: #f9fafb; border: 2px dashed #d1d5db; border-radius: 16px; padding: 14px; text-align: center; margin-bottom: 16px; }
+    #reader { width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 10px; background: #000; min-height: 40px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .btn { padding: 10px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: white; width: 100%; padding: 13px; font-size: 15px; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: white; border: 1px solid #d1d5db; color: var(--text); flex: 1; }
+    .btn-demo { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; font-size: 12px; padding: 6px 10px; }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .form-control { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 15px; outline: none; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.12); }
+    .receiver-badge { font-size: 12px; margin-top: 4px; font-weight: 600; }
+
+    /* My QR Card */
+    .qr-box { background: white; border: 1px solid #e5e7eb; border-radius: 20px; padding: 24px 16px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.04); }
+    #qrcode { display: inline-block; padding: 14px; background: white; border: 2px solid #f3f4f6; border-radius: 14px; margin: 14px 0; }
+    #qrcode img { display: block; margin: auto; }
+
+    /* Passbook */
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #f3f4f6; }
+    .tx-title { font-size: 14px; font-weight: 600; }
+    .tx-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-size: 15px; font-weight: 700; }
+    .credit { color: var(--success); }
+    .debit { color: var(--danger); }
+
+    /* Modal Receipt */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+    .modal.show { display: flex; }
+    .modal-card { background: white; width: 100%; max-width: 360px; border-radius: 20px; padding: 24px; text-align: center; animation: pop 0.25s ease; }
+    @keyframes pop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .check-circle { width: 64px; height: 64px; background: #d1fae5; color: var(--success); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; }
+
+    .status-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1f2937; color: white; padding: 10px 18px; border-radius: 30px; font-size: 13px; display: none; z-index: 60; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  </style>
 </head>
 <body>
 
-<div class="form-card">
-    <div class="header">
-        <h2>📋 ग्राहक डेटा एंट्री फॉर्म</h2>
-        <p>डेटा सीधे Google Sheet में सुरक्षित सेव होगा</p>
+<div class="app-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="top-bar">
+      <div class="brand">💳 VISHAL PAY</div>
+      <select id="accountSelect" class="user-switcher" onchange="switchUser(this.value)">
+        <option value="VM101">VM101 (Sanjay)</option>
+        <option value="VM102">VM102 (Rahul)</option>
+        <option value="VM103">VM103 (Anita)</option>
+      </select>
+    </div>
+    <div class="balance-box">
+      <div class="balance-label">Available Wallet Balance</div>
+      <div class="balance-amount" id="walletBalance">₹0.00</div>
+      <div class="member-meta">
+        <span id="memberName">Sanjay Kumar Bagheli</span>
+        <span id="memberIdBadge">ID: VM101</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('payTab', this)">📷 Scan & Pay</button>
+    <button class="tab-btn" onclick="openTab('qrTab', this)">🔳 My QR</button>
+    <button class="tab-btn" onclick="openTab('historyTab', this)">📜 Passbook</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+    
+    <!-- TAB 1: SCAN & PAY -->
+    <div id="payTab" class="section active">
+      <div class="scanner-card">
+        <div id="reader"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-outline" id="startCamBtn" onclick="startCamera()">📷 कैमरा खोलें</button>
+          <button type="button" class="btn btn-outline" id="stopCamBtn" onclick="stopCamera()" style="display:none; color:#dc2626;">⏹ बंद करें</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            🖼️ गैलरी से QR चुनें
+            <input type="file" id="qrFileInput" accept="image/*" style="display:none;" onchange="scanFromFile(event)">
+          </label>
+        </div>
+        <div style="margin-top:10px; font-size:11px; color:var(--muted);">
+          तुरंत टेस्ट करने के लिए क्लिक करें: 
+          <button type="button" class="btn btn-demo" onclick="fillReceiver('VM102')">Scan VM102</button>
+          <button type="button" class="btn btn-demo" onclick="fillReceiver('VM103')">Scan VM103</button>
+        </div>
+      </div>
+
+      <form onsubmit="processTransfer(event)">
+        <div class="form-group">
+          <label>पाने वाले की Member ID (Receiver ID)</label>
+          <input type="text" id="receiverId" class="form-control" placeholder="उदा. VM102" oninput="verifyReceiver()" required>
+          <div id="receiverInfo" class="receiver-badge"></div>
+        </div>
+
+        <div class="form-group">
+          <label>राशि (Amount ₹)</label>
+          <input type="number" id="transferAmount" class="form-control" placeholder="₹ 0.00" min="1" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label>सुरक्षा PIN (Demo PIN: 1234)</label>
+          <input type="password" id="txPin" class="form-control" placeholder="••••" maxlength="6" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="payBtn">सुरक्षित पेमेंट भेजें ➔</button>
+      </form>
     </div>
 
-    <form id="entryForm">
-        <div class="input-group">
-            <label for="name">ग्राहक का पूरा नाम *</label>
-            <input type="text" id="name" placeholder="उदा. राजेश कुमार" required>
-        </div>
+    <!-- TAB 2: MY QR CODE -->
+    <div id="qrTab" class="section">
+      <div class="qr-box">
+        <div style="font-size:13px; color:var(--muted);">पैसे प्राप्त करने के लिए यह QR स्कैन करवाएं</div>
+        <div id="qrcode"></div>
+        <h3 id="qrUserName" style="margin-bottom:4px;">Sanjay Kumar Bagheli</h3>
+        <div id="qrUserId" style="font-weight:700; color:var(--primary); font-size:16px; margin-bottom:14px;">VM101</div>
+        <button type="button" class="btn btn-outline" onclick="downloadQR()" style="width:100%;">⬇️ QR कोड डाउनलोड करें</button>
+      </div>
+    </div>
 
-        <div class="input-group">
-            <label for="mobile">मोबाइल नंबर *</label>
-            <input type="tel" id="mobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required>
-        </div>
+    <!-- TAB 3: PASSBOOK -->
+    <div id="historyTab" class="section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 style="font-size:15px;">हाल के ट्रांजेक्शन</h4>
+        <button type="button" class="btn btn-demo" onclick="resetDemoData()">🔄 डेटा रीसेट</button>
+      </div>
+      <div id="txList"></div>
+    </div>
 
-        <div class="input-group">
-            <label for="address">पता / सामान का विवरण</label>
-            <textarea id="address" rows="2" placeholder="गाँव/मोहल्ला या नोट लिखें..."></textarea>
-        </div>
-
-        <div class="input-group">
-            <label for="amount">राशि (₹) *</label>
-            <input type="number" id="amount" placeholder="उदा. 500" required>
-        </div>
-
-        <button type="submit" id="saveBtn" class="submit-btn">💾 Google Sheet में सेव करें</button>
-    </form>
-
-    <div id="statusBox" class="status-box"></div>
+  </div>
 </div>
 
+<!-- Success Receipt Modal -->
+<div id="receiptModal" class="modal">
+  <div class="modal-card">
+    <div class="check-circle">✓</div>
+    <h3 style="color:var(--success); margin-bottom:4px;">पेमेंट सफल!</h3>
+    <div id="receiptAmt" style="font-size:28px; font-weight:800; margin:8px 0;">₹0.00</div>
+    <p id="receiptDetail" style="font-size:13px; color:var(--muted); margin-bottom:16px;"></p>
+    <button type="button" class="btn btn-primary" onclick="closeModal()">ठीक है (Done)</button>
+  </div>
+</div>
+
+<div id="toast" class="status-toast"></div>
+
 <script>
-    // यहाँ अपना Google Apps Script /exec लिंक डालें
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxfiuiFKXFGY7aOwl1N_P0yxql9_KMyXPu8rlxbdT_2XoKMkdy5h0-uheYVc1cIGiN9tw/exec";
+  // ==========================================
+  // 1. CONFIGURATION (Google Apps Script URL)
+  // ==========================================
+  // जब आप Google Apps Script डिप्लॉय करें, तो अपना Web App URL यहाँ डालें:
+  const APPS_SCRIPT_URL = ""; // खाली रखने पर यह लोकल स्टोरेज डेमो मोड में चलेगा
 
-    document.getElementById("entryForm").addEventListener("submit", function(e) {
-        e.preventDefault();
+  // शुरुआती डेमो डेटा
+  const DEFAULT_DATA = {
+    users: {
+      "VM101": { name: "Sanjay Kumar Bagheli", balance: 5000, pin: "1234" },
+      "VM102": { name: "Rahul Verma", balance: 1500, pin: "1234" },
+      "VM103": { name: "Anita Sahu", balance: 2500, pin: "1234" }
+    },
+    transactions: [
+      { id: "TXN1001", from: "SYSTEM", to: "VM101", amount: 5000, date: "आज, 10:00 AM", note: "Opening Balance" }
+    ]
+  };
 
-        const btn = document.getElementById("saveBtn");
-        const statusBox = document.getElementById("statusBox");
+  let appData = JSON.parse(localStorage.getItem("vishal_qr_wallet")) || DEFAULT_DATA;
+  let currentUserId = "VM101";
+  let html5QrCode = null;
 
-        const payload = {
-            name: document.getElementById("name").value.trim(),
-            mobile: document.getElementById("mobile").value.trim(),
-            address: document.getElementById("address").value.trim(),
-            amount: document.getElementById("amount").value.trim()
-        };
+  // ==========================================
+  // 2. INITIALIZATION & UI UPDATES
+  // ==========================================
+  window.onload = () => {
+    updateUI();
+  };
 
-        btn.disabled = true;
-        btn.innerText = "⏳ सेव हो रहा है...";
-        statusBox.style.display = "none";
+  function saveLocal() {
+    localStorage.setItem("vishal_qr_wallet", JSON.stringify(appData));
+  }
 
-        fetch(SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.status === "success") {
-                statusBox.className = "status-box success";
-                statusBox.innerText = "✅ डेटा सफलतापूर्वक Google Sheet में सेव हो गया!";
-                statusBox.style.display = "block";
-                document.getElementById("entryForm").reset();
-            } else {
-                throw new Error(data.message || "सेव करने में समस्या आई");
-            }
-        })
-        .catch(err => {
-            statusBox.className = "status-box error";
-            statusBox.innerText = "❌ त्रुटि: " + err.message;
-            statusBox.style.display = "block";
-        })
-        .finally(() => {
-            btn.disabled = false;
-            btn.innerText = "💾 Google Sheet में सेव करें";
-        });
+  function switchUser(id) {
+    currentUserId = id;
+    document.getElementById("receiverId").value = "";
+    document.getElementById("receiverInfo").textContent = "";
+    updateUI();
+    showToast("अकाउंट बदला गया: " + appData.users[id].name);
+  }
+
+  function updateUI() {
+    const user = appData.users[currentUserId];
+    document.getElementById("walletBalance").textContent = "₹" + user.balance.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+    document.getElementById("memberName").textContent = user.name;
+    document.getElementById("memberIdBadge").textContent = "ID: " + currentUserId;
+
+    // Update My QR
+    document.getElementById("qrUserName").textContent = user.name;
+    document.getElementById("qrUserId").textContent = currentUserId;
+    const qrContainer = document.getElementById("qrcode");
+    qrContainer.innerHTML = "";
+    new QRCode(qrContainer, {
+      text: currentUserId,
+      width: 190,
+      height: 190,
+      colorDark: "#111827",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.H
     });
+
+    renderPassbook();
+  }
+
+  function openTab(tabId, btn) {
+    document.querySelectorAll(".section").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById(tabId).classList.add("active");
+    btn.classList.add("active");
+    if (tabId !== "payTab") stopCamera();
+  }
+
+  // ==========================================
+  // 3. CAMERA & FILE QR SCANNER
+  // ==========================================
+  function startCamera() {
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode("reader");
+    }
+    document.getElementById("startCamBtn").style.display = "none";
+    document.getElementById("stopCamBtn").style.display = "inline-flex";
+
+    html5QrCode.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 220, height: 220 } },
+      (decodedText) => {
+        fillReceiver(decodedText);
+        stopCamera();
+        playBeep();
+        showToast("QR स्कैन सफल: " + decodedText);
+      },
+      (errorMessage) => { /* स्कैनिंग जारी है */ }
+    ).catch(err => {
+      showToast("कैमरा नहीं खुल सका (HTTPS ज़रूरी है)। गैलरी से QR चुनें।");
+      stopCamera();
+    });
+  }
+
+  function stopCamera() {
+    if (html5QrCode && html5QrCode.isScanning) {
+      html5QrCode.stop().catch(() => {});
+    }
+    document.getElementById("startCamBtn").style.display = "inline-flex";
+    document.getElementById("stopCamBtn").style.display = "none";
+  }
+
+  function scanFromFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!html5QrCode) {
+      html5QrCode = new Html5Qrcode("reader");
+    }
+    html5QrCode.scanFile(file, true)
+      .then(decodedText => {
+        fillReceiver(decodedText);
+        playBeep();
+        showToast("फोटो से QR स्कैन सफल!");
+      })
+      .catch(err => {
+        showToast("इस फोटो में कोई मान्य QR कोड नहीं मिला।");
+      });
+  }
+
+  function fillReceiver(id) {
+    const cleanId = id.trim().toUpperCase();
+    document.getElementById("receiverId").value = cleanId;
+    verifyReceiver();
+  }
+
+  function verifyReceiver() {
+    const recId = document.getElementById("receiverId").value.trim().toUpperCase();
+    const infoEl = document.getElementById("receiverInfo");
+    if (!recId) {
+      infoEl.textContent = "";
+      return false;
+    }
+    if (recId === currentUserId) {
+      infoEl.style.color = "var(--danger)";
+      infoEl.textContent = "⚠️ आप स्वयं को पैसे नहीं भेज सकते";
+      return false;
+    }
+    const receiver = appData.users[recId];
+    if (receiver) {
+      infoEl.style.color = "var(--success)";
+      infoEl.textContent = "✓ सत्यापित: " + receiver.name;
+      return true;
+    } else {
+      infoEl.style.color = "var(--danger)";
+      infoEl.textContent = "✕ यह Member ID मौजूद नहीं है";
+      return false;
+    }
+  }
+
+  // ==========================================
+  // 4. WALLET TRANSFER LOGIC
+  // ==========================================
+  async function processTransfer(e) {
+    e.preventDefault();
+    const recId = document.getElementById("receiverId").value.trim().toUpperCase();
+    const amount = parseFloat(document.getElementById("transferAmount").value);
+    const pin = document.getElementById("txPin").value.trim();
+    const sender = appData.users[currentUserId];
+
+    if (!verifyReceiver()) {
+      showToast("कृपया सही Receiver ID डालें");
+      return;
+    }
+    if (isNaN(amount) || amount <= 0) {
+      showToast("सही राशि दर्ज करें");
+      return;
+    }
+    if (amount > sender.balance) {
+      showToast("❌ आपके वॉलेट में पर्याप्त बैलेंस नहीं है");
+      return;
+    }
+    if (pin !== sender.pin) {
+      showToast("❌ गलत सुरक्षा PIN (डेमो PIN: 1234)");
+      return;
+    }
+
+    const payBtn = document.getElementById("payBtn");
+    payBtn.disabled = true;
+    payBtn.textContent = "प्रोसेस हो रहा है...";
+
+    // यदि Google Apps Script URL जुड़ा है तो सर्वर पर भेजें
+    if (APPS_SCRIPT_URL) {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "transfer", from: currentUserId, to: recId, amount, pin })
+        });
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message);
+      } catch (err) {
+        showToast("सर्वर त्रुटि: " + err.message);
+        payBtn.disabled = false;
+        payBtn.textContent = "सुरक्षित पेमेंट भेजें ➔";
+        return;
+      }
+    }
+
+    // वॉलेट बैलेंस अपडेट करें
+    sender.balance = Number((sender.balance - amount).toFixed(2));
+    appData.users[recId].balance = Number((appData.users[recId].balance + amount).toFixed(2));
+
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    appData.transactions.unshift({
+      id: "TXN" + Math.floor(100000 + Math.random() * 900000),
+      from: currentUserId,
+      to: recId,
+      amount: amount,
+      date: "आज, " + nowStr
+    });
+
+    saveLocal();
+    updateUI();
+    playBeep();
+
+    // रसीद दिखाएं
+    document.getElementById("receiptAmt").textContent = "₹" + amount.toFixed(2);
+    document.getElementById("receiptDetail").textContent = `${appData.users[recId].name} (${recId}) को सफलतापूर्वक भेजा गया`;
+    document.getElementById("receiptModal").classList.add("show");
+
+    // फॉर्म रीसेट
+    document.getElementById("transferAmount").value = "";
+    document.getElementById("txPin").value = "";
+    payBtn.disabled = false;
+    payBtn.textContent = "सुरक्षित पेमेंट भेजें ➔";
+  }
+
+  function renderPassbook() {
+    const listEl = document.getElementById("txList");
+    const myTx = appData.transactions.filter(t => t.from === currentUserId || t.to === currentUserId);
+    if (myTx.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; color:var(--muted); padding:30px;">कोई ट्रांजेक्शन नहीं मिला</div>`;
+      return;
+    }
+    listEl.innerHTML = myTx.map(t => {
+      const isCredit = t.to === currentUserId;
+      const otherParty = isCredit ? (appData.users[t.from]?.name || t.from) : (appData.users[t.to]?.name || t.to);
+      return `
+        <div class="tx-item">
+          <div>
+            <div class="tx-title">${isCredit ? "प्राप्त: " : "भेजा गया: "} ${otherParty}</div>
+            <div class="tx-date">${t.id} • ${t.date}</div>
+          </div>
+          <div class="tx-amt ${isCredit ? 'credit' : 'debit'}">
+            ${isCredit ? '+' : '-'}₹${t.amount.toFixed(2)}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ==========================================
+  // 5. UTILITIES (Download QR, Beep, Reset)
+  // ==========================================
+  function downloadQR() {
+    const img = document.querySelector("#qrcode img");
+    if (!img) return;
+    const link = document.createElement("a");
+    link.href = img.src;
+    link.download = `${currentUserId}_QR.png`;
+    link.click();
+  }
+
+  function closeModal() {
+    document.getElementById("receiptModal").classList.remove("show");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => { toast.style.display = "none"; }, 3000);
+  }
+
+  function resetDemoData() {
+    localStorage.removeItem("vishal_qr_wallet");
+    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    updateUI();
+    showToast("डेमो डेटा रीसेट हो गया");
+  }
+
+  function playBeep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.15);
+    } catch (e) {}
+  }
 </script>
 
 </body>
