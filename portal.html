@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vishal Mart & Pay - Main Control Portal</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --accent: #2563eb;
+      --admin: #0f172a;
+      --success: #059669;
+      --bg: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .wrapper {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--admin);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 600px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+    .portal-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px 18px;
+      text-align: center;
+      transition: all 0.2s ease;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .portal-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+      background: #ffffff;
+    }
+    .portal-card.admin-card:hover {
+      border-color: var(--admin);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.15);
+    }
+    .icon-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 14px;
+    }
+    .cust-icon { background: #dbeafe; }
+    .adm-icon { background: #e2e8f0; }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--admin);
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      color: white;
+      cursor: pointer;
+      border: none;
+      transition: 0.15s;
+    }
+    .btn-cust { background: var(--accent); }
+    .btn-cust:hover { background: #1d4ed8; }
+    .btn-admin { background: var(--admin); }
+    .btn-admin:hover { background: #1e293b; }
+
+    .quick-links {
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #e2e8f0; }
+    .footer-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="badge">चर्च रोड, कांसाबेल • जशपुर (छत्तीसगढ़)</div>
+  <h1>🛍️ VISHAL MART & PAY</h1>
+  <p class="subtitle">कस्टमर शॉपिंग पोर्टल और मास्टर एडमिन कंट्रोल पैनल</p>
+
+  <div class="cards-grid">
+    <!-- CUSTOMER PORTAL CARD -->
+    <div class="portal-card">
+      <div>
+        <div class="icon-circle cust-icon">🛒</div>
+        <div class="card-title">Vishal Mart कस्टमर ऐप</div>
+        <div class="card-desc">
+          शॉपिंग स्टोर, QR स्कैन व पेमेंट, 20-लेवल टीम कमीशन, नया मेंबर रजिस्ट्रेशन, पासबुक और विड्रॉल के लिए।
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-cust">कस्टमर पोर्टल खोलें ➔</a>
+    </div>
+
+    <!-- ADMIN PANEL CARD -->
+    <div class="portal-card admin-card">
+      <div>
+        <div class="icon-circle adm-icon">🛡️</div>
+        <div class="card-title">Master Admin पैनल</div>
+        <div class="card-desc">
+          सभी मेंबर्स का नियंत्रण, वॉलेट बैलेंस एडिट, नए प्रोडक्ट व फोटो अपलोड, और विड्रॉल अप्रूवल के लिए।
+        </div>
+      </div>
+      <a href="admin.html" class="btn btn-admin">एडमिन पैनल खोलें ➔</a>
+    </div>
+  </div>
+
+  <!-- EXTRA QUICK TOOLS -->
+  <div class="quick-links">
+    <button class="mini-btn" onclick="openSplitView()">🖥️ एक साथ दोनों खोलें (Split View)</button>
+    <button class="mini-btn" onclick="copyPortalLink()">🔗 इस पोर्टल का लिंक कॉपी करें</button>
+  </div>
+
+  <div class="footer-note">
+    Powered by <strong>Vishal Online Services</strong> • 100% Cloud Synced
+  </div>
+</div>
+
+<script>
+  function openSplitView() {
+    window.open("index.html", "_blank");
+    window.open("admin.html", "_blank");
+  }
+
+  function copyPortalLink() {
+    navigator.clipboard.writeText(window.location.href);
+    alert("✅ मास्टर पोर्टल का लिंक कॉपी हो गया है!");
+  }
+</script>
+
+</body>
+</html>
