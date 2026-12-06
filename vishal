@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>विशाल मार्ट - डेटा एंट्री पोर्टल</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .form-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 12px;
+        }
+        .header h2 { margin: 0; color: #1e3c72; font-size: 22px; }
+        .header p { margin: 5px 0 0 0; color: #666; font-size: 13px; }
+        
+        .input-group { margin-bottom: 15px; }
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1.5px solid #d1d9e6;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s;
+        }
+        .submit-btn:hover { opacity: 0.92; }
+        .submit-btn:disabled { background: #999; cursor: not-allowed; }
+
+        .status-box {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div class="form-card">
+    <div class="header">
+        <h2>📋 ग्राहक डेटा एंट्री फॉर्म</h2>
+        <p>डेटा सीधे Google Sheet में सुरक्षित सेव होगा</p>
+    </div>
+
+    <form id="entryForm">
+        <div class="input-group">
+            <label for="name">ग्राहक का पूरा नाम *</label>
+            <input type="text" id="name" placeholder="उदा. राजेश कुमार" required>
+        </div>
+
+        <div class="input-group">
+            <label for="mobile">मोबाइल नंबर *</label>
+            <input type="tel" id="mobile" placeholder="10 अंकों का मोबाइल नंबर" maxlength="10" required>
+        </div>
+
+        <div class="input-group">
+            <label for="address">पता / सामान का विवरण</label>
+            <textarea id="address" rows="2" placeholder="गाँव/मोहल्ला या नोट लिखें..."></textarea>
+        </div>
+
+        <div class="input-group">
+            <label for="amount">राशि (₹) *</label>
+            <input type="number" id="amount" placeholder="उदा. 500" required>
+        </div>
+
+        <button type="submit" id="saveBtn" class="submit-btn">💾 Google Sheet में सेव करें</button>
+    </form>
+
+    <div id="statusBox" class="status-box"></div>
+</div>
+
+<script>
+    // यहाँ अपना Google Apps Script /exec लिंक डालें
+    const SCRIPT_URL = "YOUR_SCRIPT_URL";
+
+    document.getElementById("entryForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById("saveBtn");
+        const statusBox = document.getElementById("statusBox");
+
+        const payload = {
+            name: document.getElementById("name").value.trim(),
+            mobile: document.getElementById("mobile").value.trim(),
+            address: document.getElementById("address").value.trim(),
+            amount: document.getElementById("amount").value.trim()
+        };
+
+        btn.disabled = true;
+        btn.innerText = "⏳ सेव हो रहा है...";
+        statusBox.style.display = "none";
+
+        fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                statusBox.className = "status-box success";
+                statusBox.innerText = "✅ डेटा सफलतापूर्वक Google Sheet में सेव हो गया!";
+                statusBox.style.display = "block";
+                document.getElementById("entryForm").reset();
+            } else {
+                throw new Error(data.message || "सेव करने में समस्या आई");
+            }
+        })
+        .catch(err => {
+            statusBox.className = "status-box error";
+            statusBox.innerText = "❌ त्रुटि: " + err.message;
+            statusBox.style.display = "block";
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerText = "💾 Google Sheet में सेव करें";
+        });
+    });
+</script>
+
+</body>
+</html>
