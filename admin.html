@@ -12,14 +12,14 @@
     .login-card { background: white; width: 100%; max-width: 380px; border-radius: 18px; padding: 26px; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
     .topbar { background: var(--primary); color: white; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .brand { font-size: 18px; font-weight: 800; }
-    .nav-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .nav-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { background: rgba(255,255,255,0.12); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .nav-btn.active { background: var(--accent); }
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
-    .stat-card { background: white; padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0; }
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 16px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-card { background: white; padding: 15px; border-radius: 14px; border: 1px solid #e2e8f0; }
     .stat-title { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .stat-num { font-size: 24px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card { background: white; border-radius: 14px; padding: 18px; border: 1px solid #e2e8f0; overflow-x: auto; margin-bottom: 18px; }
@@ -50,7 +50,7 @@
 </head>
 <body>
 
-<div id="loader" class="loader">⏳ डेटा लोड / अपलोड हो रहा है...</div>
+<div id="loader" class="loader">⏳ डेटा प्रोसेस हो रहा है...</div>
 <div id="toast" class="toast"></div>
 
 <div id="adminLoginWrap" class="login-wrap">
@@ -58,10 +58,7 @@
     <h2 style="text-align:center; color:var(--primary); margin-bottom:4px;">🛡️ MASTER ADMIN PANEL</h2>
     <p style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:18px;">Vishal Mart & Pay Control Center</p>
     <form onsubmit="adminLogin(event)">
-      <div class="field">
-        <label>एडमिन पासवर्ड (Default: admin123)</label>
-        <input type="password" id="adminPassInput" class="input" placeholder="पासवर्ड डालें" required>
-      </div>
+      <div class="field"><label>एडमिन पासवर्ड (Default: admin123)</label><input type="password" id="adminPassInput" class="input" required></div>
       <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">डैशबोर्ड खोलें ➔</button>
     </form>
   </div>
@@ -71,10 +68,12 @@
   <div class="topbar">
     <div class="brand">🛡️ VISHAL MART ADMIN</div>
     <div class="nav-pills">
-      <button class="nav-btn active" onclick="showTab('membersTab', this)">👥 मेंबर्स</button>
-      <button class="nav-btn" onclick="showTab('withdrawTab', this)">💸 विड्रॉल अनुरोध</button>
+      <button class="nav-btn active" onclick="showTab('topupTab', this)">💳 टॉप-अप अप्रूवल</button>
+      <button class="nav-btn" onclick="showTab('withdrawTab', this)">💸 विड्रॉल</button>
+      <button class="nav-btn" onclick="showTab('membersTab', this)">👥 मेंबर्स</button>
       <button class="nav-btn" onclick="showTab('productsTab', this)">🛍️ प्रोडक्ट्स</button>
       <button class="nav-btn" onclick="showTab('ordersTab', this)">📦 ऑर्डर्स व लेजर</button>
+      <button class="nav-btn" onclick="showTab('settingsTab', this)">⚙️ सेटिंग्स</button>
       <button class="nav-btn" style="background:#059669;" onclick="syncAdmin()">🔄 Sync</button>
       <button class="nav-btn" style="background:#dc2626;" onclick="adminLogout()">Logout</button>
     </div>
@@ -82,13 +81,37 @@
 
   <div class="container">
     <div class="stats-grid">
-      <div class="stat-card"><div class="stat-title">कुल रजिस्टर्ड मेंबर्स</div><div class="stat-num" id="stMembers">0</div></div>
-      <div class="stat-card"><div class="stat-title">कुल Shopping Wallet बैलेंस</div><div class="stat-num" style="color:var(--accent);" id="stShopBal">₹0</div></div>
-      <div class="stat-card"><div class="stat-title">कुल Commission Wallet बैलेंस</div><div class="stat-num" style="color:var(--success);" id="stCommBal">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">पेंडिंग टॉप-अप अप्रूवल</div><div class="stat-num" style="color:var(--warning);" id="stPendingTopup">0</div></div>
       <div class="stat-card"><div class="stat-title">पेंडिंग विड्रॉल अनुरोध</div><div class="stat-num" style="color:var(--danger);" id="stPendingWd">0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल मेंबर्स</div><div class="stat-num" id="stMembers">0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल Shop Wallet</div><div class="stat-num" style="color:var(--accent);" id="stShopBal">₹0</div></div>
+      <div class="stat-card"><div class="stat-title">कुल Comm Wallet</div><div class="stat-num" style="color:var(--success);" id="stCommBal">₹0</div></div>
     </div>
 
-    <div id="membersTab" class="panel active">
+    <!-- TAB 1: TOPUP APPROVALS -->
+    <div id="topupTab" class="panel active">
+      <div class="card">
+        <div class="toolbar"><h3>💳 कस्टमर Wallet Add Money (टॉप-अप) अनुरोध</h3></div>
+        <table>
+          <thead><tr><th>Req ID</th><th>समय</th><th>Member ID</th><th>राशि (₹)</th><th>UTR / Ref No.</th><th>स्टेटस</th><th>निर्णय</th></tr></thead>
+          <tbody id="topupTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: WITHDRAWAL REQUESTS -->
+    <div id="withdrawTab" class="panel">
+      <div class="card">
+        <div class="toolbar"><h3>💸 कस्टमर निकासी (Withdrawal) अनुरोध</h3></div>
+        <table>
+          <thead><tr><th>Req ID</th><th>दिनांक</th><th>Member ID</th><th>कुल राशि</th><th>Net Payable</th><th>UPI / बैंक</th><th>स्टेटस</th><th>निर्णय</th></tr></thead>
+          <tbody id="withdrawTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: MEMBERS CONTROL -->
+    <div id="membersTab" class="panel">
       <div class="card">
         <div class="toolbar">
           <h3>👥 सभी मेंबर्स का नियंत्रण</h3>
@@ -108,34 +131,26 @@
       </div>
     </div>
 
-    <div id="withdrawTab" class="panel">
-      <div class="card">
-        <div class="toolbar"><h3>💸 कस्टमर निकासी (Withdrawal) अनुरोध</h3></div>
-        <table>
-          <thead><tr><th>Req ID</th><th>दिनांक</th><th>Member ID</th><th>कुल राशि</th><th>Net Payable</th><th>UPI / बैंक</th><th>स्टेटस</th><th>निर्णय</th></tr></thead>
-          <tbody id="withdrawTbody"></tbody>
-        </table>
-      </div>
-    </div>
-
+    <!-- TAB 4: PRODUCTS MANAGER -->
     <div id="productsTab" class="panel">
       <div class="card">
         <div class="toolbar">
-          <h3>🛍️ प्रोडक्ट एवं इमेज मैनेजर</h3>
+          <h3>🛍️ प्रोडक्ट, स्टॉक एवं इमेज मैनेजर</h3>
           <button class="btn btn-primary" onclick="openProductModal()">+ नया प्रोडक्ट जोड़ें</button>
         </div>
         <table>
-          <thead><tr><th>ID</th><th>फोटो</th><th>प्रोडक्ट का नाम</th><th>MRP</th><th>DP</th><th>BV</th><th>एक्शन</th></tr></thead>
+          <thead><tr><th>ID</th><th>फोटो</th><th>प्रोडक्ट का नाम</th><th>MRP</th><th>DP</th><th>BV</th><th>Stock</th><th>एक्शन</th></tr></thead>
           <tbody id="productsTbody"></tbody>
         </table>
       </div>
     </div>
 
+    <!-- TAB 5: ORDERS & LEDGER -->
     <div id="ordersTab" class="panel">
       <div class="card">
-        <h3 style="margin-bottom:12px;">📦 हाल के शॉपिंग ऑर्डर्स</h3>
+        <h3 style="margin-bottom:12px;">📦 शॉपिंग ऑर्डर्स (रसीद प्रिंट व रिटर्न कंट्रोल)</h3>
         <table>
-          <thead><tr><th>Order ID</th><th>समय</th><th>Member ID</th><th>आइटम्स</th><th>कुल बिल</th><th>BV</th><th>माध्यम</th></tr></thead>
+          <thead><tr><th>Order ID</th><th>समय</th><th>Member ID</th><th>आइटम्स</th><th>कुल बिल</th><th>BV</th><th>स्टेटस</th><th>एक्शन</th></tr></thead>
           <tbody id="ordersTbody"></tbody>
         </table>
       </div>
@@ -145,6 +160,19 @@
           <thead><tr><th>Txn ID</th><th>समय</th><th>Member ID</th><th>प्रकार</th><th>वॉलेट</th><th>राशि</th><th>विवरण</th></tr></thead>
           <tbody id="ledgerTbody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- TAB 6: SETTINGS -->
+    <div id="settingsTab" class="panel">
+      <div class="card" style="max-width:480px;">
+        <h3 style="margin-bottom:14px;">⚙️ दुकान और UPI पेमेंट सेटिंग्स</h3>
+        <form onsubmit="saveSettings(event)">
+          <div class="field"><label>दुकान / पोर्टल का नाम</label><input type="text" id="cfgShopName" class="input" required></div>
+          <div class="field"><label>आपका UPI ID (कस्टमर Add Money QR के लिए)</label><input type="text" id="cfgAdminUpi" class="input" required></div>
+          <div class="field"><label>सपोर्ट WhatsApp नंबर (91 सहित)</label><input type="text" id="cfgSupportWa" class="input" required></div>
+          <button type="submit" class="btn btn-primary">सेटिंग्स सेव करें</button>
+        </form>
       </div>
     </div>
   </div>
@@ -189,6 +217,7 @@
       <div class="field"><label>MRP (₹)</label><input type="number" id="prMrp" class="input" required></div>
       <div class="field"><label>DP - कस्टमर मूल्य (₹)</label><input type="number" id="prDp" class="input" required></div>
       <div class="field"><label>Business Volume (BV)</label><input type="number" id="prBv" class="input" required></div>
+      <div class="field"><label>उपलब्ध स्टॉक (Stock Qty)</label><input type="number" id="prStock" class="input" value="50" required></div>
       <div style="display:flex; gap:8px; margin-top:12px;">
         <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal('productModal')">रद्द करें</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">प्रोडक्ट सेव करें</button>
@@ -201,11 +230,13 @@
   // =========================================================================
   // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
   // =========================================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbyce9Cm5cBPzi4bcCVXMS2fMZ8o8h2ZbE8SQtLmqbhcWfs7PtxqpnY-81sZks-Gcd0wiQ/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbx9nSvsRvOTBgtyeTzWXmjtJiZtMZbj2fdBTBoM60E_sVTae0_lS2uzua6ulNNy0Kv82g/exec";
 
-  let adminPass = "";
+  let adminPass = sessionStorage.getItem("vmp_admin_pass") || "";
   let adminData = null;
   let compressedBase64 = "";
+
+  window.onload = () => { if (adminPass) syncAdmin(true); };
 
   function formatImgUrl(raw) {
     const str = String(raw || "").trim();
@@ -217,10 +248,7 @@
   }
 
   async function adminAPI(payload) {
-    if (!API_URL || API_URL.includes("यहाँ_अपना")) {
-      toast("⚠️ कृपया पहले कोड में अपना Google Apps Script URL डालें!");
-      return null;
-    }
+    if (!API_URL || API_URL.includes("यहाँ_अपना")) { toast("⚠️ कृपया पहले कोड में अपना Google Apps Script URL डालें!"); return null; }
     document.getElementById("loader").style.display = "flex";
     try {
       const res = await fetch(API_URL, { method: "POST", body: JSON.stringify({ ...payload, adminPass }) });
@@ -240,6 +268,7 @@
     adminPass = document.getElementById("adminPassInput").value.trim();
     const res = await adminAPI({ action: "admin_login" });
     if (res) {
+      sessionStorage.setItem("vmp_admin_pass", adminPass);
       adminData = res;
       document.getElementById("adminLoginWrap").style.display = "none";
       document.getElementById("adminApp").style.display = "block";
@@ -248,13 +277,19 @@
     }
   }
 
-  async function syncAdmin() {
+  async function syncAdmin(isAuto = false) {
     const res = await adminAPI({ action: "admin_sync" });
-    if (res) { adminData = res; renderAdminDashboard(); toast("✅ डेटा अपडेट हो गया"); }
+    if (res) {
+      adminData = res;
+      document.getElementById("adminLoginWrap").style.display = "none";
+      document.getElementById("adminApp").style.display = "block";
+      renderAdminDashboard();
+      if (!isAuto) toast("✅ डेटा अपडेट हो गया");
+    }
   }
 
   function adminLogout() {
-    adminPass = ""; adminData = null;
+    adminPass = ""; adminData = null; sessionStorage.removeItem("vmp_admin_pass");
     document.getElementById("adminApp").style.display = "none";
     document.getElementById("adminLoginWrap").style.display = "flex";
   }
@@ -262,14 +297,41 @@
   function renderAdminDashboard() {
     const mList = adminData.members || [];
     const wList = adminData.withdrawals || [];
+    const tList = adminData.topups || [];
+    document.getElementById("stPendingTopup").textContent = tList.filter(t => t.status === "Pending").length;
+    document.getElementById("stPendingWd").textContent = wList.filter(w => w.status === "Pending").length;
     document.getElementById("stMembers").textContent = mList.length;
     document.getElementById("stShopBal").textContent = "₹" + mList.reduce((s, m) => s + m.shopWallet, 0).toLocaleString("en-IN");
     document.getElementById("stCommBal").textContent = "₹" + mList.reduce((s, m) => s + m.commWallet, 0).toLocaleString("en-IN");
-    document.getElementById("stPendingWd").textContent = wList.filter(w => w.status === "Pending").length;
-    renderMembersTable();
+
+    if (adminData.settings) {
+      document.getElementById("cfgShopName").value = adminData.settings.SHOP_NAME || "";
+      document.getElementById("cfgAdminUpi").value = adminData.settings.ADMIN_UPI || "";
+      document.getElementById("cfgSupportWa").value = adminData.settings.SUPPORT_WA || "";
+    }
+
+    renderTopupTable();
     renderWithdrawTable();
+    renderMembersTable();
     renderProductsTable();
     renderOrdersAndLedger();
+  }
+
+  function renderTopupTable() {
+    document.getElementById("topupTbody").innerHTML = (adminData.topups || []).map(t => `
+      <tr>
+        <td><strong>${t.reqId}</strong></td><td>${t.time}</td><td><strong>${t.memberId}</strong></td>
+        <td style="color:var(--accent);"><strong>₹${t.amount}</strong></td><td><code>${t.utr}</code></td>
+        <td><span class="badge ${t.status === 'Approved' ? 'badge-active' : (t.status === 'Rejected' ? 'badge-inactive' : 'badge-pending')}">${t.status}</span></td>
+        <td>${t.status === 'Pending' ? `<button class="btn btn-success btn-sm" onclick="processTopup('${t.reqId}', 'Approved')">✓ Approve</button> <button class="btn btn-danger btn-sm" onclick="processTopup('${t.reqId}', 'Rejected')">✕ Reject</button>` : '-'}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="7" style="text-align:center;">कोई टॉप-अप अनुरोध नहीं है</td></tr>`;
+  }
+
+  async function processTopup(reqId, decision) {
+    if (!confirm(`क्या आप इस टॉप-अप अनुरोध को ${decision} करना चाहते हैं?`)) return;
+    const res = await adminAPI({ action: "admin_process_topup", reqId, decision });
+    if (res) { adminData = res; renderAdminDashboard(); toast(`✅ टॉप-अप ${decision} कर दिया गया!`); }
   }
 
   function renderMembersTable() {
@@ -334,15 +396,11 @@
       const img = new Image();
       img.onload = function() {
         const canvas = document.createElement("canvas");
-        const maxWidth = 400;
-        const scale = maxWidth / img.width;
-        canvas.width = maxWidth;
-        canvas.height = img.height * scale;
+        const maxWidth = 400, scale = maxWidth / img.width;
+        canvas.width = maxWidth; canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
         compressedBase64 = canvas.toDataURL("image/jpeg", 0.75);
-        const prev = document.getElementById("prPreview");
-        prev.src = compressedBase64;
-        prev.style.display = "block";
+        const prev = document.getElementById("prPreview"); prev.src = compressedBase64; prev.style.display = "block";
       };
       img.src = event.target.result;
     };
@@ -357,7 +415,7 @@
         : `<span style="font-size:22px;">${src}</span>`;
       return `
         <tr>
-          <td><strong>${p.id}</strong></td><td>${imgHTML}</td><td>${p.name}</td><td>₹${p.mrp}</td><td><strong>₹${p.dp}</strong></td><td>${p.bv} BV</td>
+          <td><strong>${p.id}</strong></td><td>${imgHTML}</td><td>${p.name}</td><td>₹${p.mrp}</td><td><strong>₹${p.dp}</strong></td><td>${p.bv} BV</td><td><strong>${p.stock}</strong></td>
           <td><button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">Edit</button> <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button></td>
         </tr>
       `;
@@ -365,22 +423,21 @@
   }
 
   function openProductModal(id = null) {
-    compressedBase64 = "";
-    document.getElementById("prFile").value = "";
-    const prev = document.getElementById("prPreview");
-    prev.style.display = "none";
-
+    compressedBase64 = ""; document.getElementById("prFile").value = "";
+    const prev = document.getElementById("prPreview"); prev.style.display = "none";
     if (id) {
       const p = adminData.products.find(x => x.id === id);
       const src = formatImgUrl(p.image);
       document.getElementById("prId").value = p.id; document.getElementById("prName").value = p.name;
       document.getElementById("prImage").value = src;
       if (src.startsWith("http")) { prev.src = src; prev.style.display = "block"; }
-      document.getElementById("prMrp").value = p.mrp; document.getElementById("prDp").value = p.dp; document.getElementById("prBv").value = p.bv;
+      document.getElementById("prMrp").value = p.mrp; document.getElementById("prDp").value = p.dp;
+      document.getElementById("prBv").value = p.bv; document.getElementById("prStock").value = p.stock;
     } else {
       document.getElementById("prId").value = "P" + (adminData.products.length + 1);
       document.getElementById("prName").value = ""; document.getElementById("prImage").value = "📦";
-      document.getElementById("prMrp").value = ""; document.getElementById("prDp").value = ""; document.getElementById("prBv").value = "";
+      document.getElementById("prMrp").value = ""; document.getElementById("prDp").value = "";
+      document.getElementById("prBv").value = ""; document.getElementById("prStock").value = "50";
     }
     document.getElementById("productModal").classList.add("show");
   }
@@ -391,7 +448,8 @@
       action: "admin_save_product", id: document.getElementById("prId").value,
       name: document.getElementById("prName").value, image: document.getElementById("prImage").value,
       imageBase64: compressedBase64, mrp: document.getElementById("prMrp").value,
-      dp: document.getElementById("prDp").value, bv: document.getElementById("prBv").value
+      dp: document.getElementById("prDp").value, bv: document.getElementById("prBv").value,
+      stock: document.getElementById("prStock").value
     });
     if (res) { adminData = res; renderAdminDashboard(); closeModal("productModal"); toast("✅ प्रोडक्ट और फोटो सेव हो गई!"); }
   }
@@ -404,12 +462,49 @@
 
   function renderOrdersAndLedger() {
     document.getElementById("ordersTbody").innerHTML = adminData.orders.map(o => `
-      <tr><td><strong>${o.orderId}</strong></td><td>${o.time}</td><td>${o.memberId}</td><td>${o.items}</td><td><strong>₹${o.total}</strong></td><td>${o.bv}</td><td>${o.method}</td></tr>
-    `).join("") || `<tr><td colspan="7" style="text-align:center;">कोई ऑर्डर नहीं</td></tr>`;
+      <tr>
+        <td><strong>${o.orderId}</strong></td><td>${o.time}</td><td>${o.memberId}</td><td>${o.items}</td><td><strong>₹${o.total}</strong></td><td>${o.bv}</td>
+        <td><span class="badge ${o.status === 'Cancelled' ? 'badge-inactive' : 'badge-active'}">${o.status}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick='printInvoice(${JSON.stringify(o)})'>🖨️ Bill</button>
+          ${o.status !== 'Cancelled' ? `<button class="btn btn-danger btn-sm" onclick="cancelOrder('${o.orderId}')">✕ Return</button>` : ''}
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="8" style="text-align:center;">कोई ऑर्डर नहीं</td></tr>`;
 
     document.getElementById("ledgerTbody").innerHTML = adminData.ledger.map(l => `
       <tr><td>${l.id}</td><td>${l.time}</td><td><strong>${l.memberId}</strong></td><td style="color:${l.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${l.type}</td><td>${l.wallet}</td><td><strong>₹${l.amount}</strong></td><td>${l.desc}</td></tr>
     `).join("");
+  }
+
+  async function cancelOrder(orderId) {
+    if (!confirm("क्या आप इस ऑर्डर को रद्द/रिटर्न करना चाहते हैं? इससे वॉलेट रिफंड और 20-लेवल कमीशन रिवर्स हो जाएगा।")) return;
+    const res = await adminAPI({ action: "admin_cancel_order", orderId });
+    if (res) { adminData = res; renderAdminDashboard(); toast("✅ ऑर्डर रद्द हुआ और कमीशन रिवर्स हो गया"); }
+  }
+
+  async function saveSettings(e) {
+    e.preventDefault();
+    const res = await adminAPI({
+      action: "admin_save_settings",
+      shopName: document.getElementById("cfgShopName").value,
+      adminUpi: document.getElementById("cfgAdminUpi").value,
+      supportWa: document.getElementById("cfgSupportWa").value
+    });
+    if (res) { adminData = res; renderAdminDashboard(); toast("✅ सेटिंग्स सेव हो गईं!"); }
+  }
+
+  function printInvoice(o) {
+    const w = window.open("", "_blank", "width=420,height=600");
+    w.document.write(`<html><body style="font-family:monospace; padding:16px; max-width:340px; margin:auto;">
+      <h2 style="text-align:center; margin:0;">${adminData.settings.SHOP_NAME}</h2>
+      <p style="text-align:center; font-size:12px;">चर्च रोड, कांसाबेल, जशपुर (छ.ग.)</p><hr>
+      <p><b>बिल नं:</b> ${o.orderId}<br><b>दिनांक:</b> ${o.time}<br><b>कस्टमर ID:</b> ${o.memberId}<br><b>भुगतान:</b> ${o.method}</p><hr>
+      <p><b>विवरण:</b><br>${o.items}</p><hr>
+      <h3>कुल राशि: ₹${o.total.toFixed(2)}</h3>
+      <p>कुल अर्जित BV: ${o.bv} BV</p><hr>
+      <p style="text-align:center; font-size:12px;">धन्यवाद! पुनः पधारें।</p>
+      <script>window.print();<\/script></body></html>`);
   }
 
   function showTab(tabId, btn) {
