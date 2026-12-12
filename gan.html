@@ -3,12 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — 5-Column Amazon POS, Thermal/A4 बिल व RCM प्लान</title>
+    <title>विशाल मार्ट — संपूर्ण क्लाउड POS, मेंबर पोर्टल व RCM प्लान</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #eaeded; color: #0f1111; padding-bottom: 50px; }
 
+        /* Login Gate (Admin + Member Dual Portal) */
         .login-screen {
             min-height: 100vh;
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
@@ -20,22 +22,25 @@
         .login-card {
             background: #ffffff;
             width: 100%;
-            max-width: 420px;
+            max-width: 430px;
             border-radius: 14px;
-            padding: 26px 24px;
+            padding: 24px;
             box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
             border-top: 5px solid #ff9900;
         }
         .login-card h2 { text-align: center; color: #0f172a; font-size: 20px; margin-bottom: 4px; }
-        .login-card p.sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 16px; }
+        .login-card p.sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 14px; }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 4px; border-radius: 8px; margin-bottom: 14px; }
+        .auth-tab-btn { border: none; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; background: transparent; color: #475569; }
+        .auth-tab-btn.active { background: #0f172a; color: #ff9900; }
         .login-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 8px 11px; border-radius: 6px; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; display: none; }
 
-        #mainAppShell { display: none; }
+        #mainAppShell, #memberPortalShell { display: none; }
 
-        .topbar { background: #131921; color: white; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
-        .topbar h2 { font-size: 16px; color: #ff9900; }
-        .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
-        .nav-btn { border: 1px solid transparent; padding: 6px 11px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; color: white; background: #232f3e; }
+        .topbar { background: #131921; color: white; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.25); }
+        .topbar h2 { font-size: 15.5px; color: #ff9900; }
+        .nav-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+        .nav-btn { border: 1px solid transparent; padding: 5px 9px; border-radius: 4px; font-size: 11.5px; font-weight: bold; cursor: pointer; color: white; background: #232f3e; }
         .nav-btn:hover { border-color: #ffffff; }
         .nav-btn.active { background: #ff9900; color: #111; }
         .nav-btn.logout { background: #dc2626; }
@@ -52,16 +57,13 @@
         .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
         .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-        /* बड़ा POS स्टोर (3.1fr) + किनारे छोटा कॉम्पैक्ट बिल बॉक्स (1fr) */
         .pos-amazon-layout {
             display: grid;
             grid-template-columns: 3.1fr 1fr;
             gap: 12px;
             align-items: start;
         }
-        @media(max-width: 1080px) {
-            .pos-amazon-layout { grid-template-columns: 1fr; }
-        }
+        @media(max-width: 1080px) { .pos-amazon-layout { grid-template-columns: 1fr; } }
         @media(max-width: 880px) {
             .grid-4 { grid-template-columns: repeat(2, 1fr); }
             .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
@@ -88,7 +90,7 @@
             background: #ffffff;
         }
 
-        /* एक रेंज में पूरे 5 आइटम वाला Amazon-स्टाइल ग्रिड */
+        /* 5-Column Amazon-Style Product Grid */
         .cat-chips-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
         .cat-chip {
             padding: 4px 10px;
@@ -152,7 +154,6 @@
             font-weight: 800;
             padding: 2px 6px;
             border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
         .amz-disc-badge {
             position: absolute;
@@ -182,14 +183,12 @@
             font-weight: 700;
             cursor: pointer;
             width: 100%;
-            transition: 0.15s;
         }
         .amz-add-btn:hover { background: #f7ca00; }
 
-        /* कॉम्पैक्ट किनारे वाला बिल बॉक्स */
         .compact-bill-box {
             position: sticky;
-            top: 60px;
+            top: 58px;
             background: #ffffff;
             border: 1.5px solid #cbd5e1;
             border-top: 4px solid #ff9900;
@@ -197,17 +196,9 @@
             padding: 11px;
             box-shadow: 0 3px 12px rgba(0,0,0,0.08);
         }
-        .qty-mini-btn {
-            background: #e2e8f0;
-            border: none;
-            width: 19px;
-            height: 19px;
-            border-radius: 4px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+        .qty-mini-btn { background: #e2e8f0; border: none; width: 19px; height: 19px; border-radius: 4px; font-weight: bold; cursor: pointer; }
 
-        /* बिल जनरेट व प्रिंट पॉपअप (Thermal 80mm / 58mm & A4 Size) */
+        /* Invoice Modal */
         .invoice-modal-bg {
             display: none;
             position: fixed;
@@ -240,18 +231,28 @@
             border-radius: 8px;
             margin-bottom: 14px;
         }
-        .invoice-paper {
-            margin: 0 auto;
-            background: #ffffff;
-            color: #000000;
-            border: 1px solid #cbd5e1;
-            padding: 16px;
-        }
+        .invoice-paper { margin: 0 auto; background: #ffffff; color: #000000; border: 1px solid #cbd5e1; padding: 16px; }
         .invoice-paper.size-a4 { width: 100%; max-width: 760px; font-size: 13px; }
         .invoice-paper.size-thermal { width: 300px; font-size: 11.5px; font-family: 'Courier New', monospace; padding: 10px; }
         .invoice-paper.size-thermal table { font-size: 11px; }
         .invoice-paper.size-thermal th { background: #fff; color: #000; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 2px; }
         .invoice-paper.size-thermal td { border-bottom: 1px dotted #999; padding: 4px 2px; }
+
+        /* Barcode Stickers Grid */
+        .barcode-sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+        @media(max-width: 768px) { .barcode-sheet-grid { grid-template-columns: repeat(2, 1fr); } }
+        .bc-sticker-card {
+            border: 1.5px dashed #334155;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            background: #fff;
+        }
 
         .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
         .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
@@ -275,25 +276,19 @@
             gap: 8px;
             font-size: 13px;
         }
-        .pct-pill {
-            background: #ff9900;
-            color: #0f172a;
-            padding: 3px 10px;
-            border-radius: 20px;
-            font-weight: 900;
-            font-size: 13.5px;
-        }
+        .pct-pill { background: #ff9900; color: #0f172a; padding: 3px 10px; border-radius: 20px; font-weight: 900; font-size: 13.5px; }
 
         .dl-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
         .loader-bar { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #ff9900; display: none; z-index: 9999; }
 
         @media print {
             body * { visibility: hidden; }
-            #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
-            #invoicePrintArea {
+            #invoicePrintArea, #invoicePrintArea *, #barcodePrintZone, #barcodePrintZone * { visibility: visible; }
+            #invoicePrintArea, #barcodePrintZone {
                 position: fixed;
                 left: 0;
                 top: 0;
+                width: 100%;
                 border: none !important;
                 margin: 0 !important;
             }
@@ -304,46 +299,77 @@
 
 <div class="loader-bar" id="loaderBar"></div>
 
-<!-- 0. अनिवार्य एडमिन लॉगिन स्क्रीन -->
-<div class="login-screen" id="adminLoginScreen">
+<!-- 0. DUAL LOGIN GATE (ADMIN + MEMBER PORTAL) -->
+<div class="login-screen" id="dualLoginScreen">
     <div class="login-card">
-        <div style="text-align:center; font-size:36px; margin-bottom:6px;">🔐</div>
-        <h2>विशाल मार्ट — एडमिन लॉगिन</h2>
-        <p class="sub">सिस्टम खोलने के लिए एडमिन यूज़रनेम और पासवर्ड डालें</p>
+        <div style="text-align:center; font-size:34px; margin-bottom:4px;">🏢</div>
+        <h2>विशाल मार्ट एवं वेलनेस सेंटर</h2>
+        <p class="sub">सुरक्षित क्लाउड पोर्टल (Admin & Member Login)</p>
+
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab-btn active" id="tabAdminAuth" onclick="switchAuthRole('admin')">🔐 एडमिन लॉगिन</button>
+            <button type="button" class="auth-tab-btn" id="tabMemberAuth" onclick="switchAuthRole('member')">👤 मेंबर लॉगिन</button>
+        </div>
 
         <div class="login-err" id="loginErrBox"></div>
 
-        <form onsubmit="handleAdminLogin(event)">
+        <!-- Admin Login Form -->
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
             <label>एडमिन यूज़रनेम (Admin Username) *:</label>
             <input type="text" id="loginUserInp" required placeholder="उदा. admin" autocomplete="username">
-
             <label>एडमिन पासवर्ड (Admin Password) *:</label>
             <input type="password" id="loginPassInp" required placeholder="••••••••" autocomplete="current-password">
-
-            <details style="margin-top:12px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;" id="gasSetupDetails">
-                <summary style="font-size:12px; font-weight:bold; color:#2563eb; cursor:pointer;">🔗 Google Apps Script URL सेटअप</summary>
-                <input type="text" id="loginGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:12px;">
-            </details>
-
-            <button type="submit" class="btn" style="background:#0f172a; color:#ff9900; width:100%; padding:11px; margin-top:15px; font-size:14.5px;">🔓 सुरक्षित लॉगिन करें</button>
+            <button type="submit" class="btn" style="background:#0f172a; color:#ff9900; width:100%; padding:11px; margin-top:14px; font-size:14.5px;">🔓 एडमिन डैशबोर्ड खोलें</button>
         </form>
-        <p style="text-align:center; font-size:11px; color:#94a3b8; margin-top:12px;">डिफ़ॉल्ट: admin / admin123 (लॉगिन के बाद सेटिंग्स से बदलें)</p>
+
+        <!-- Member Login Form -->
+        <form id="memberLoginForm" style="display:none;" onsubmit="handleMemberLogin(event)">
+            <label>मेंबर ID (Member ID) *:</label>
+            <input type="text" id="memLoginIdInp" required placeholder="उदा. MLM1001" style="text-transform:uppercase;">
+            <label>पासवर्ड (Password) *:</label>
+            <input type="password" id="memLoginPassInp" required placeholder="••••••••">
+            <button type="submit" class="btn" style="background:#0d9488; color:#ffffff; width:100%; padding:11px; margin-top:14px; font-size:14.5px;">👤 मेंबर पोर्टल खोलें</button>
+        </form>
+
+        <details style="margin-top:12px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;" id="gasSetupDetails">
+            <summary style="font-size:12px; font-weight:bold; color:#2563eb; cursor:pointer;">🔗 Google Apps Script URL सेटअप</summary>
+            <input type="text" id="loginGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:12px;">
+        </details>
     </div>
 </div>
 
-<!-- मुख्य ऐप -->
+<!-- ============================================================ -->
+<!-- MEMBER SELF-SERVICE PORTAL (केवल लॉगिन किए गए मेंबर के लिए) -->
+<!-- ============================================================ -->
+<div id="memberPortalShell">
+    <div class="topbar">
+        <h2 id="memPortalShopTitle">👤 विशाल मार्ट — मेंबर पोर्टल</h2>
+        <div class="nav-tabs">
+            <button class="nav-btn logout" onclick="logoutAll()">🚪 लॉगआउट</button>
+        </div>
+    </div>
+    <div class="container" id="memberPortalContent"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ADMIN MAIN APPLICATION SHELL -->
+<!-- ============================================================ -->
 <div id="mainAppShell">
     <div class="topbar">
-        <h2 id="navShopTitle">🏢 विशाल मार्ट — 5-Column POS एवं RCM प्लान</h2>
+        <h2 id="navShopTitle">🏢 विशाल मार्ट — Admin</h2>
         <div class="nav-tabs">
             <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
-            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS स्टोर (5-Col)</button>
-            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक व प्रिंट</button>
-            <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
-            <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
-            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक (Edit/Del/Excel)</button>
-            <button class="nav-btn" onclick="showPage('settings', this)">⚙️ एडमिन व RCM सेटिंग्स</button>
-            <button class="nav-btn logout" onclick="logoutAdmin()">🚪 लॉगआउट</button>
+            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS स्टोर</button>
+            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक</button>
+            <button class="nav-btn" onclick="showPage('cash', this)">💰 गल्ला व खर्च</button>
+            <button class="nav-btn" onclick="showPage('khata', this)">📒 उधार खाता</button>
+            <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री</button>
+            <button class="nav-btn" onclick="showPage('closing', this)">🏆 मासिक क्लोजिंग</button>
+            <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर्स</button>
+            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
+            <button class="nav-btn" onclick="showPage('barcode_print', this)">🏷️ बारकोड</button>
+            <button class="nav-btn" onclick="showPage('settings', this)">⚙️ सेटिंग्स</button>
+            <button class="nav-btn logout" onclick="logoutAll()">🚪 लॉगआउट</button>
         </div>
     </div>
 
@@ -357,6 +383,18 @@
                 <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
             </div>
 
+            <!-- कम स्टॉक और एक्सपायरी चेतावनी पट्टी -->
+            <div class="grid-2-eq">
+                <div class="panel" style="border-left:4px solid #dc2626;">
+                    <h3>⚠️ कम स्टॉक चेतावनी (Low Stock ≤ 5)</h3>
+                    <div id="hubLowStockList" style="font-size:13px;"></div>
+                </div>
+                <div class="panel" style="border-left:4px solid #d97706;">
+                    <h3>⏳ एक्सपायरी अलर्ट (Expiry Date Check)</h3>
+                    <div id="hubExpiryList" style="font-size:13px;"></div>
+                </div>
+            </div>
+
             <div class="panel">
                 <h3>🔗 Google Apps Script कनेक्शन स्थिति</h3>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -366,10 +404,9 @@
             </div>
         </div>
 
-        <!-- 2. 5-COLUMN AMAZON-STYLE POS CATALOG + COMPACT BILLING SIDEBAR -->
+        <!-- 2. 5-COLUMN AMAZON-STYLE POS STORE + COMPACT BILLING -->
         <div id="page_pos" class="page">
             <div class="pos-amazon-layout">
-                <!-- बायां बड़ा भाग: एक रेंज में 5 आइटम्स वाला स्टोर -->
                 <div class="panel" style="margin-bottom:0;">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                         <h3 style="margin:0; border:none; padding:0;">🛍️ विशाल मार्ट स्टोर — आइटम चुनें (<span id="posVisibleCount">0</span>)</h3>
@@ -389,12 +426,9 @@
                     </div>
 
                     <div class="cat-chips-bar" id="posCatChips"></div>
-
-                    <!-- 5-Column Product Grid -->
                     <div class="amz-grid-5" id="posProductList"></div>
                 </div>
 
-                <!-- दायां छोटा कॉम्पैक्ट बिल बॉक्स -->
                 <div class="compact-bill-box">
                     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1.5px solid #e2e8f0; padding-bottom:6px; margin-bottom:6px;">
                         <b style="font-size:14px; color:#0f172a;">🧾 नया बिल (<span id="cartItemCount">0</span>)</b>
@@ -442,6 +476,7 @@
                             <select id="posPayMode" style="padding:5px 7px; font-size:12px;">
                                 <option value="Cash">Cash</option>
                                 <option value="UPI">UPI</option>
+                                <option value="Wallet">💳 Wallet Pay</option>
                                 <option value="Credit/Udhar">Credit / Udhar</option>
                             </select>
                         </div>
@@ -456,7 +491,7 @@
         <div id="page_daybook" class="page">
             <div class="panel">
                 <h3>
-                    <span>📅 डे-बुक, दिनांक फ़िल्टर एवं बिल प्रिंट (Daybook & Returns)</span>
+                    <span>📅 डे-बुक, दिनांक फ़िल्टर एवं बिल प्रिंट</span>
                     <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
                         <small style="font-size:12px;">दिनांक से:</small>
                         <input type="date" id="dbFromDate" style="width:145px; margin:0; padding:5px 8px;" onchange="renderDaybook()">
@@ -484,8 +519,8 @@
                                 <th>जमा</th>
                                 <th>बकाया</th>
                                 <th>BV</th>
-                                <th>स्टेटस / माध्यम</th>
-                                <th style="min-width:230px;">एक्शन (प्रिंट / एडिट / रिटर्न / डिलीट)</th>
+                                <th>माध्यम</th>
+                                <th style="min-width:250px;">एक्शन (प्रिंट / WhatsApp / एडिट / रिटर्न / डिलीट)</th>
                             </tr>
                         </thead>
                         <tbody id="daybookBody"></tbody>
@@ -494,7 +529,89 @@
             </div>
         </div>
 
-        <!-- 4. GENERATION TREE & INCOME STATEMENT -->
+        <!-- 4. CASH DRAWER & DAILY EXPENSES (गल्ला व दैनिक खर्च) -->
+        <div id="page_cash" class="page">
+            <div class="panel">
+                <h3>
+                    <span>💰 दैनिक गल्ला हिसाब एवं दुकान खर्च (Cash Drawer & Expenses)</span>
+                    <input type="date" id="cashDateInp" style="width:165px; margin:0;" onchange="renderCashDrawerPage()">
+                </h3>
+
+                <div class="grid-4">
+                    <div class="kpi" style="border-top-color:#2563eb;"><small>सुबह का ओपनिंग कैश</small><b id="cdOpeningDisp">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#16a34a;"><small>आज की नकद बिक्री (Cash Sales)</small><b id="cdCashSalesDisp">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#dc2626;"><small>आज के कुल खर्च (Expenses)</small><b id="cdExpDisp" style="color:#dc2626;">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#0d9488; background:#f0fdfa;"><small>गल्ले में शेष कैश (Closing Cash)</small><b id="cdClosingDisp" style="color:#0f766e;">₹0</b></div>
+                </div>
+
+                <div class="grid-2-eq">
+                    <div class="panel" style="border:1px solid #cbd5e1;">
+                        <h3>🏦 गल्ला ओपनिंग कैश सेट करें</h3>
+                        <label>सुबह गल्ले में रखी नकद राशि (Opening Cash ₹):</label>
+                        <input type="number" id="cdOpeningInp" value="0">
+                        <label>नोट / टिप्पणी:</label>
+                        <input type="text" id="cdNoteInp" placeholder="उदा. सुबह 8 बजे का गल्ला">
+                        <button class="btn" style="background:#2563eb; width:100%; padding:10px; margin-top:10px;" onclick="saveCashDrawer()">💾 ओपनिंग गल्ला सेव करें</button>
+                    </div>
+
+                    <div class="panel" style="border:1px solid #cbd5e1;">
+                        <h3>💸 नया दुकान खर्च जोड़ें (Add Expense)</h3>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                            <div>
+                                <label>खर्च श्रेणी:</label>
+                                <select id="expCatInp">
+                                    <option value="चाय-नाश्ता">चाय-नाश्ता</option>
+                                    <option value="माल भाड़ा / ट्रांसपोर्ट">माल भाड़ा / ट्रांसपोर्ट</option>
+                                    <option value="बिजली / किराया">बिजली / किराया</option>
+                                    <option value="स्टेशनरी / पैकिंग">स्टेशनरी / पैकिंग</option>
+                                    <option value="अन्य खर्च">अन्य खर्च</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>खर्च राशि (₹) *:</label>
+                                <input type="number" id="expAmtInp" placeholder="उदा. 150">
+                            </div>
+                        </div>
+                        <label>विवरण:</label>
+                        <input type="text" id="expDescInp" placeholder="खर्च का विवरण लिखें">
+                        <button class="btn" style="background:#dc2626; width:100%; padding:10px; margin-top:10px;" onclick="addShopExpense()">➕ खर्च दर्ज करें</button>
+                    </div>
+                </div>
+
+                <div class="scroll-list-box" style="max-height:260px;">
+                    <table>
+                        <thead><tr><th>दिनांक</th><th>श्रेणी</th><th>विवरण</th><th>राशि (₹)</th><th>×</th></tr></thead>
+                        <tbody id="expensesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. KHATA BOOK & WHATSAPP REMINDERS (उधार खाता) -->
+        <div id="page_khata" class="page">
+            <div class="panel">
+                <h3>
+                    <span>📒 ग्राहक उधार खाता बुक एवं WhatsApp रिमाइंडर (Customer Khata)</span>
+                    <input type="text" id="khataSearchInp" onkeyup="renderKhataBook()" placeholder="🔍 ग्राहक का नाम, ID या मोबाइल खोजें..." style="width:240px; margin:0;">
+                </h3>
+                <div class="scroll-list-box" style="max-height:520px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ग्राहक / मेंबर ID</th>
+                                <th>मोबाइल नंबर</th>
+                                <th>कुल उधार बिल</th>
+                                <th>कुल बकाया राशि (Due ₹)</th>
+                                <th style="min-width:240px;">वसूली व WhatsApp रिमाइंडर</th>
+                            </tr>
+                        </thead>
+                        <tbody id="khataTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. GENERATION TREE & INCOME STATEMENT -->
         <div id="page_tree" class="page">
             <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                 <label style="margin:0;">माह:</label>
@@ -535,7 +652,48 @@
             </div>
         </div>
 
-        <!-- 5. MEMBER DATABASE -->
+        <!-- 7. MONTHLY CLOSING & WALLET WITHDRAWALS -->
+        <div id="page_closing" class="page">
+            <div class="panel" style="border-top:4px solid #16a34a;">
+                <h3>
+                    <span>🏆 मासिक पेआउट क्लोजिंग एवं वॉलेट वितरण (Monthly Closing Engine)</span>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="month" id="closingMonthInp" style="width:165px; margin:0;" onchange="renderClosingPreview()">
+                        <button class="btn" style="background:#16a34a; padding:8px 16px;" onclick="executeMonthlyClosing()">🚀 क्लोजिंग चलाएं व वॉलेट में जमा करें</button>
+                    </div>
+                </h3>
+                <div class="scroll-list-box" style="max-height:300px;">
+                    <table>
+                        <thead><tr><th>Member ID</th><th>नाम</th><th>Self BV</th><th>GBV</th><th>सकल आय</th><th>TDS</th><th>शुद्ध आय (Net ₹)</th></tr></thead>
+                        <tbody id="closingPreviewBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid-2-eq">
+                <div class="panel" style="border-top:4px solid #d97706;">
+                    <h3>🏦 मेंबर निकासी अनुरोध (Withdrawal Requests)</h3>
+                    <div class="scroll-list-box" style="max-height:280px;">
+                        <table>
+                            <thead><tr><th>ID / दिनांक</th><th>मेंबर</th><th>राशि</th><th>UPI / बैंक</th><th>स्टेटस / एक्शन</th></tr></thead>
+                            <tbody id="adminWithdrawalsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel" style="border-top:4px solid #2563eb;">
+                    <h3>📜 पूर्ण हो चुकी क्लोजिंग का इतिहास (Payout History)</h3>
+                    <div class="scroll-list-box" style="max-height:280px;">
+                        <table>
+                            <thead><tr><th>माह</th><th>मेंबर</th><th>शुद्ध आय</th><th>दिनांक</th></tr></thead>
+                            <tbody id="payoutHistoryBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 8. MEMBER DATABASE -->
         <div id="page_members" class="page">
             <div class="grid-2">
                 <div class="panel">
@@ -561,7 +719,7 @@
 
                 <div class="panel">
                     <h3>
-                        <span>📋 संपूर्ण मेंबर डेटाबेस व खरीदारी BV</span>
+                        <span>📋 संपूर्ण मेंबर डेटाबेस व वॉलेट बैलेंस</span>
                         <input type="text" id="memListSearchInp" onkeyup="renderMembersListBox()" placeholder="🔍 नाम, ID या मोबाइल खोजें..." style="width:210px; margin:0; padding:5px 9px;">
                     </h3>
                     <div class="scroll-list-box">
@@ -571,8 +729,8 @@
                                     <th>ID</th>
                                     <th>नाम व मोबाइल</th>
                                     <th>स्पॉन्सर</th>
-                                    <th>मासिक Self BV</th>
-                                    <th>कुल खरीदारी BV</th>
+                                    <th>मासिक SBV</th>
+                                    <th>वॉलेट ₹</th>
                                     <th>एक्शन</th>
                                 </tr>
                             </thead>
@@ -583,13 +741,33 @@
             </div>
         </div>
 
-        <!-- 6. STOCK (EDIT, UPDATE, DELETE, MRP, PHOTO & EXCEL/CSV) -->
+        <!-- 9. STOCK (EDIT, UPDATE, DELETE, STOCK-IN, EXPIRY, PHOTO & EXCEL/CSV) -->
         <div id="page_stock" class="page">
             <div class="grid-2">
                 <div>
+                    <!-- सप्लायर माल आवक (Quick Stock-In) -->
+                    <div class="panel" style="border-top:4px solid #7c3aed; background:#faf5ff;">
+                        <h3>🚚 नया माल आवक (Quick Stock-In Purchase)</h3>
+                        <div style="display:grid; grid-template-columns:1.5fr 0.7fr 0.8fr; gap:6px;">
+                            <div>
+                                <label>प्रोडक्ट चुनें:</label>
+                                <select id="stockInProdSel"></select>
+                            </div>
+                            <div>
+                                <label>नई मात्रा (+Qty):</label>
+                                <input type="number" id="stockInQtyInp" placeholder="उदा. 20">
+                            </div>
+                            <div>
+                                <label>नई Expiry Date:</label>
+                                <input type="date" id="stockInExpInp">
+                            </div>
+                        </div>
+                        <button class="btn" style="background:#7c3aed; width:100%; padding:8px; margin-top:8px;" onclick="submitStockInPurchase()">➕ स्टॉक में मात्रा जोड़ें</button>
+                    </div>
+
                     <div class="panel" style="border-top:4px solid #0284c7;">
                         <h3>
-                            <span id="prodFormHeading">📥 नया प्रोडक्ट जोड़ें (MRP, DP, BV व फोटो सहित)</span>
+                            <span id="prodFormHeading">📥 नया प्रोडक्ट जोड़ें (MRP, DP, BV, Expiry व फोटो)</span>
                             <button type="button" class="btn" style="background:#64748b; padding:4px 8px; display:none;" id="prodCancelEditBtn" onclick="resetProductForm()">रद्द करें</button>
                         </h3>
                         <input type="hidden" id="pEditId">
@@ -601,9 +779,9 @@
                             <div><label>MRP रेट (अधिकतम खुदरा मूल्य ₹) *:</label><input type="number" id="pEditMrp"></div>
                             <div><label>डिस्काउंट बिक्री रेट (DP ₹) *:</label><input type="number" id="pEditDp"></div>
                             <div><label>बिज़नेस वॉल्यूम (BV) *:</label><input type="number" id="pEditBv"></div>
+                            <div><label>स्टॉक मात्रा (Qty) *:</label><input type="number" id="pEditStk"></div>
+                            <div><label>एक्सपायरी डेट (Expiry Date):</label><input type="date" id="pEditExp"></div>
                         </div>
-                        <label>उपलब्ध स्टॉक मात्रा (Stock Qty) *:</label>
-                        <input type="number" id="pEditStk">
 
                         <div style="background:#f0f9ff; border:1.5px dashed #38bdf8; padding:10px; border-radius:8px; margin-top:10px;">
                             <label style="margin-top:0; color:#0369a1;">🖼️ कंप्यूटर से प्रोडक्ट फोटो अपलोड करें (Google Drive):</label>
@@ -621,33 +799,26 @@
                     <div class="panel" style="border-top:4px solid #16a34a; background:#f0fdf4;">
                         <h3>
                             <span>📊 Excel (.xlsx/.xls) या CSV फ़ाइल से बल्क अपलोड</span>
-                            <button type="button" class="btn" style="background:#15803d; padding:4px 9px;" onclick="downloadSampleCsvTemplate()">⬇️ सैंपल CSV डाउनलोड</button>
+                            <button type="button" class="btn" style="background:#15803d; padding:4px 9px;" onclick="downloadSampleCsvTemplate()">⬇️ सैंपल CSV</button>
                         </h3>
-
-                        <div style="background:white; border:1.5px dashed #4ade80; padding:10px; border-radius:8px; margin-bottom:10px;">
-                            <label style="margin-top:0; color:#166534;">📁 कंप्यूटर से Excel या CSV फ़ाइल चुनें:</label>
-                            <input type="file" id="excelCsvFileInp" accept=".xlsx,.xls,.csv" style="margin-top:5px;" onchange="handleExcelCsvFileUpload(this)">
-                            <small style="color:#475569; display:block; margin-top:4px;">कॉलम क्रम: <b>Name, Category, Cost, MRP, DP, BV, Stock, Barcode, ImageURL</b></small>
-                        </div>
-
-                        <label style="margin-top:4px;">या सीधे कॉमा (<code>,</code>) से डेटा पेस्ट करें:</label>
-                        <textarea id="bulkProductsText" rows="3" placeholder="गिलोय घनवटी, Ayurveda, 120, 240, 180, 90, 40, 890201, &#10;त्रिफला चूर्ण, Ayurveda, 70, 150, 110, 55, 60, 890202, "></textarea>
-                        <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:8px;" onclick="submitBulkProducts()">🚀 सभी आइटम्स एक साथ लोड करें</button>
+                        <input type="file" id="excelCsvFileInp" accept=".xlsx,.xls,.csv" style="margin-top:5px;" onchange="handleExcelCsvFileUpload(this)">
+                        <textarea id="bulkProductsText" rows="2" style="margin-top:6px;" placeholder="गिलोय घनवटी, Ayurveda, 120, 240, 180, 90, 40, 890201, , 2027-12-31"></textarea>
+                        <button class="btn" style="background:#16a34a; width:100%; padding:9px; margin-top:6px;" onclick="submitBulkProducts()">🚀 सभी आइटम्स लोड करें</button>
                     </div>
                 </div>
 
                 <div class="panel">
                     <h3>
                         <span>📦 लाइव स्टॉक लिस्ट (<span id="stockTotalCount">0</span> आइटम)</span>
-                        <input type="text" id="stockSearchInp" onkeyup="renderStockList()" placeholder="🔍 स्टॉक में आइटम खोजें..." style="width:200px; margin:0; padding:5px 8px;">
+                        <input type="text" id="stockSearchInp" onkeyup="renderStockList()" placeholder="🔍 आइटम खोजें..." style="width:190px; margin:0; padding:5px 8px;">
                     </h3>
-                    <div class="scroll-list-box" style="max-height:680px;">
+                    <div class="scroll-list-box" style="max-height:760px;">
                         <table>
                             <thead>
                                 <tr>
                                     <th>फोटो</th>
                                     <th>ID / कोड</th>
-                                    <th>नाम</th>
+                                    <th>नाम व Expiry</th>
                                     <th>MRP</th>
                                     <th>DP</th>
                                     <th>BV</th>
@@ -662,7 +833,32 @@
             </div>
         </div>
 
-        <!-- 7. ADMIN SECURITY & RCM-STYLE SETTINGS PANEL -->
+        <!-- 10. BARCODE STICKER PRINTER -->
+        <div id="page_barcode_print" class="page">
+            <div class="panel">
+                <h3>
+                    <span>🏷️ बारकोड लेबल स्टिकर जनरेटर (A4 / Thermal Barcode Stickers)</span>
+                    <button type="button" class="btn" style="background:#16a34a; font-size:13px;" onclick="window.print()">🖨️ स्टिकर्स प्रिंट करें</button>
+                </h3>
+                <div class="grid-3">
+                    <div>
+                        <label>प्रोडक्ट चुनें:</label>
+                        <select id="bcProdSelect"></select>
+                    </div>
+                    <div>
+                        <label>कितने स्टिकर प्रिंट करने हैं (Quantity):</label>
+                        <input type="number" id="bcCountInp" value="12" min="1" max="100">
+                    </div>
+                    <div style="display:flex; align-items:flex-end;">
+                        <button type="button" class="btn" style="background:#2563eb; width:100%; padding:9px;" onclick="generateBarcodeStickers()">✨ स्टिकर शीट तैयार करें</button>
+                    </div>
+                </div>
+
+                <div id="barcodePrintZone" class="barcode-sheet-grid"></div>
+            </div>
+        </div>
+
+        <!-- 11. SETTINGS -->
         <div id="page_settings" class="page">
             <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
                 <h3>🔐 एडमिन सुरक्षा, दुकान पता एवं प्रिंटर सेटिंग्स</h3>
@@ -681,7 +877,7 @@
                     </div>
                     <div>
                         <label>दुकान का पता व मोबाइल (बिल पर प्रिंट हेतु):</label>
-                        <input type="text" id="setShopAddr" placeholder="मुख्य बाज़ार, कांसाबेल, जिला जशपुर (छ.ग.)">
+                        <input type="text" id="setShopAddr">
                     </div>
                 </div>
             </div>
@@ -812,22 +1008,22 @@
     </div>
 </div>
 
-<!-- बिल जनरेट एवं प्रिंट पॉपअप (Thermal 80mm / 58mm & A4 Size) -->
+<!-- बिल जनरेट एवं प्रिंट पॉपअप -->
 <div class="invoice-modal-bg" id="invoicePrintModal">
     <div class="invoice-modal-card">
         <div class="inv-toolbar">
             <div>
                 <b style="font-size:15px;">🧾 बिल जनरेट हो गया है!</b>
-                <small style="display:block; color:#475569;">अपना प्रिंटर साइज चुनें (Thermal या A4)</small>
+                <small style="display:block; color:#475569;">Thermal या A4 में प्रिंट करें या WhatsApp पर भेजें</small>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <button type="button" class="btn" id="btnSizeThermal" style="background:#0f172a;" onclick="setInvoicePaperSize('thermal')">🧾 Thermal (80mm/58mm)</button>
+                <button type="button" class="btn" id="btnSizeThermal" style="background:#0f172a;" onclick="setInvoicePaperSize('thermal')">🧾 Thermal</button>
                 <button type="button" class="btn" id="btnSizeA4" style="background:#2563eb;" onclick="setInvoicePaperSize('a4')">📄 A4 Size</button>
-                <button type="button" class="btn" style="background:#16a34a; font-size:13.5px; padding:8px 16px;" onclick="window.print()">🖨️ प्रिंट निकालें (Print)</button>
-                <button type="button" class="btn" style="background:#dc2626;" onclick="closeInvoiceModal()">✕ बंद करें</button>
+                <button type="button" class="btn" style="background:#16a34a;" onclick="window.print()">🖨️ प्रिंट</button>
+                <button type="button" class="btn" style="background:#22c55e;" onclick="sendCurrentInvoiceWhatsApp()">📲 WhatsApp बिल</button>
+                <button type="button" class="btn" style="background:#dc2626;" onclick="closeInvoiceModal()">✕ बंद</button>
             </div>
         </div>
-
         <div id="invoicePrintArea" class="invoice-paper size-thermal"></div>
     </div>
 </div>
@@ -862,22 +1058,33 @@ const DEFAULT_TECH_SLABS = [
     { pin: 'Ruby', each_leg_bv: 10000000, pct: 4 }, { pin: 'Star Ruby', each_leg_bv: 20000000, pct: 5 }
 ];
 
-let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
+let APP_STATE = { settings: {}, members: [], products: [], orders: [], cash_drawers: [], expenses: [], payouts: [], wallet_ledger: [], withdrawals: [] };
 let CART = [];
 let ACTIVE_POS_CAT = 'ALL';
 let CURRENT_PRINT_ORDER = null;
+let LOGGED_MEMBER_ID = null;
 let cameraStream = null;
 let barcodeTimer = null;
 
 const todayStr = new Date().toISOString().slice(0, 10);
 document.getElementById('treeMonthInp').value = todayStr.slice(0, 7);
+document.getElementById('closingMonthInp').value = todayStr.slice(0, 7);
 document.getElementById('dbFromDate').value = todayStr;
 document.getElementById('dbToDate').value = todayStr;
+document.getElementById('cashDateInp').value = todayStr;
 
 const savedGasUrl = localStorage.getItem('vm_gas_url') || '';
 document.getElementById('loginGasUrlInp').value = savedGasUrl;
 document.getElementById('gasUrlInp').value = savedGasUrl;
 if (!savedGasUrl) document.getElementById('gasSetupDetails').open = true;
+
+function switchAuthRole(role) {
+    document.getElementById('loginErrBox').style.display = 'none';
+    document.getElementById('tabAdminAuth').classList.toggle('active', role === 'admin');
+    document.getElementById('tabMemberAuth').classList.toggle('active', role === 'member');
+    document.getElementById('adminLoginForm').style.display = (role === 'admin') ? 'block' : 'none';
+    document.getElementById('memberLoginForm').style.display = (role === 'member') ? 'block' : 'none';
+}
 
 async function handleAdminLogin(e) {
     e.preventDefault();
@@ -906,10 +1113,12 @@ async function handleAdminLogin(e) {
         });
         const data = await res.json();
         if (data.ok && data.state) {
+            sessionStorage.setItem('vm_role', 'admin');
             sessionStorage.setItem('vm_admin_user', user);
             sessionStorage.setItem('vm_admin_pass', pass);
             APP_STATE = data.state;
-            document.getElementById('adminLoginScreen').style.display = 'none';
+            document.getElementById('dualLoginScreen').style.display = 'none';
+            document.getElementById('memberPortalShell').style.display = 'none';
             document.getElementById('mainAppShell').style.display = 'block';
             renderAllUI();
         } else {
@@ -924,13 +1133,62 @@ async function handleAdminLogin(e) {
     }
 }
 
-function logoutAdmin() {
+async function handleMemberLogin(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('loginErrBox');
+    errBox.style.display = 'none';
+
+    const mid  = document.getElementById('memLoginIdInp').value.toUpperCase().trim();
+    const pass = document.getElementById('memLoginPassInp').value.trim();
+    const urlInput = document.getElementById('loginGasUrlInp').value.trim();
+
+    if (!urlInput) {
+        errBox.innerText = '⚠️ कृपया पहले Google Apps Script Web App URL डालें!';
+        errBox.style.display = 'block';
+        document.getElementById('gasSetupDetails').open = true;
+        return;
+    }
+
+    localStorage.setItem('vm_gas_url', urlInput);
+    document.getElementById('loaderBar').style.display = 'block';
+
+    try {
+        const res = await fetch(urlInput, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_login', member_id: mid, password: pass })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            sessionStorage.setItem('vm_role', 'member');
+            sessionStorage.setItem('vm_mem_id', mid);
+            sessionStorage.setItem('vm_mem_pass', pass);
+            LOGGED_MEMBER_ID = mid;
+            APP_STATE = data.state;
+            document.getElementById('dualLoginScreen').style.display = 'none';
+            document.getElementById('mainAppShell').style.display = 'none';
+            document.getElementById('memberPortalShell').style.display = 'block';
+            renderMemberSelfPortal();
+        } else {
+            errBox.innerText = data.error || '❌ गलत Member ID या पासवर्ड!';
+            errBox.style.display = 'block';
+        }
+    } catch (err) {
+        errBox.innerText = '❌ सर्वर कनेक्शन विफल: ' + err.message;
+        errBox.style.display = 'block';
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
+    }
+}
+
+function logoutAll() {
     stopCameraScanner();
-    sessionStorage.removeItem('vm_admin_user');
-    sessionStorage.removeItem('vm_admin_pass');
+    sessionStorage.clear();
+    LOGGED_MEMBER_ID = null;
     document.getElementById('mainAppShell').style.display = 'none';
-    document.getElementById('adminLoginScreen').style.display = 'flex';
+    document.getElementById('memberPortalShell').style.display = 'none';
+    document.getElementById('dualLoginScreen').style.display = 'flex';
     document.getElementById('loginPassInp').value = '';
+    document.getElementById('memLoginPassInp').value = '';
 }
 
 function updateGasUrlFromHub() {
@@ -945,7 +1203,7 @@ async function callGasApi(payload) {
     const authUser = sessionStorage.getItem('vm_admin_user');
     const authPass = sessionStorage.getItem('vm_admin_pass');
     if (!url || !authUser || !authPass) {
-        logoutAdmin();
+        logoutAll();
         return;
     }
 
@@ -958,7 +1216,7 @@ async function callGasApi(payload) {
         const data = await res.json();
         if (data.auth_error) {
             alert(data.error);
-            logoutAdmin();
+            logoutAll();
             return;
         }
         if (data.ok === false && data.error) {
@@ -973,20 +1231,17 @@ async function callGasApi(payload) {
                 alert('✅ एडमिन लॉगिन एवं सभी RCM प्लान सेटिंग्स सेव हो गई हैं!');
             }
             if (payload.action === 'bulk_import_products') {
-                const skipMsg = data.skipped > 0 ? `\n⚠️ ${data.skipped} डुप्लीकेट प्रोडक्ट्स (नाम/बारकोड मैच) स्वतः स्किप किए गए।` : '';
-                alert(`✅ ${data.imported || 0} नए प्रोडक्ट्स सफलतापूर्वक लोड हो गए हैं!${skipMsg}`);
+                const skipMsg = data.skipped > 0 ? `\n⚠️ ${data.skipped} डुप्लीकेट प्रोडक्ट्स स्वतः स्किप किए गए।` : '';
+                alert(`✅ ${data.imported || 0} नए प्रोडक्ट्स लोड हो गए!${skipMsg}`);
                 document.getElementById('bulkProductsText').value = '';
                 document.getElementById('excelCsvFileInp').value = '';
             }
-            if (payload.action === 'save_member') {
-                resetMemberForm();
+            if (payload.action === 'run_monthly_closing') {
+                alert(`🏆 क्लोजिंग सफल! ${data.credited || 0} मेंबर्स के वॉलेट में शुद्ध आय जमा कर दी गई है।`);
             }
-            if (payload.action === 'save_product') {
-                resetProductForm();
-            }
-            if (payload.action === 'place_order' && data.created_order) {
-                openInvoicePrintModal(data.created_order);
-            }
+            if (payload.action === 'save_member') resetMemberForm();
+            if (payload.action === 'save_product') resetProductForm();
+            if (payload.action === 'place_order' && data.created_order) openInvoicePrintModal(data.created_order);
             renderAllUI();
         }
         return data;
@@ -997,17 +1252,269 @@ async function callGasApi(payload) {
     }
 }
 
-// बिल जनरेट एवं Thermal / A4 प्रिंट पॉपअप
+// ============================================================
+// SHARED INCOME CALCULATION ENGINE (Admin + Member Portal)
+// ============================================================
+function computeMonthlyNetworkReport(month) {
+    const s = APP_STATE.settings || {};
+    const ctoSlabs       = parseJsonSafe(s.cto_slabs_json, DEFAULT_CTO_SLABS).sort((a,b) => Number(a.min_sbv) - Number(b.min_sbv));
+    const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
+    const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS).sort((a,b) => Number(a.legs_count) - Number(b.legs_count));
+    const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    const tdsPct      = Number(s.tds_pct ?? 5);
+    const minSelfReq  = Number(s.gen_min_self_bv ?? 0);
+    const royCapBv    = Number(s.royalty_cap_bv ?? 350000);
+    const ctoEn       = String(s.enable_cto_pool ?? '1') === '1';
+    const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
+    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
+
+    const map = {};
+    const children = {};
+    APP_STATE.members.forEach(m => {
+        map[m.member_id] = {
+            ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0,
+            royLegsAchieved: 0, upRoySlabPct: 0, pin: '',
+            perfInc: 0, royInc: 0, royPct: 0, royBaseBv: 0, upRoyInc: 0, techInc: 0, ctoInc: 0, ctoBadges: [],
+            gross: 0, tds: 0, net: 0
+        };
+        if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
+            if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
+            children[m.sponsor_id].push(m.member_id);
+        }
+    });
+
+    let totalMonthBv = 0;
+    APP_STATE.orders.forEach(o => {
+        if (o.status !== 'Returned' && String(o.created_at).startsWith(month)) {
+            totalMonthBv += o.total_bv;
+            if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
+        }
+    });
+
+    const visited = {};
+    function calcNode(id) {
+        if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
+        visited[id] = true;
+        let dl = 0, cnt = 0, legs = [], royLegs = 0;
+        (children[id] || []).forEach(cid => {
+            if (map[cid]) {
+                const res = calcNode(cid);
+                dl += res.gbv;
+                cnt += (1 + res.cnt);
+                legs.push(res.gbv);
+                if (res.gbv >= upRoySlabBv) royLegs++;
+            }
+        });
+        legs.sort((a, b) => b - a);
+        const m = map[id];
+        m.dlbv = dl;
+        m.gbv = m.sbv + dl;
+        m.team = cnt;
+        m.pct = getSlabPct(m.gbv, perfSlabs);
+        m.mainLeg = legs[0] || 0;
+        m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
+        m.royLegsAchieved = royLegs;
+
+        if (upRoyEn && royLegs > 0) {
+            uplineRoySlabs.forEach(us => {
+                if (royLegs >= Number(us.legs_count)) m.upRoySlabPct = Number(us.pct);
+            });
+        }
+        return { gbv: m.gbv, cnt };
+    }
+    Object.keys(map).forEach(id => calcNode(id));
+
+    // CTO स्लैब पात्रों की संख्या पहले निकालें
+    const ctoQualCount = {};
+    if (ctoEn && totalMonthBv > 0) {
+        ctoSlabs.forEach(cs => {
+            const reqSbv = Number(cs.min_sbv) || 0;
+            if (reqSbv > 0) {
+                ctoQualCount[reqSbv] = Object.values(map).filter(x => x.sbv >= reqSbv).length;
+            }
+        });
+    }
+
+    Object.values(map).forEach(m => {
+        const selfInc = (m.sbv * m.pct) / 100;
+        let diffInc = 0;
+        (children[m.member_id] || []).forEach(cid => {
+            const c = map[cid];
+            if (!c) return;
+            const dp = Math.max(0, m.pct - c.pct);
+            if (m.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
+        });
+        m.perfInc = selfInc + diffInc;
+
+        let royPct = 0, pin = m.pct + '% Slab';
+        roySlabs.forEach(r => {
+            if (m.mainLeg >= Number(r.main_bv) && m.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
+        });
+        m.royPct = royPct;
+        m.royBaseBv = Math.min(m.otherLeg, royCapBv);
+        m.royInc = (royPct > 0) ? ((m.royBaseBv * royPct) / 100) : 0;
+
+        m.upRoyInc = (upRoyEn && m.upRoySlabPct > 0) ? ((upRoySlabBv * m.upRoySlabPct) / 100) : 0;
+
+        let techPct = 0;
+        techSlabs.forEach(t => {
+            if (m.mainLeg >= Number(t.each_leg_bv) && m.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
+        });
+        m.techInc = (m.gbv * techPct) / 100;
+        m.pin = pin;
+
+        if (ctoEn && totalMonthBv > 0) {
+            ctoSlabs.forEach(cs => {
+                const reqSbv = Number(cs.min_sbv) || 0;
+                const poolPct = Number(cs.pct) || 0;
+                if (reqSbv > 0 && poolPct > 0 && m.sbv >= reqSbv && ctoQualCount[reqSbv] > 0) {
+                    m.ctoInc += ((totalMonthBv * poolPct) / 100) / ctoQualCount[reqSbv];
+                    m.ctoBadges.push(`${reqSbv}+ (${poolPct}%)`);
+                }
+            });
+        }
+
+        m.gross = m.perfInc + m.royInc + m.upRoyInc + m.techInc + m.ctoInc;
+        m.tds   = (m.gross * tdsPct) / 100;
+        m.net   = m.gross - m.tds;
+    });
+
+    return { map, children, totalMonthBv, royCapBv, upRoySlabBv };
+}
+
+// ============================================================
+// MEMBER SELF-SERVICE PORTAL RENDERING & WITHDRAWAL
+// ============================================================
+function renderMemberSelfPortal() {
+    const s = APP_STATE.settings || {};
+    document.getElementById('memPortalShopTitle').innerText = '👤 ' + (s.shop_name || 'विशाल मार्ट') + ' — मेंबर पोर्टल';
+    const curMonth = new Date().toISOString().slice(0, 7);
+    const rep = computeMonthlyNetworkReport(curMonth);
+    const m = rep.map[LOGGED_MEMBER_ID];
+    if (!m) return;
+
+    const myLedger = APP_STATE.wallet_ledger.filter(x => x.member_id === m.member_id).slice().reverse();
+    const myBills  = APP_STATE.orders.filter(x => x.member_id === m.member_id).slice().reverse();
+
+    document.getElementById('memberPortalContent').innerHTML = `
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div class="hero-box">
+                <span style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">${m.pin}</span>
+                <h2 style="margin-top:6px;">${m.full_name} (${m.member_id})</h2>
+                <small style="color:#cbd5e1;">स्पॉन्सर: ${m.sponsor_id} | कुल टीम: ${m.team} मेंबर्स</small>
+                <div class="hero-stats">
+                    <div class="h-stat"><small>Self BV</small><b>${m.sbv}</b></div>
+                    <div class="h-stat"><small>Downline BV</small><b>${m.dlbv}</b></div>
+                    <div class="h-stat"><small>Total GBV</small><b>${m.gbv}</b></div>
+                    <div class="h-stat"><small>Wallet Balance</small><b style="color:#4ade80;">₹${m.wallet_balance.toFixed(2)}</b></div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+                <h3>💰 चालू माह (${curMonth}) की संभावित आय</h3>
+                <div class="inc-row"><span>Performance Bonus</span><b>₹${m.perfInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Royalty (${m.royPct}% on Max ${rep.royCapBv})</span><b>₹${m.royInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Upline Royalty Slab (${m.upRoySlabPct}%)</span><b>₹${m.upRoyInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Technical + Self BV Pool</span><b>₹${(m.techInc + m.ctoInc).toFixed(2)}</b></div>
+                <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b style="color:#dc2626;">- ₹${m.tds.toFixed(2)}</b></div>
+                <div class="inc-total"><span>अनुमानित शुद्ध आय</span><span>₹${m.net.toFixed(2)}</span></div>
+            </div>
+        </div>
+
+        <div class="grid-2-eq">
+            <div class="panel">
+                <h3>🏦 वॉलेट से बैंक / UPI निकासी अनुरोध (Withdraw)</h3>
+                <p style="font-size:12.5px; color:#0f766e; font-weight:bold;">उपलब्ध वॉलेट बैलेंस: ₹${m.wallet_balance.toFixed(2)}</p>
+                <label>निकासी राशि (न्यूनतम ₹100) *:</label>
+                <input type="number" id="memWdAmt" min="100" placeholder="उदा. 500">
+                <label>आपका UPI ID या बैंक खाता विवरण *:</label>
+                <input type="text" id="memWdUpi" value="${m.upi_id || ''}" placeholder="उदा. 9826101001@ybl">
+                <label>4-अंकीय Wallet PIN *:</label>
+                <input type="password" id="memWdPin" maxlength="4" placeholder="••••">
+                <button class="btn" style="background:#0d9488; width:100%; padding:10px; margin-top:10px;" onclick="submitMemberWithdrawal()">💸 निकासी अनुरोध भेजें</button>
+            </div>
+
+            <div class="panel">
+                <h3>📒 वॉलेट पासबुक (Wallet Passbook)</h3>
+                <div class="scroll-list-box" style="max-height:240px;">
+                    <table>
+                        <thead><tr><th>दिनांक</th><th>प्रकार</th><th>राशि</th><th>विवरण</th></tr></thead>
+                        <tbody>
+                            ${myLedger.length === 0 ? '<tr><td colspan="4" align="center">कोई ट्रांजैक्शन नहीं</td></tr>' : myLedger.map(t => `
+                                <tr>
+                                    <td><small>${t.created_at}</small></td>
+                                    <td style="color:${t.type==='Credit'?'#16a34a':'#dc2626'}; font-weight:bold;">${t.type}</td>
+                                    <td><b>₹${t.amount}</b></td>
+                                    <td><small>${t.remark}</small></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>🧾 मेरी खरीदारी के बिल्स (My Purchase History)</h3>
+            <div class="scroll-list-box" style="max-height:250px;">
+                <table>
+                    <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>आइटम्स</th><th>कुल DP</th><th>BV</th></tr></thead>
+                    <tbody>
+                        ${myBills.map(b => `<tr><td><b>${b.order_no}</b></td><td>${b.created_at}</td><td>${b.items_summary}</td><td>₹${b.total_dp}</td><td><b>${b.total_bv}</b></td></tr>`).join('')}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+}
+
+async function submitMemberWithdrawal() {
+    const url = localStorage.getItem('vm_gas_url');
+    const amt = Number(document.getElementById('memWdAmt').value) || 0;
+    const upi = document.getElementById('memWdUpi').value.trim();
+    const pin = document.getElementById('memWdPin').value.trim();
+    if (amt < 100 || !upi || !pin) return alert('⚠️ कृपया राशि (₹100+), UPI ID और 4-अंकीय Wallet PIN भरें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'member_withdraw_request',
+                member_id: LOGGED_MEMBER_ID,
+                password: sessionStorage.getItem('vm_mem_pass'),
+                wallet_pin: pin,
+                amount: amt,
+                upi_id: upi
+            })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            alert('✅ आपका ₹' + amt + ' का निकासी अनुरोध सफलतापूर्वक भेज दिया गया है!');
+            renderMemberSelfPortal();
+        } else {
+            alert(data.error || 'त्रुटि हुई');
+        }
+    } catch (e) {
+        alert('नेटवर्क त्रुटि: ' + e.message);
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
+    }
+}
+
+// ============================================================
+// INVOICE PRINT & WHATSAPP SHARE
+// ============================================================
 function openInvoicePrintModal(orderObj) {
     CURRENT_PRINT_ORDER = orderObj;
     const savedSize = localStorage.getItem('vm_print_size') || 'thermal';
     setInvoicePaperSize(savedSize);
     document.getElementById('invoicePrintModal').style.display = 'flex';
 }
-
-function closeInvoiceModal() {
-    document.getElementById('invoicePrintModal').style.display = 'none';
-}
+function closeInvoiceModal() { document.getElementById('invoicePrintModal').style.display = 'none'; }
 
 function setInvoicePaperSize(size) {
     localStorage.setItem('vm_print_size', size);
@@ -1050,73 +1557,59 @@ function renderInvoiceContent() {
         <div style="text-align:center; border-bottom:1.5px dashed #334155; padding-bottom:8px; margin-bottom:8px;">
             <h2 style="font-size:17px; margin-bottom:2px;">${shopName}</h2>
             <div style="font-size:11.5px; color:#334155;">${shopAddr}</div>
-            <div style="font-weight:bold; margin-top:4px; font-size:12px;">TAX / RETAIL INVOICE (GST Exempt / Composition)</div>
+            <div style="font-weight:bold; margin-top:4px; font-size:12px;">TAX / RETAIL INVOICE</div>
         </div>
-
         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:8px; font-size:12px;">
-            <div>
-                <div><b>बिल नं.:</b> ${o.order_no}</div>
-                <div><b>दिनांक:</b> ${o.created_at}</div>
-            </div>
-            <div>
-                <div><b>ग्राहक:</b> ${o.customer_name} (${o.member_id})</div>
-                <div><b>मोबाइल:</b> ${o.customer_mobile || '-'} | <b>मोड:</b> ${o.payment_mode}</div>
-            </div>
+            <div><div><b>बिल नं.:</b> ${o.order_no}</div><div><b>दिनांक:</b> ${o.created_at}</div></div>
+            <div><div><b>ग्राहक:</b> ${o.customer_name} (${o.member_id})</div><div><b>मोबाइल:</b> ${o.customer_mobile || '-'} | <b>मोड:</b> ${o.payment_mode}</div></div>
         </div>
-
         <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>आइटम विवरण</th>
-                    <th style="text-align:center;">Qty</th>
-                    <th style="text-align:right;">MRP</th>
-                    <th style="text-align:right;">राशि (DP)</th>
-                    <th style="text-align:right;">BV</th>
-                </tr>
-            </thead>
+            <thead><tr><th>#</th><th>आइटम विवरण</th><th style="text-align:center;">Qty</th><th style="text-align:right;">MRP</th><th style="text-align:right;">DP</th><th style="text-align:right;">BV</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
         </table>
-
         <div style="border-top:1.5px dashed #334155; margin-top:8px; padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
             <div>
                 ${totMrp > 0 ? `<div>कुल MRP: <s>₹${totMrp.toFixed(2)}</s></div>` : ''}
                 ${savedAmt > 0 ? `<div style="color:#16a34a; font-weight:bold;">आपकी कुल बचत: ₹${savedAmt.toFixed(2)}</div>` : ''}
-                <div style="font-weight:bold; color:#067d62;">अर्जित बिज़नेस वॉल्यूम (Total BV): ${o.total_bv} BV</div>
+                <div style="font-weight:bold; color:#067d62;">अर्जित BV: ${o.total_bv} BV</div>
             </div>
             <div style="text-align:right;">
                 <div style="font-size:15px; font-weight:900;">कुल देय राशि: ₹${Number(o.total_dp).toFixed(2)}</div>
-                <div>जमा राशि (Paid): ₹${Number(o.paid_amount).toFixed(2)}</div>
-                ${Number(o.due_amount) > 0 ? `<div style="color:#dc2626; font-weight:bold;">शेष बकाया (Due): ₹${Number(o.due_amount).toFixed(2)}</div>` : ''}
+                <div>जमा राशि: ₹${Number(o.paid_amount).toFixed(2)}</div>
+                ${Number(o.due_amount) > 0 ? `<div style="color:#dc2626; font-weight:bold;">शेष बकाया: ₹${Number(o.due_amount).toFixed(2)}</div>` : ''}
             </div>
         </div>
-
-        <div style="text-align:center; margin-top:14px; padding-top:8px; border-top:1px dotted #94a3b8; font-size:11px;">
-            धन्यवाद! पुनः पधारें — ${shopName}
-        </div>
+        <div style="text-align:center; margin-top:12px; padding-top:6px; border-top:1px dotted #94a3b8; font-size:11px;">धन्यवाद! पुनः पधारें — ${shopName}</div>
     `;
 }
 
+function sendCurrentInvoiceWhatsApp() {
+    const o = CURRENT_PRINT_ORDER;
+    if (!o) return;
+    const mob = String(o.customer_mobile || '').replace(/\D/g, '');
+    if (mob.length < 10) return alert('⚠️ इस बिल पर वैध 10-अंकीय मोबाइल नंबर दर्ज नहीं है!');
+    const shop = (APP_STATE.settings || {}).shop_name || 'विशाल मार्ट';
+    const msg = `नमस्ते ${o.customer_name} जी,\n*${shop}* में खरीदारी के लिए धन्यवाद!\n\n🧾 *बिल नं.:* ${o.order_no}\n📅 *दिनांक:* ${o.created_at}\n🛍️ *सामान:* ${o.items_summary}\n💰 *कुल बिल:* ₹${o.total_dp}\n✅ *जमा:* ₹${o.paid_amount}\n${o.due_amount > 0 ? `⚠️ *बकाया:* ₹${o.due_amount}\n` : ''}✨ *अर्जित BV:* ${o.total_bv} BV`;
+    window.open(`https://wa.me/91${mob.slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ============================================================
+// UPLOAD PHOTO, EXCEL/CSV & BARCODE STICKER PRINTER
+// ============================================================
 function uploadProductPhotoFromComputer(input) {
     const file = input.files[0];
     if (!file) return;
     const statusEl = document.getElementById('pImgUploadStatus');
     const prevEl   = document.getElementById('pImgPreview');
-    statusEl.innerText = '⏳ फोटो Google Drive पर अपलोड हो रही है, कृपया प्रतीक्षा करें...';
+    statusEl.innerText = '⏳ फोटो Google Drive पर अपलोड हो रही है...';
 
     const reader = new FileReader();
     reader.onload = async function(ev) {
         const dataUrl = ev.target.result;
         prevEl.src = dataUrl;
         prevEl.style.display = 'block';
-
         const base64 = dataUrl.split(',')[1];
-        const res = await callGasApi({
-            action: 'upload_product_image',
-            file_name: file.name,
-            mime_type: file.type || 'image/jpeg',
-            base64: base64
-        });
+        const res = await callGasApi({ action: 'upload_product_image', file_name: file.name, mime_type: file.type || 'image/jpeg', base64 });
         if (res && res.ok && res.image_url) {
             document.getElementById('pEditImg').value = res.image_url;
             statusEl.innerText = '✅ फोटो अपलोड हो गई! अब नीचे सेव बटन दबाएं।';
@@ -1142,8 +1635,7 @@ function handleExcelCsvFileUpload(input) {
             rows.forEach((r, idx) => {
                 if (!r || !r[0]) return;
                 const col0 = String(r[0]).trim();
-                if (idx === 0 && (col0.toLowerCase() === 'name' || col0 === 'नाम' || col0.toLowerCase() === 'product name')) return;
-
+                if (idx === 0 && (col0.toLowerCase() === 'name' || col0 === 'नाम')) return;
                 items.push({
                     name: col0,
                     category: String(r[1] || 'General').trim(),
@@ -1153,34 +1645,49 @@ function handleExcelCsvFileUpload(input) {
                     bv: Number(r[5]) || 0,
                     stock: Number(r[6]) || 0,
                     barcode: String(r[7] || '').trim(),
-                    image_url: String(r[8] || '').trim()
+                    image_url: String(r[8] || '').trim(),
+                    expiry_date: String(r[9] || '').trim()
                 });
             });
-
-            if (items.length === 0) {
-                alert('⚠️ इस Excel/CSV फ़ाइल में कोई वैध प्रोडक्ट डेटा नहीं मिला!');
-                return;
-            }
-            if (confirm(`फ़ाइल "${file.name}" में ${items.length} प्रोडक्ट्स मिले हैं (डुप्लीकेट अपने आप रोके जाएंगे)। क्या अपलोड करें?`)) {
+            if (items.length === 0) return alert('⚠️ फ़ाइल में कोई वैध डेटा नहीं मिला!');
+            if (confirm(`फ़ाइल में ${items.length} प्रोडक्ट्स मिले हैं। क्या अपलोड करें?`)) {
                 callGasApi({ action: 'bulk_import_products', products: items });
             }
-        } catch (err) {
-            alert('❌ फ़ाइल पढ़ने में त्रुटि: ' + err.message);
-        }
+        } catch (err) { alert('❌ त्रुटि: ' + err.message); }
     };
     reader.readAsArrayBuffer(file);
 }
 
 function downloadSampleCsvTemplate() {
-    const csvContent = "Name,Category,Cost,MRP,DP,BV,Stock,Barcode,ImageURL\n" +
-                       "गिलोय घनवटी (60 Tab),Ayurveda,120,240,180,90,50,890301,\n" +
-                       "आंवला रस (500ml),Wellness,110,210,165,85,40,890302,\n" +
-                       "पंचतुलसी ड्रॉप्स (30ml),Ayurveda,80,180,140,70,60,890303,";
+    const csvContent = "Name,Category,Cost,MRP,DP,BV,Stock,Barcode,ImageURL,ExpiryDate\n" +
+                       "गिलोय घनवटी (60 Tab),Ayurveda,120,240,180,90,50,890301,,2027-12-31\n" +
+                       "आंवला रस (500ml),Wellness,110,210,165,85,40,890302,,2027-10-31";
     const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "Vishal_Mart_Stock_Template.csv";
     link.click();
+}
+
+function generateBarcodeStickers() {
+    const pid = document.getElementById('bcProdSelect').value;
+    const cnt = Math.min(100, Math.max(1, Number(document.getElementById('bcCountInp').value) || 12));
+    const p = APP_STATE.products.find(x => x.id === pid);
+    if (!p) return alert('कृपया पहले प्रोडक्ट चुनें!');
+    const shop = (APP_STATE.settings || {}).shop_name || 'विशाल मार्ट';
+    const bcCode = p.barcode || p.id;
+
+    let html = '';
+    for (let i = 0; i < cnt; i++) {
+        html += `<div class="bc-sticker-card">
+            <div style="font-size:10px; font-weight:bold;">${shop}</div>
+            <div style="font-size:11px; font-weight:800; margin:2px 0;">${p.name}</div>
+            <svg class="bc-svg" jsbarcode-value="${bcCode}" jsbarcode-height="32" jsbarcode-width="1.4" jsbarcode-fontSize="11"></svg>
+            <div style="font-size:10.5px; font-weight:bold;">MRP: ₹${p.mrp || p.dp} | DP: ₹${p.dp} | BV: ${p.bv}</div>
+        </div>`;
+    }
+    document.getElementById('barcodePrintZone').innerHTML = html;
+    JsBarcode(".bc-svg").init();
 }
 
 function showPage(id, btn) {
@@ -1197,9 +1704,7 @@ function parseJsonSafe(str, fallback) {
     try {
         const p = (typeof str === 'string') ? JSON.parse(str) : str;
         return Array.isArray(p) && p.length > 0 ? p : fallback;
-    } catch (e) {
-        return fallback;
-    }
+    } catch (e) { return fallback; }
 }
 
 function renderAllUI() {
@@ -1243,140 +1748,103 @@ function renderAllUI() {
     `).join('');
 
     document.getElementById('perfSlabsBody').innerHTML = perfSlabs.map(r => `
-        <tr>
-            <td><input type="number" class="p-min" value="${r.min_bv}"></td>
-            <td><input type="number" step="0.25" class="p-pct" value="${r.pct}"></td>
-            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
-        </tr>
+        <tr><td><input type="number" class="p-min" value="${r.min_bv}"></td><td><input type="number" step="0.25" class="p-pct" value="${r.pct}"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
     `).join('');
 
     document.getElementById('roySlabsBody').innerHTML = roySlabs.map(r => `
-        <tr>
-            <td><input type="text" class="r-pin" value="${r.pin}"></td>
-            <td><input type="number" class="r-main" value="${r.main_bv}"></td>
-            <td><input type="number" class="r-other" value="${r.other_bv}"></td>
-            <td><input type="number" step="0.25" class="r-pct" value="${r.pct}"></td>
-            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
-        </tr>
+        <tr><td><input type="text" class="r-pin" value="${r.pin}"></td><td><input type="number" class="r-main" value="${r.main_bv}"></td><td><input type="number" class="r-other" value="${r.other_bv}"></td><td><input type="number" step="0.25" class="r-pct" value="${r.pct}"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
     `).join('');
 
     document.getElementById('techSlabsBody').innerHTML = techSlabs.map(r => `
-        <tr>
-            <td><input type="text" class="t-pin" value="${r.pin}"></td>
-            <td><input type="number" class="t-each" value="${r.each_leg_bv}"></td>
-            <td><input type="number" step="0.25" class="t-pct" value="${r.pct}"></td>
-            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
-        </tr>
+        <tr><td><input type="text" class="t-pin" value="${r.pin}"></td><td><input type="number" class="t-each" value="${r.each_leg_bv}"></td><td><input type="number" step="0.25" class="t-pct" value="${r.pct}"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
     `).join('');
 
     recalcLivePctIndicator();
 
     let totSales = 0, totBv = 0, totDue = 0;
     APP_STATE.orders.forEach(o => {
-        if (o.status !== 'Returned') {
-            totSales += o.total_dp;
-            totBv += o.total_bv;
-            totDue += o.due_amount;
-        }
+        if (o.status !== 'Returned') { totSales += o.total_dp; totBv += o.total_bv; totDue += o.due_amount; }
     });
     document.getElementById('kpiSales').innerText = '₹' + totSales.toFixed(0);
     document.getElementById('kpiBv').innerText = totBv + ' BV';
     document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
     document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
 
+    // Hub Low Stock & Expiry Alerts
+    const lowItems = APP_STATE.products.filter(p => p.stock <= 5);
+    document.getElementById('hubLowStockList').innerHTML = lowItems.length === 0
+        ? '<span style="color:#16a34a;">✅ सभी आइटम्स का स्टॉक पर्याप्त है।</span>'
+        : lowItems.map(p => `<div style="padding:4px 0; border-bottom:1px dashed #fee2e2;"><b>${p.name}</b> — केवल <b style="color:#dc2626;">${p.stock}</b> शेष</div>`).join('');
+
+    const expSoon = APP_STATE.products.filter(p => p.expiry_date && p.expiry_date <= '2027-03-31');
+    document.getElementById('hubExpiryList').innerHTML = expSoon.length === 0
+        ? '<span style="color:#16a34a;">✅ निकट भविष्य में कोई आइटम एक्सपायर नहीं हो रहा।</span>'
+        : expSoon.map(p => `<div style="padding:4px 0; border-bottom:1px dashed #fef3c7;"><b>${p.name}</b> — Expiry: <b style="color:#b45309;">${p.expiry_date}</b></div>`).join('');
+
+    // Dropdowns for Stock-In & Barcode Printer
+    const prodOpts = APP_STATE.products.map(p => `<option value="${p.id}">${p.name} (${p.barcode || p.id}) — स्टॉक: ${p.stock}</option>`).join('');
+    document.getElementById('stockInProdSel').innerHTML = prodOpts;
+    document.getElementById('bcProdSelect').innerHTML = prodOpts;
+
     renderPosCategories();
     renderPosProducts();
     renderDaybook();
+    renderCashDrawerPage();
+    renderKhataBook();
     renderMembersListBox();
     renderStockList();
     renderGenerationTree();
+    renderClosingPreview();
 }
 
 function recalcLivePctIndicator() {
     const ctoEn = document.getElementById('setCtoEn').value === '1';
     let sumCtoPct = 0;
-    if (ctoEn) {
-        document.querySelectorAll('#ctoSlabsBody .c-pct').forEach(inp => {
-            sumCtoPct += (Number(inp.value) || 0);
-        });
-    }
+    if (ctoEn) document.querySelectorAll('#ctoSlabsBody .c-pct').forEach(inp => { sumCtoPct += (Number(inp.value) || 0); });
     document.getElementById('ctoTotalPctDisplay').innerText = sumCtoPct.toFixed(2) + '%';
 
     const upEn = document.getElementById('setUpRoyEn').value === '1';
     let maxUpPct = 0;
-    if (upEn) {
-        document.querySelectorAll('#uplineRoySlabsBody .ur-pct').forEach(inp => {
-            const v = Number(inp.value) || 0;
-            if (v > maxUpPct) maxUpPct = v;
-        });
-    }
+    if (upEn) document.querySelectorAll('#uplineRoySlabsBody .ur-pct').forEach(inp => { const v = Number(inp.value) || 0; if (v > maxUpPct) maxUpPct = v; });
     document.getElementById('upRoyMaxSlabDisplay').innerText = maxUpPct.toFixed(2) + '%';
 }
 
 function addCtoSlabRow() {
-    document.getElementById('ctoSlabsBody').insertAdjacentHTML('beforeend', `
-        <tr>
-            <td><input type="number" min="1" class="c-sbv" value="1500" oninput="recalcLivePctIndicator()"></td>
-            <td><input type="text" class="c-label" value="1500+ SBV Club"></td>
-            <td><input type="number" step="0.25" class="c-pct" value="1.5" oninput="recalcLivePctIndicator()"></td>
-            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
-        </tr>
-    `);
+    document.getElementById('ctoSlabsBody').insertAdjacentHTML('beforeend', `<tr><td><input type="number" min="1" class="c-sbv" value="1500" oninput="recalcLivePctIndicator()"></td><td><input type="text" class="c-label" value="1500+ SBV Club"></td><td><input type="number" step="0.25" class="c-pct" value="1.5" oninput="recalcLivePctIndicator()"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td></tr>`);
     recalcLivePctIndicator();
 }
-
 function addUplineRoySlabRow() {
     const nextLeg = document.querySelectorAll('#uplineRoySlabsBody tr').length + 1;
-    document.getElementById('uplineRoySlabsBody').insertAdjacentHTML('beforeend', `
-        <tr>
-            <td><input type="number" min="1" class="ur-legs" value="${nextLeg}" oninput="recalcLivePctIndicator()"></td>
-            <td><input type="text" class="ur-label" value="${nextLeg} Legs 3.5L+ Upline"></td>
-            <td><input type="number" step="0.25" class="ur-pct" value="${nextLeg}.0" oninput="recalcLivePctIndicator()"></td>
-            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
-        </tr>
-    `);
+    document.getElementById('uplineRoySlabsBody').insertAdjacentHTML('beforeend', `<tr><td><input type="number" min="1" class="ur-legs" value="${nextLeg}" oninput="recalcLivePctIndicator()"></td><td><input type="text" class="ur-label" value="${nextLeg} Legs 3.5L+ Upline"></td><td><input type="number" step="0.25" class="ur-pct" value="${nextLeg}.0" oninput="recalcLivePctIndicator()"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td></tr>`);
     recalcLivePctIndicator();
 }
+function addPerfSlabRow() { document.getElementById('perfSlabsBody').insertAdjacentHTML('beforeend', `<tr><td><input type="number" class="p-min" value="500000"></td><td><input type="number" step="0.25" class="p-pct" value="32"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>`); }
+function addRoyaltySlabRow() { document.getElementById('roySlabsBody').insertAdjacentHTML('beforeend', `<tr><td><input type="text" class="r-pin" value="Diamond"></td><td><input type="number" class="r-main" value="350000"></td><td><input type="number" class="r-other" value="350000"></td><td><input type="number" step="0.25" class="r-pct" value="8"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>`); }
+function addTechSlabRow() { document.getElementById('techSlabsBody').insertAdjacentHTML('beforeend', `<tr><td><input type="text" class="t-pin" value="Diamond"></td><td><input type="number" class="t-each" value="50000000"></td><td><input type="number" step="0.25" class="t-pct" value="5"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>`); }
+function getSlabPct(bv, slabs) { if (bv <= 0) return 0; let pct = 10; slabs.forEach(s => { if (bv >= Number(s.min_bv)) pct = Number(s.pct); }); return pct; }
 
+// POS Store & Cart
 function renderPosCategories() {
     const cats = new Set(['ALL']);
     APP_STATE.products.forEach(p => { if (p.category) cats.add(p.category); });
-    document.getElementById('posCatChips').innerHTML = Array.from(cats).map(c => `
-        <button type="button" class="cat-chip ${ACTIVE_POS_CAT === c ? 'active' : ''}" onclick="ACTIVE_POS_CAT='${c}'; renderPosCategories(); renderPosProducts();">
-            ${c === 'ALL' ? 'सभी श्रेणियां (All)' : c}
-        </button>
-    `).join('');
+    document.getElementById('posCatChips').innerHTML = Array.from(cats).map(c => `<button type="button" class="cat-chip ${ACTIVE_POS_CAT === c ? 'active' : ''}" onclick="ACTIVE_POS_CAT='${c}'; renderPosCategories(); renderPosProducts();">${c === 'ALL' ? 'सभी श्रेणियां' : c}</button>`).join('');
 }
 
-// 5-Column Amazon-Style Product Cards (MRP, Discount Price, Off%, और BV के साथ)
 function renderPosProducts() {
     const q = (document.getElementById('posProdFilter').value || '').toLowerCase().trim();
-    const filtered = APP_STATE.products.filter(p => {
-        const catOk = (ACTIVE_POS_CAT === 'ALL' || p.category === ACTIVE_POS_CAT);
-        const searchOk = p.name.toLowerCase().includes(q) ||
-                         p.id.toLowerCase().includes(q) ||
-                         String(p.category || '').toLowerCase().includes(q) ||
-                         String(p.barcode || '').toLowerCase().includes(q);
-        return catOk && searchOk;
-    });
+    const filtered = APP_STATE.products.filter(p => (ACTIVE_POS_CAT === 'ALL' || p.category === ACTIVE_POS_CAT) && (p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q)));
     document.getElementById('posVisibleCount').innerText = filtered.length;
 
     document.getElementById('posProductList').innerHTML = filtered.map(p => {
-        const imgHtml = p.image_url
-            ? `<img src="${p.image_url}" alt="${p.name}" onerror="this.style.display='none'">`
-            : `<span style="font-size:38px;">📦</span>`;
+        const imgHtml = p.image_url ? `<img src="${p.image_url}" alt="${p.name}" onerror="this.style.display='none'">` : `<span style="font-size:38px;">📦</span>`;
         const mrp = Number(p.mrp) || Number(p.dp);
         const dp  = Number(p.dp) || 0;
         const offPct = (mrp > dp && mrp > 0) ? Math.round(((mrp - dp) / mrp) * 100) : 0;
-        const discBadge = offPct > 0 ? `<span class="amz-disc-badge">${offPct}% OFF</span>` : '';
-        const mrpHtml = mrp > dp ? `<span class="amz-mrp">MRP ₹${mrp}</span>` : '';
-        const stkText = p.stock > 0 ? `In Stock (${p.stock})` : `<span style="color:#dc2626;">Out of Stock</span>`;
-
         return `
         <div class="amz-card">
             <div>
                 <div class="amz-img-wrap">
-                    ${discBadge}
+                    ${offPct > 0 ? `<span class="amz-disc-badge">${offPct}% OFF</span>` : ''}
                     ${imgHtml}
                     <span class="amz-bv-badge">BV: ${p.bv}</span>
                 </div>
@@ -1384,10 +1852,10 @@ function renderPosProducts() {
                 <div class="amz-title" title="${p.name}">${p.name}</div>
                 <div class="amz-price-row">
                     <span class="amz-dp">DP ₹${dp}</span>
-                    ${mrpHtml}
+                    ${mrp > dp ? `<span class="amz-mrp">MRP ₹${mrp}</span>` : ''}
                 </div>
                 <div class="amz-bv-line">✨ Business Vol: ${p.bv} BV</div>
-                <div class="amz-stock">${stkText}</div>
+                <div class="amz-stock">${p.stock > 0 ? `In Stock (${p.stock})` : `<span style="color:#dc2626;">Out of Stock</span>`}</div>
             </div>
             <button type="button" class="amz-add-btn" onclick="addToCart('${p.id}')">🛒 Add to Cart</button>
         </div>`;
@@ -1398,30 +1866,15 @@ function scanBarcodeAdd() {
     const inp = document.getElementById('barcodeScanInp');
     const code = inp.value.trim().toLowerCase();
     if (!code) return;
-    const prod = APP_STATE.products.find(p =>
-        String(p.barcode || '').toLowerCase() === code ||
-        String(p.id).toLowerCase() === code
-    );
-    if (prod) {
-        addToCart(prod.id);
-        inp.value = '';
-        inp.focus();
-    } else {
-        alert('❌ बारकोड "' + code + '" का कोई आइटम स्टॉक में नहीं मिला!');
-        inp.select();
-    }
+    const prod = APP_STATE.products.find(p => String(p.barcode || '').toLowerCase() === code || String(p.id).toLowerCase() === code);
+    if (prod) { addToCart(prod.id); inp.value = ''; inp.focus(); }
+    else { alert('❌ बारकोड "' + code + '" नहीं मिला!'); inp.select(); }
 }
 
 async function toggleCameraScanner() {
     const box = document.getElementById('cameraScannerBox');
-    if (box.style.display === 'block') {
-        stopCameraScanner();
-        return;
-    }
-    if (!('BarcodeDetector' in window)) {
-        alert('ℹ️ आपका ब्राउज़र लाइव कैमरा BarcodeDetector सपोर्ट नहीं करता। आप USB बारकोड स्कैनर से सीधे ऊपर वाले बॉक्स में स्कैन कर सकते हैं।');
-        return;
-    }
+    if (box.style.display === 'block') { stopCameraScanner(); return; }
+    if (!('BarcodeDetector' in window)) return alert('ℹ️ लाइव कैमरा BarcodeDetector उपलब्ध नहीं है। USB बारकोड स्कैनर उपयोग करें।');
     try {
         cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         const video = document.getElementById('barcodeVideo');
@@ -1431,419 +1884,37 @@ async function toggleCameraScanner() {
         barcodeTimer = setInterval(async () => {
             try {
                 const codes = await detector.detect(video);
-                if (codes.length > 0) {
-                    document.getElementById('barcodeScanInp').value = codes[0].rawValue;
-                    scanBarcodeAdd();
-                    stopCameraScanner();
-                }
+                if (codes.length > 0) { document.getElementById('barcodeScanInp').value = codes[0].rawValue; scanBarcodeAdd(); stopCameraScanner(); }
             } catch (e) {}
         }, 500);
-    } catch (err) {
-        alert('कैमरा अनुमति नहीं मिली: ' + err.message);
-    }
+    } catch (err) { alert('कैमरा त्रुटि: ' + err.message); }
 }
-
-function stopCameraScanner() {
-    if (barcodeTimer) { clearInterval(barcodeTimer); barcodeTimer = null; }
-    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
-    document.getElementById('cameraScannerBox').style.display = 'none';
-}
-
-function resetDaybookDates() {
-    document.getElementById('dbFromDate').value = '';
-    document.getElementById('dbToDate').value = '';
-    renderDaybook();
-}
-
-function renderDaybook() {
-    const fromD = document.getElementById('dbFromDate').value;
-    const toD   = document.getElementById('dbToDate').value;
-
-    let rSales = 0, rPaid = 0, rDue = 0, rBv = 0;
-
-    const filtered = APP_STATE.orders.slice().reverse().filter(o => {
-        const dt = String(o.created_at || '').slice(0, 10);
-        if (fromD && dt < fromD) return false;
-        if (toD && dt > toD) return false;
-        if (o.status !== 'Returned') {
-            rSales += o.total_dp;
-            rPaid  += o.paid_amount;
-            rDue   += o.due_amount;
-            rBv    += o.total_bv;
-        }
-        return true;
-    });
-
-    document.getElementById('dbRangeSales').innerText = '₹' + rSales.toFixed(0);
-    document.getElementById('dbRangePaid').innerText  = '₹' + rPaid.toFixed(0);
-    document.getElementById('dbRangeDue').innerText   = '₹' + rDue.toFixed(0);
-    document.getElementById('dbRangeBv').innerText    = rBv + ' BV';
-
-    document.getElementById('daybookBody').innerHTML = filtered.length === 0
-        ? `<tr><td colspan="9" align="center" style="padding:20px; color:#64748b;">चयनित दिनांक में कोई बिल नहीं मिला।</td></tr>`
-        : filtered.map(o => {
-            const isRet = (o.status === 'Returned');
-            const stBadge = isRet
-                ? `<span style="background:#fee2e2; color:#991b1b; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">↩️ Returned</span>`
-                : `<span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">${o.payment_mode}</span>`;
-            return `
-            <tr style="${isRet ? 'opacity:0.65; background:#fef2f2;' : ''}">
-                <td><b>${o.order_no}</b></td>
-                <td><small>${o.created_at}</small></td>
-                <td>${o.customer_name} <small>(${o.member_id})</small></td>
-                <td>₹${o.total_dp}</td>
-                <td style="color:#16a34a;">₹${o.paid_amount}</td>
-                <td style="color:#dc2626;">₹${o.due_amount}</td>
-                <td><b>${o.total_bv}</b></td>
-                <td>${stBadge}</td>
-                <td style="white-space:nowrap;">
-                    <button class="btn" style="background:#0f172a;" onclick="reprintOrderByNo('${o.order_no}')" title="बिल प्रिंट">🖨️</button>
-                    ${!isRet ? `<button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')" title="बिल एडिट">✏️</button>` : ''}
-                    ${!isRet ? `<button class="btn" style="background:#7c3aed;" onclick="returnOrderAction('${o.order_no}')" title="रिटर्न परचेज">↩️</button>` : ''}
-                    <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')" title="डिलीट">🗑️</button>
-                </td>
-            </tr>`;
-        }).join('');
-}
-
-function reprintOrderByNo(orderNo) {
-    const o = APP_STATE.orders.find(x => x.order_no === orderNo);
-    if (o) openInvoicePrintModal(o);
-}
-
-function returnOrderAction(orderNo) {
-    if (!confirm(`क्या आप वाकई बिल ${orderNo} को रिटर्न (Return) करना चाहते हैं?\n\nइससे सभी आइटम्स का स्टॉक वापस जुड़ जाएगा और इस बिल का BV शून्य हो जाएगा।`)) return;
-    callGasApi({ action: 'return_order', order_no: orderNo });
-}
-
-function renderMembersListBox() {
-    const q = (document.getElementById('memListSearchInp').value || '').toLowerCase().trim();
-    const curMonth = new Date().toISOString().slice(0, 7);
-
-    const monthBvMap = {};
-    const totalBvMap = {};
-    APP_STATE.orders.forEach(o => {
-        if (o.status === 'Returned') return;
-        const mid = o.member_id;
-        totalBvMap[mid] = (totalBvMap[mid] || 0) + o.total_bv;
-        if (String(o.created_at).startsWith(curMonth)) {
-            monthBvMap[mid] = (monthBvMap[mid] || 0) + o.total_bv;
-        }
-    });
-
-    const filtered = APP_STATE.members.filter(m =>
-        m.member_id.toLowerCase().includes(q) ||
-        m.full_name.toLowerCase().includes(q) ||
-        m.mobile.includes(q) ||
-        m.sponsor_id.toLowerCase().includes(q)
-    );
-
-    document.getElementById('membersTableBody').innerHTML = filtered.map(m => {
-        const mBv = monthBvMap[m.member_id] || 0;
-        const tBv = totalBvMap[m.member_id] || 0;
-        return `
-        <tr>
-            <td><b>${m.member_id}</b></td>
-            <td><b>${m.full_name}</b><br><small style="color:#64748b;">📞 ${m.mobile}</small></td>
-            <td>${m.sponsor_id}</td>
-            <td style="color:#2563eb; font-weight:bold;">${mBv} BV</td>
-            <td style="color:#16a34a; font-weight:bold;">${tBv} BV</td>
-            <td style="white-space:nowrap;">
-                <button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️ एडिट</button>
-            </td>
-        </tr>`;
-    }).join('');
-}
-
-// स्टॉक लिस्ट (MRP, DP, BV, Edit, Update, Delete सहित)
-function renderStockList() {
-    const q = (document.getElementById('stockSearchInp').value || '').toLowerCase().trim();
-    const filtered = APP_STATE.products.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q) ||
-        String(p.barcode || '').toLowerCase().includes(q)
-    );
-    document.getElementById('stockTotalCount').innerText = filtered.length;
-
-    document.getElementById('stockTableBody').innerHTML = filtered.map(p => {
-        const thumb = p.image_url
-            ? `<img src="${p.image_url}" style="width:36px; height:36px; object-fit:cover; border-radius:5px;" onerror="this.style.display='none'">`
-            : `📦`;
-        return `
-        <tr>
-            <td>${thumb}</td>
-            <td><b>${p.id}</b><br><small style="color:#64748b;">${p.barcode || '-'}</small></td>
-            <td><b>${p.name}</b><br><small style="color:#64748b;">${p.category || ''}</small></td>
-            <td><s style="color:#64748b;">₹${p.mrp || p.dp}</s></td>
-            <td style="color:#16a34a; font-weight:bold;">₹${p.dp}</td>
-            <td style="color:#2563eb; font-weight:bold;">${p.bv}</td>
-            <td><b>${p.stock}</b></td>
-            <td style="white-space:nowrap;">
-                <button class="btn" style="background:#eab308; color:#111;" onclick="fillEditProduct('${p.id}')" title="आइटम एडिट/अपडेट करें">✏️ एडिट</button>
-                <button class="btn" style="background:#dc2626;" onclick="deleteProductFromStock('${p.id}', '${p.name.replace(/'/g, '')}')" title="आइटम डिलीट करें">🗑️</button>
-            </td>
-        </tr>`;
-    }).join('');
-}
-
-function deleteProductFromStock(pid, pname) {
-    if (!confirm(`क्या आप वाकई स्टॉक से "${pname}" (${pid}) को हमेशा के लिए डिलीट करना चाहते हैं?`)) return;
-    callGasApi({ action: 'delete_product', id: pid });
-}
-
-function submitBulkProducts() {
-    const raw = document.getElementById('bulkProductsText').value.trim();
-    if (!raw) return alert('कृपया पहले प्रोडक्ट्स की सूची पेस्ट करें या ऊपर Excel/CSV फ़ाइल चुनें!');
-    const lines = raw.split('\n');
-    const items = [];
-    lines.forEach(line => {
-        const cols = line.split(',').map(x => x.trim());
-        if (cols[0]) {
-            items.push({
-                name: cols[0],
-                category: cols[1] || 'General',
-                cost: Number(cols[2]) || 0,
-                mrp: Number(cols[3]) || Number(cols[4]) || 0,
-                dp: Number(cols[4]) || 0,
-                bv: Number(cols[5]) || 0,
-                stock: Number(cols[6]) || 0,
-                barcode: cols[7] || '',
-                image_url: cols[8] || ''
-            });
-        }
-    });
-    if (items.length === 0) return alert('कोई वैध प्रोडक्ट लाइन नहीं मिली!');
-    callGasApi({ action: 'bulk_import_products', products: items });
-}
-
-function addPerfSlabRow() {
-    document.getElementById('perfSlabsBody').insertAdjacentHTML('beforeend', `
-        <tr><td><input type="number" class="p-min" value="500000"></td><td><input type="number" step="0.25" class="p-pct" value="32"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
-    `);
-}
-function addRoyaltySlabRow() {
-    document.getElementById('roySlabsBody').insertAdjacentHTML('beforeend', `
-        <tr><td><input type="text" class="r-pin" value="Diamond"></td><td><input type="number" class="r-main" value="350000"></td><td><input type="number" class="r-other" value="350000"></td><td><input type="number" step="0.25" class="r-pct" value="8"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
-    `);
-}
-function addTechSlabRow() {
-    document.getElementById('techSlabsBody').insertAdjacentHTML('beforeend', `
-        <tr><td><input type="text" class="t-pin" value="Diamond"></td><td><input type="number" class="t-each" value="50000000"></td><td><input type="number" step="0.25" class="t-pct" value="5"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
-    `);
-}
-
-function getSlabPct(bv, slabs) {
-    if (bv <= 0) return 0;
-    let pct = 10;
-    slabs.forEach(s => { if (bv >= Number(s.min_bv)) pct = Number(s.pct); });
-    return pct;
-}
-
-function renderGenerationTree() {
-    const month = document.getElementById('treeMonthInp').value;
-    const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
-    const s = APP_STATE.settings || {};
-
-    const ctoSlabs       = parseJsonSafe(s.cto_slabs_json, DEFAULT_CTO_SLABS).sort((a,b) => Number(a.min_sbv) - Number(b.min_sbv));
-    const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
-    const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
-    const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS).sort((a,b) => Number(a.legs_count) - Number(b.legs_count));
-    const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
-
-    const tdsPct      = Number(s.tds_pct ?? 5);
-    const minSelfReq  = Number(s.gen_min_self_bv ?? 0);
-    const royCapBv    = Number(s.royalty_cap_bv ?? 350000);
-    const ctoEn       = String(s.enable_cto_pool ?? '1') === '1';
-    const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
-    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
-
-    const map = {};
-    const children = {};
-    APP_STATE.members.forEach(m => {
-        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0, upRoySlabPct: 0 };
-        if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
-            if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
-            children[m.sponsor_id].push(m.member_id);
-        }
-    });
-
-    let totalMonthBv = 0;
-    APP_STATE.orders.forEach(o => {
-        if (o.status !== 'Returned' && String(o.created_at).startsWith(month)) {
-            totalMonthBv += o.total_bv;
-            if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
-        }
-    });
-
-    const visited = {};
-    function calcNode(id) {
-        if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
-        visited[id] = true;
-        let dl = 0, cnt = 0, legs = [], royLegs = 0;
-        (children[id] || []).forEach(cid => {
-            if (map[cid]) {
-                const res = calcNode(cid);
-                dl += res.gbv;
-                cnt += (1 + res.cnt);
-                legs.push(res.gbv);
-                if (res.gbv >= upRoySlabBv) royLegs++;
-            }
-        });
-        legs.sort((a, b) => b - a);
-        const m = map[id];
-        m.dlbv = dl;
-        m.gbv = m.sbv + dl;
-        m.team = cnt;
-        m.pct = getSlabPct(m.gbv, perfSlabs);
-        m.mainLeg = legs[0] || 0;
-        m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
-        m.royLegsAchieved = royLegs;
-
-        if (upRoyEn && royLegs > 0) {
-            uplineRoySlabs.forEach(us => {
-                if (royLegs >= Number(us.legs_count)) {
-                    m.upRoySlabPct = Number(us.pct);
-                }
-            });
-        }
-        return { gbv: m.gbv, cnt };
-    }
-    Object.keys(map).forEach(id => calcNode(id));
-
-    const leader = map[rootId] || Object.values(map)[0];
-    if (!leader) return;
-
-    let ctoInc = 0;
-    let ctoBadges = [];
-    if (ctoEn && totalMonthBv > 0) {
-        ctoSlabs.forEach(cs => {
-            const reqSbv = Number(cs.min_sbv) || 0;
-            const poolPct = Number(cs.pct) || 0;
-            if (reqSbv > 0 && poolPct > 0 && leader.sbv >= reqSbv) {
-                const quals = Object.values(map).filter(x => x.sbv >= reqSbv).length;
-                if (quals > 0) {
-                    ctoInc += ((totalMonthBv * poolPct) / 100) / quals;
-                    ctoBadges.push(`${reqSbv}+ (${poolPct}%)`);
-                }
-            }
-        });
-    }
-
-    const selfInc = (leader.sbv * leader.pct) / 100;
-    let diffInc = 0;
-    (children[leader.member_id] || []).forEach(cid => {
-        const c = map[cid];
-        if (!c) return;
-        const dp = Math.max(0, leader.pct - c.pct);
-        if (leader.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
-    });
-    const perfTotal = selfInc + diffInc;
-
-    let royPct = 0, pin = leader.pct + '% Slab';
-    roySlabs.forEach(r => {
-        if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
-    });
-    const royBaseBv = Math.min(leader.otherLeg, royCapBv);
-    const royInc = (royPct > 0) ? ((royBaseBv * royPct) / 100) : 0;
-
-    const upRoyInc = (upRoyEn && leader.upRoySlabPct > 0) ? ((upRoySlabBv * leader.upRoySlabPct) / 100) : 0;
-
-    let techPct = 0;
-    techSlabs.forEach(t => {
-        if (leader.mainLeg >= Number(t.each_leg_bv) && leader.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
-    });
-    const techInc = (leader.gbv * techPct) / 100;
-
-    const gross = perfTotal + royInc + upRoyInc + techInc + ctoInc;
-    const tds = (gross * tdsPct) / 100;
-    const net = gross - tds;
-
-    document.getElementById('trPinBadge').innerText = pin;
-    document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
-    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | 3.5L+ लेग्स: ${leader.royLegsAchieved}`;
-    document.getElementById('trSbv').innerText = leader.sbv;
-    document.getElementById('trDlbv').innerText = leader.dlbv;
-    document.getElementById('trPct').innerText = leader.pct + '%';
-    document.getElementById('trGbv').innerText = leader.gbv;
-
-    document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
-    document.getElementById('trRoyLabel').innerText = `ROYALTY (${royPct}% on ${royBaseBv.toLocaleString('en-IN')} / Max ${royCapBv.toLocaleString('en-IN')} BV)`;
-    document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
-    document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% of ${upRoySlabBv.toLocaleString('en-IN')} BV — ${leader.royLegsAchieved} लेग)`;
-    document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
-    document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
-    document.getElementById('trCtoLabel').innerText = ctoBadges.length > 0 ? `🎁 SELF BV SLAB POOL [${ctoBadges.join(', ')}]` : '🎁 SELF BV SLAB POOL';
-    document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
-    document.getElementById('trTdsAmt').innerText = '- ₹' + tds.toFixed(2);
-    document.getElementById('trNetInc').innerText = '₹' + net.toFixed(2);
-
-    const kids = children[leader.member_id] || [];
-    document.getElementById('treeDownlineList').innerHTML = kids.length === 0
-        ? '<p style="color:#64748b;">कोई डाउनलाइन नहीं जुड़ी है।</p>'
-        : kids.map(cid => {
-            const c = map[cid];
-            if (!c) return '';
-            const royTag = (c.gbv >= upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 3.5L+ Leg</span>` : '';
-            return `<div class="dl-card">
-                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small> ${royTag}</div>
-                <div style="display:flex; gap:10px; align-items:center;">
-                    <span>Self BV: <b>${c.sbv}</b></span>
-                    <span>%: <b>${c.pct}%</b></span>
-                    <span>Total GBV: <b>${c.gbv}</b></span>
-                    <button class="btn" style="background:#2563eb;" onclick="document.getElementById('treeRootInp').value='${c.member_id}';renderGenerationTree();">आय देखें →</button>
-                </div>
-            </div>`;
-        }).join('');
-}
+function stopCameraScanner() { if (barcodeTimer) { clearInterval(barcodeTimer); barcodeTimer = null; } if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } document.getElementById('cameraScannerBox').style.display = 'none'; }
 
 function addToCart(pid) {
     const p = APP_STATE.products.find(x => x.id === pid);
     if (!p || p.stock <= 0) return alert('स्टॉक उपलब्ध नहीं है!');
     const ex = CART.find(x => x.id === pid);
-    if (ex) {
-        if (ex.qty + 1 > p.stock) return alert('उपलब्ध स्टॉक से अधिक मात्रा नहीं जोड़ सकते!');
-        ex.qty++;
-    } else {
-        CART.push({ id: p.id, name: p.name, mrp: p.mrp || p.dp, dp: p.dp, bv: p.bv, qty: 1 });
-    }
+    if (ex) { if (ex.qty + 1 > p.stock) return alert('स्टॉक सीमा समाप्त!'); ex.qty++; }
+    else { CART.push({ id: p.id, name: p.name, mrp: p.mrp || p.dp, dp: p.dp, bv: p.bv, qty: 1 }); }
     renderCart();
 }
-
 function changeCartQty(idx, delta) {
-    const item = CART[idx];
-    if (!item) return;
+    const item = CART[idx]; if (!item) return;
     const p = APP_STATE.products.find(x => x.id === item.id);
     const nextQ = item.qty + delta;
-    if (nextQ <= 0) {
-        CART.splice(idx, 1);
-    } else if (p && nextQ > p.stock) {
-        alert('स्टॉक सीमा समाप्त!');
-    } else {
-        item.qty = nextQ;
-    }
+    if (nextQ <= 0) CART.splice(idx, 1);
+    else if (p && nextQ > p.stock) alert('स्टॉक सीमा समाप्त!');
+    else item.qty = nextQ;
     renderCart();
 }
-
 function renderCart() {
     let mrpTot = 0, dp = 0, bv = 0, cnt = 0;
     document.getElementById('posCartBody').innerHTML = CART.length === 0
-        ? `<tr><td colspan="5" align="center" style="padding:14px; color:#64748b;">कार्ट खाली है — बाईं तरफ से आइटम चुनें</td></tr>`
+        ? `<tr><td colspan="5" align="center" style="padding:14px; color:#64748b;">कार्ट खाली है</td></tr>`
         : CART.map((c, idx) => {
-            mrpTot += (c.mrp || c.dp) * c.qty;
-            dp     += c.dp * c.qty;
-            bv     += c.bv * c.qty;
-            cnt    += c.qty;
-            return `<tr>
-                <td><b>${c.name}</b></td>
-                <td style="white-space:nowrap;">
-                    <button type="button" class="qty-mini-btn" onclick="changeCartQty(${idx}, -1)">-</button>
-                    <b style="margin:0 3px;">${c.qty}</b>
-                    <button type="button" class="qty-mini-btn" onclick="changeCartQty(${idx}, 1)">+</button>
-                </td>
-                <td>₹${c.dp * c.qty}</td>
-                <td>${c.bv * c.qty}</td>
-                <td><button type="button" style="background:none; border:none; color:#dc2626; font-weight:bold; cursor:pointer;" onclick="CART.splice(${idx},1);renderCart();">×</button></td>
-            </tr>`;
+            mrpTot += (c.mrp || c.dp) * c.qty; dp += c.dp * c.qty; bv += c.bv * c.qty; cnt += c.qty;
+            return `<tr><td><b>${c.name}</b></td><td style="white-space:nowrap;"><button type="button" class="qty-mini-btn" onclick="changeCartQty(${idx}, -1)">-</button> <b>${c.qty}</b> <button type="button" class="qty-mini-btn" onclick="changeCartQty(${idx}, 1)">+</button></td><td>₹${c.dp * c.qty}</td><td>${c.bv * c.qty}</td><td><button type="button" style="background:none; border:none; color:#dc2626; font-weight:bold; cursor:pointer;" onclick="CART.splice(${idx},1);renderCart();">×</button></td></tr>`;
         }).join('');
     document.getElementById('cartItemCount').innerText = cnt;
     document.getElementById('cartTotMrp').innerText = '₹' + mrpTot;
@@ -1856,7 +1927,7 @@ function renderCart() {
 function lookupPosMember() {
     const id = document.getElementById('posMid').value.toUpperCase().trim();
     const m = APP_STATE.members.find(x => x.member_id === id);
-    document.getElementById('posMemName').innerText = m ? ('✅ ' + m.full_name) : '';
+    document.getElementById('posMemName').innerText = m ? (`✅ ${m.full_name} (वॉलेट: ₹${m.wallet_balance.toFixed(0)})`) : '';
     if (m) { document.getElementById('posCustName').value = m.full_name; document.getElementById('posCustMob').value = m.mobile; }
 }
 
@@ -1881,239 +1952,372 @@ function submitPosOrder() {
     CART = []; renderCart();
 }
 
-function editOrderPrompt(orderNo) {
-    const o = APP_STATE.orders.find(x => x.order_no === orderNo);
-    if (!o) return;
-    const newPaid = prompt(`बिल ${orderNo} (कुल ₹${o.total_dp}) में जमा राशि (Paid ₹) लिखें:`, o.paid_amount);
-    if (newPaid === null) return;
-    callGasApi({
-        action: 'update_order',
-        order: { order_no: orderNo, customer_name: o.customer_name, customer_mobile: o.customer_mobile, paid_amount: Number(newPaid), payment_mode: o.payment_mode }
+// Daybook
+function resetDaybookDates() { document.getElementById('dbFromDate').value = ''; document.getElementById('dbToDate').value = ''; renderDaybook(); }
+function renderDaybook() {
+    const fromD = document.getElementById('dbFromDate').value;
+    const toD   = document.getElementById('dbToDate').value;
+    let rSales = 0, rPaid = 0, rDue = 0, rBv = 0;
+
+    const filtered = APP_STATE.orders.slice().reverse().filter(o => {
+        const dt = String(o.created_at || '').slice(0, 10);
+        if (fromD && dt < fromD) return false;
+        if (toD && dt > toD) return false;
+        if (o.status !== 'Returned') { rSales += o.total_dp; rPaid += o.paid_amount; rDue += o.due_amount; rBv += o.total_bv; }
+        return true;
     });
+
+    document.getElementById('dbRangeSales').innerText = '₹' + rSales.toFixed(0);
+    document.getElementById('dbRangePaid').innerText  = '₹' + rPaid.toFixed(0);
+    document.getElementById('dbRangeDue').innerText   = '₹' + rDue.toFixed(0);
+    document.getElementById('dbRangeBv').innerText    = rBv + ' BV';
+
+    document.getElementById('daybookBody').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="9" align="center" style="padding:20px; color:#64748b;">कोई बिल नहीं मिला।</td></tr>`
+        : filtered.map(o => {
+            const isRet = (o.status === 'Returned');
+            return `<tr style="${isRet ? 'opacity:0.65; background:#fef2f2;' : ''}">
+                <td><b>${o.order_no}</b></td>
+                <td><small>${o.created_at}</small></td>
+                <td>${o.customer_name} <small>(${o.member_id})</small></td>
+                <td>₹${o.total_dp}</td>
+                <td style="color:#16a34a;">₹${o.paid_amount}</td>
+                <td style="color:#dc2626;">₹${o.due_amount}</td>
+                <td><b>${o.total_bv}</b></td>
+                <td>${isRet ? '↩️ Returned' : o.payment_mode}</td>
+                <td style="white-space:nowrap;">
+                    <button class="btn" style="background:#0f172a;" onclick="reprintOrderByNo('${o.order_no}')" title="प्रिंट">🖨️</button>
+                    ${!isRet ? `<button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')" title="एडिट">✏️</button>` : ''}
+                    ${!isRet ? `<button class="btn" style="background:#7c3aed;" onclick="returnOrderAction('${o.order_no}')" title="रिटर्न">↩️</button>` : ''}
+                    <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')" title="डिलीट">🗑️</button>
+                </td>
+            </tr>`;
+        }).join('');
 }
 
-function deleteOrder(orderNo) {
-    if (!confirm(`क्या आप वाकई बिल ${orderNo} को डिलीट करना चाहते हैं? (स्टॉक वापस जुड़ जाएगा)`)) return;
-    callGasApi({ action: 'delete_order', order_no: orderNo });
+function reprintOrderByNo(orderNo) { const o = APP_STATE.orders.find(x => x.order_no === orderNo); if (o) openInvoicePrintModal(o); }
+function returnOrderAction(orderNo) { if (confirm(`बिल ${orderNo} को रिटर्न (Return) करें?`)) callGasApi({ action: 'return_order', order_no: orderNo }); }
+function editOrderPrompt(orderNo) {
+    const o = APP_STATE.orders.find(x => x.order_no === orderNo); if (!o) return;
+    const newPaid = prompt(`बिल ${orderNo} (कुल ₹${o.total_dp}) में जमा राशि लिखें:`, o.paid_amount);
+    if (newPaid === null) return;
+    callGasApi({ action: 'update_order', order: { order_no: orderNo, customer_name: o.customer_name, customer_mobile: o.customer_mobile, paid_amount: Number(newPaid), payment_mode: o.payment_mode } });
+}
+function deleteOrder(orderNo) { if (confirm(`बिल ${orderNo} को डिलीट करें?`)) callGasApi({ action: 'delete_order', order_no: orderNo }); }
+
+// Cash Drawer & Expenses
+function renderCashDrawerPage() {
+    const dt = document.getElementById('cashDateInp').value || todayStr;
+    const cd = (APP_STATE.cash_drawers || []).find(x => x.date === dt) || { opening_cash: 0, note: '' };
+    document.getElementById('cdOpeningInp').value = cd.opening_cash;
+    document.getElementById('cdNoteInp').value = cd.note;
+
+    let cashSales = 0;
+    APP_STATE.orders.forEach(o => {
+        if (o.status !== 'Returned' && String(o.created_at).startsWith(dt) && o.payment_mode === 'Cash') {
+            cashSales += o.paid_amount;
+        }
+    });
+
+    const dayExps = (APP_STATE.expenses || []).filter(e => e.date === dt);
+    let totExp = 0;
+    dayExps.forEach(e => totExp += e.amount);
+
+    const closing = cd.opening_cash + cashSales - totExp;
+    document.getElementById('cdOpeningDisp').innerText = '₹' + cd.opening_cash.toFixed(0);
+    document.getElementById('cdCashSalesDisp').innerText = '₹' + cashSales.toFixed(0);
+    document.getElementById('cdExpDisp').innerText = '₹' + totExp.toFixed(0);
+    document.getElementById('cdClosingDisp').innerText = '₹' + closing.toFixed(0);
+
+    document.getElementById('expensesTableBody').innerHTML = dayExps.length === 0
+        ? '<tr><td colspan="5" align="center" style="color:#64748b;">इस दिनांक को कोई खर्च दर्ज नहीं है।</td></tr>'
+        : dayExps.map(e => `<tr><td>${e.date}</td><td><b>${e.category}</b></td><td>${e.description}</td><td style="color:#dc2626; font-weight:bold;">₹${e.amount}</td><td><button class="btn" style="background:#dc2626; padding:3px 7px;" onclick="callGasApi({action:'delete_expense', id:'${e.id}'})">×</button></td></tr>`).join('');
+}
+
+function saveCashDrawer() {
+    callGasApi({ action: 'save_cash_drawer', date: document.getElementById('cashDateInp').value, opening_cash: document.getElementById('cdOpeningInp').value, note: document.getElementById('cdNoteInp').value });
+}
+function addShopExpense() {
+    const amt = Number(document.getElementById('expAmtInp').value) || 0;
+    if (amt <= 0) return alert('⚠️ कृपया सही खर्च राशि डालें!');
+    callGasApi({ action: 'add_expense', date: document.getElementById('cashDateInp').value, category: document.getElementById('expCatInp').value, description: document.getElementById('expDescInp').value, amount: amt });
+    document.getElementById('expAmtInp').value = '';
+    document.getElementById('expDescInp').value = '';
+}
+
+// Khata Book & WhatsApp Reminder
+function renderKhataBook() {
+    const q = (document.getElementById('khataSearchInp').value || '').toLowerCase().trim();
+    const dueOrders = APP_STATE.orders.filter(o => o.status !== 'Returned' && o.due_amount > 0 && (o.customer_name.toLowerCase().includes(q) || o.member_id.toLowerCase().includes(q) || o.customer_mobile.includes(q)));
+
+    document.getElementById('khataTableBody').innerHTML = dueOrders.length === 0
+        ? '<tr><td colspan="5" align="center" style="padding:18px; color:#16a34a; font-weight:bold;">🎉 कोई उधार बकाया नहीं है!</td></tr>'
+        : dueOrders.map(o => `<tr>
+            <td><b>${o.customer_name}</b> <small>(${o.member_id})</small><br><small>बिल: ${o.order_no} (${o.created_at.slice(0,10)})</small></td>
+            <td>${o.customer_mobile || '-'}</td>
+            <td>₹${o.total_dp}</td>
+            <td style="color:#dc2626; font-weight:bold; font-size:14.5px;">₹${o.due_amount}</td>
+            <td style="white-space:nowrap;">
+                <button class="btn" style="background:#16a34a;" onclick="editOrderPrompt('${o.order_no}')">💵 जमा करें</button>
+                <button class="btn" style="background:#22c55e;" onclick="sendKhataWhatsApp('${o.customer_name.replace(/'/g,'')}', '${o.customer_mobile}', '${o.order_no}', ${o.due_amount})">📲 WhatsApp रिमाइंडर</button>
+            </td>
+        </tr>`).join('');
+}
+
+function sendKhataWhatsApp(name, mobile, orderNo, dueAmt) {
+    const mob = String(mobile || '').replace(/\D/g, '');
+    if (mob.length < 10) return alert('⚠️ वैध 10-अंकीय मोबाइल नंबर उपलब्ध नहीं है!');
+    const shop = (APP_STATE.settings || {}).shop_name || 'विशाल मार्ट';
+    const msg = `नमस्ते ${name} जी,\n*${shop}* में आपके बिल नं. *${orderNo}* की बकाया राशि *₹${dueAmt}* शेष है। कृपया शीघ्र भुगतान करने की कृपा करें। धन्यवाद!`;
+    window.open(`https://wa.me/91${mob.slice(-10)}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// Generation Tree
+function renderGenerationTree() {
+    const month = document.getElementById('treeMonthInp').value;
+    const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
+    const rep = computeMonthlyNetworkReport(month);
+    const leader = rep.map[rootId] || Object.values(rep.map)[0];
+    if (!leader) return;
+
+    document.getElementById('trPinBadge').innerText = leader.pin;
+    document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | 3.5L+ लेग्स: ${leader.royLegsAchieved}`;
+    document.getElementById('trSbv').innerText = leader.sbv;
+    document.getElementById('trDlbv').innerText = leader.dlbv;
+    document.getElementById('trPct').innerText = leader.pct + '%';
+    document.getElementById('trGbv').innerText = leader.gbv;
+
+    document.getElementById('trDiffInc').innerText = '₹' + leader.perfInc.toFixed(2);
+    document.getElementById('trRoyLabel').innerText = `ROYALTY (${leader.royPct}% on ${leader.royBaseBv.toLocaleString('en-IN')} / Max ${rep.royCapBv.toLocaleString('en-IN')} BV)`;
+    document.getElementById('trRoyInc').innerText = '₹' + leader.royInc.toFixed(2);
+    document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% of ${rep.upRoySlabBv.toLocaleString('en-IN')} BV — ${leader.royLegsAchieved} लेग)`;
+    document.getElementById('trUpRoyInc').innerText = '₹' + leader.upRoyInc.toFixed(2);
+    document.getElementById('trTechInc').innerText = '₹' + leader.techInc.toFixed(2);
+    document.getElementById('trCtoLabel').innerText = leader.ctoBadges.length > 0 ? `🎁 SELF BV SLAB POOL [${leader.ctoBadges.join(', ')}]` : '🎁 SELF BV SLAB POOL';
+    document.getElementById('trCtoInc').innerText = '₹' + leader.ctoInc.toFixed(2);
+    document.getElementById('trTdsAmt').innerText = '- ₹' + leader.tds.toFixed(2);
+    document.getElementById('trNetInc').innerText = '₹' + leader.net.toFixed(2);
+
+    const kids = rep.children[leader.member_id] || [];
+    document.getElementById('treeDownlineList').innerHTML = kids.length === 0
+        ? '<p style="color:#64748b;">कोई डाउनलाइन नहीं जुड़ी है।</p>'
+        : kids.map(cid => {
+            const c = rep.map[cid]; if (!c) return '';
+            const royTag = (c.gbv >= rep.upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 3.5L+ Leg</span>` : '';
+            return `<div class="dl-card">
+                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small> ${royTag}</div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <span>Self BV: <b>${c.sbv}</b></span>
+                    <span>%: <b>${c.pct}%</b></span>
+                    <span>Total GBV: <b>${c.gbv}</b></span>
+                    <button class="btn" style="background:#2563eb;" onclick="document.getElementById('treeRootInp').value='${c.member_id}';renderGenerationTree();">आय देखें →</button>
+                </div>
+            </div>`;
+        }).join('');
+}
+
+// Monthly Closing & Withdrawals
+let LAST_CLOSING_LIST = [];
+function renderClosingPreview() {
+    const month = document.getElementById('closingMonthInp').value || todayStr.slice(0, 7);
+    const rep = computeMonthlyNetworkReport(month);
+    LAST_CLOSING_LIST = Object.values(rep.map).filter(m => m.net > 0);
+
+    document.getElementById('closingPreviewBody').innerHTML = LAST_CLOSING_LIST.length === 0
+        ? '<tr><td colspan="7" align="center" style="color:#64748b;">इस माह में कोई पात्र पेआउट नहीं है।</td></tr>'
+        : LAST_CLOSING_LIST.map(m => `<tr>
+            <td><b>${m.member_id}</b></td><td>${m.full_name}</td><td>${m.sbv}</td><td>${m.gbv}</td>
+            <td>₹${m.gross.toFixed(2)}</td><td style="color:#dc2626;">₹${m.tds.toFixed(2)}</td><td style="color:#16a34a; font-weight:bold;">₹${m.net.toFixed(2)}</td>
+        </tr>`).join('');
+
+    document.getElementById('adminWithdrawalsBody').innerHTML = (APP_STATE.withdrawals || []).slice().reverse().map(w => `<tr>
+        <td><b>${w.wd_id}</b><br><small>${w.created_at}</small></td>
+        <td>${w.full_name} (${w.member_id})</td>
+        <td><b>₹${w.amount}</b></td>
+        <td>${w.upi_id}</td>
+        <td>${w.status === 'Pending'
+            ? `<button class="btn" style="background:#16a34a;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Paid'})">✅ Paid</button> <button class="btn" style="background:#dc2626;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Rejected'})">✕</button>`
+            : `<b>${w.status}</b>`}</td>
+    </tr>`).join('');
+
+    document.getElementById('payoutHistoryBody').innerHTML = (APP_STATE.payouts || []).slice().reverse().map(p => `<tr>
+        <td><b>${p.month}</b></td><td>${p.full_name} (${p.member_id})</td><td style="color:#16a34a; font-weight:bold;">₹${p.net_amount}</td><td><small>${p.created_at}</small></td>
+    </tr>`).join('');
+}
+
+function executeMonthlyClosing() {
+    const month = document.getElementById('closingMonthInp').value;
+    if (LAST_CLOSING_LIST.length === 0) return alert('कोई पात्र मेंबर नहीं है!');
+    if (!confirm(`क्या आप वाकई माह ${month} की क्लोजिंग चलाकर ${LAST_CLOSING_LIST.length} मेंबर्स के वॉलेट में शुद्ध आय जमा करना चाहते हैं?`)) return;
+    const payloadList = LAST_CLOSING_LIST.map(m => ({
+        member_id: m.member_id, full_name: m.full_name, gross: m.gross.toFixed(2), tds: m.tds.toFixed(2), net: m.net.toFixed(2), summary: `${m.pin} | GBV:${m.gbv}`
+    }));
+    callGasApi({ action: 'run_monthly_closing', month, payouts: payloadList });
+}
+
+// Members List & Duplicate Check
+function renderMembersListBox() {
+    const q = (document.getElementById('memListSearchInp').value || '').toLowerCase().trim();
+    const curMonth = new Date().toISOString().slice(0, 7);
+    const monthBvMap = {};
+    APP_STATE.orders.forEach(o => { if (o.status !== 'Returned' && String(o.created_at).startsWith(curMonth)) monthBvMap[o.member_id] = (monthBvMap[o.member_id] || 0) + o.total_bv; });
+
+    const filtered = APP_STATE.members.filter(m => m.member_id.toLowerCase().includes(q) || m.full_name.toLowerCase().includes(q) || m.mobile.includes(q) || m.sponsor_id.toLowerCase().includes(q));
+    document.getElementById('membersTableBody').innerHTML = filtered.map(m => `<tr>
+        <td><b>${m.member_id}</b></td>
+        <td><b>${m.full_name}</b><br><small style="color:#64748b;">📞 ${m.mobile}</small></td>
+        <td>${m.sponsor_id}</td>
+        <td style="color:#2563eb; font-weight:bold;">${monthBvMap[m.member_id] || 0} BV</td>
+        <td style="color:#16a34a; font-weight:bold;">₹${(m.wallet_balance || 0).toFixed(0)}</td>
+        <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️</button></td>
+    </tr>`).join('');
 }
 
 function resetMemberForm() {
     document.getElementById('mIsEditFlag').value = '0';
     document.getElementById('memFormHeading').innerText = '➕ नया मेंबर जोड़ें';
     document.getElementById('memCancelEditBtn').style.display = 'none';
-    document.getElementById('mEditId').value = '';
-    document.getElementById('mEditId').readOnly = false;
-    document.getElementById('mEditName').value = '';
-    document.getElementById('mEditMob').value = '';
-    document.getElementById('mEditSponsor').value = 'MLM1001';
-    document.getElementById('mEditPass').value = '123456';
-    document.getElementById('mEditPin').value = '1234';
+    document.getElementById('mEditId').value = ''; document.getElementById('mEditId').readOnly = false;
+    document.getElementById('mEditName').value = ''; document.getElementById('mEditMob').value = '';
+    document.getElementById('mEditSponsor').value = 'MLM1001'; document.getElementById('mEditPass').value = '123456'; document.getElementById('mEditPin').value = '1234';
 }
-
 function fillEditMember(mid) {
-    const m = APP_STATE.members.find(x => x.member_id === mid);
-    if (!m) return;
+    const m = APP_STATE.members.find(x => x.member_id === mid); if (!m) return;
     document.getElementById('mIsEditFlag').value = '1';
-    document.getElementById('memFormHeading').innerText = '✏️ मेंबर एडिट करें (' + m.member_id + ')';
+    document.getElementById('memFormHeading').innerText = '✏️ मेंबर एडिट (' + m.member_id + ')';
     document.getElementById('memCancelEditBtn').style.display = 'inline-block';
-    document.getElementById('mEditId').value = m.member_id;
-    document.getElementById('mEditId').readOnly = true;
-    document.getElementById('mEditName').value = m.full_name;
-    document.getElementById('mEditMob').value = m.mobile;
-    document.getElementById('mEditSponsor').value = m.sponsor_id;
-    document.getElementById('mEditPass').value = m.password;
-    document.getElementById('mEditPin').value = m.wallet_pin;
+    document.getElementById('mEditId').value = m.member_id; document.getElementById('mEditId').readOnly = true;
+    document.getElementById('mEditName').value = m.full_name; document.getElementById('mEditMob').value = m.mobile;
+    document.getElementById('mEditSponsor').value = m.sponsor_id; document.getElementById('mEditPass').value = m.password; document.getElementById('mEditPin').value = m.wallet_pin;
 }
-
 function saveMemberToSheet() {
-    const isEdit  = document.getElementById('mIsEditFlag').value === '1';
-    const mid     = document.getElementById('mEditId').value.toUpperCase().trim();
-    const name    = document.getElementById('mEditName').value.trim();
-    const mob     = document.getElementById('mEditMob').value.trim();
-    const sponsor = document.getElementById('mEditSponsor').value.toUpperCase().trim() || 'MLM1001';
-
-    if (!name || !mob) return alert('⚠️ मेंबर का नाम और मोबाइल नंबर डालना अनिवार्य है!');
-
-    if (!isEdit && mid) {
-        const dupId = APP_STATE.members.find(x => x.member_id === mid);
-        if (dupId) return alert(`⚠️ डुप्लीकेट ID रोका गया: "${mid}" (${dupId.full_name}) पहले से रजिस्टर्ड है!`);
-    }
+    const isEdit = document.getElementById('mIsEditFlag').value === '1';
+    const mid = document.getElementById('mEditId').value.toUpperCase().trim();
+    const name = document.getElementById('mEditName').value.trim();
+    const mob = document.getElementById('mEditMob').value.trim();
+    if (!name || !mob) return alert('⚠️ नाम और मोबाइल अनिवार्य है!');
+    if (!isEdit && mid && APP_STATE.members.find(x => x.member_id === mid)) return alert(`⚠️ डुप्लीकेट ID रोका गया: ${mid} पहले से है!`);
     const dupMob = APP_STATE.members.find(x => String(x.mobile).trim() === mob && x.member_id !== mid);
-    if (dupMob) {
-        return alert(`⚠️ डुप्लीकेट मोबाइल नंबर रोका गया: "${mob}" पहले से मेंबर ${dupMob.full_name} (${dupMob.member_id}) के नाम पर दर्ज है!`);
-    }
+    if (dupMob) return alert(`⚠️ डुप्लीकेट मोबाइल रोका गया: ${mob} पहले से ${dupMob.full_name} (${dupMob.member_id}) के पास है!`);
 
-    callGasApi({
-        action: 'save_member',
-        member: {
-            is_edit: isEdit,
-            member_id: mid,
-            full_name: name,
-            mobile: mob,
-            sponsor_id: sponsor,
-            password: document.getElementById('mEditPass').value,
-            wallet_pin: document.getElementById('mEditPin').value
-        }
-    });
+    callGasApi({ action: 'save_member', member: { is_edit: isEdit, member_id: mid, full_name: name, mobile: mob, sponsor_id: document.getElementById('mEditSponsor').value.toUpperCase().trim() || 'MLM1001', password: document.getElementById('mEditPass').value, wallet_pin: document.getElementById('mEditPin').value } });
 }
 
+// Stock List & Stock-In
+function submitStockInPurchase() {
+    const pid = document.getElementById('stockInProdSel').value;
+    const qty = Number(document.getElementById('stockInQtyInp').value) || 0;
+    const exp = document.getElementById('stockInExpInp').value;
+    if (!pid || qty <= 0) return alert('⚠️ कृपया प्रोडक्ट और मात्रा डालें!');
+    callGasApi({ action: 'stock_in_purchase', product_id: pid, add_qty: qty, expiry_date: exp });
+    document.getElementById('stockInQtyInp').value = '';
+}
+
+function renderStockList() {
+    const q = (document.getElementById('stockSearchInp').value || '').toLowerCase().trim();
+    const filtered = APP_STATE.products.filter(p => p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q));
+    document.getElementById('stockTotalCount').innerText = filtered.length;
+
+    document.getElementById('stockTableBody').innerHTML = filtered.map(p => {
+        const thumb = p.image_url ? `<img src="${p.image_url}" style="width:36px; height:36px; object-fit:cover; border-radius:5px;" onerror="this.style.display='none'">` : `📦`;
+        return `<tr>
+            <td>${thumb}</td>
+            <td><b>${p.id}</b><br><small>${p.barcode || '-'}</small></td>
+            <td><b>${p.name}</b><br><small style="color:#64748b;">Exp: ${p.expiry_date || '-'}</small></td>
+            <td><s>₹${p.mrp || p.dp}</s></td>
+            <td style="color:#16a34a; font-weight:bold;">₹${p.dp}</td>
+            <td style="color:#2563eb; font-weight:bold;">${p.bv}</td>
+            <td style="color:${p.stock<=5?'#dc2626':'#0f172a'}; font-weight:bold;">${p.stock}</td>
+            <td style="white-space:nowrap;">
+                <button class="btn" style="background:#eab308; color:#111;" onclick="fillEditProduct('${p.id}')">✏️</button>
+                <button class="btn" style="background:#dc2626;" onclick="deleteProductFromStock('${p.id}', '${p.name.replace(/'/g, '')}')">🗑️</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+function deleteProductFromStock(pid, pname) { if (confirm(`"${pname}" (${pid}) को डिलीट करें?`)) callGasApi({ action: 'delete_product', id: pid }); }
 function resetProductForm() {
-    document.getElementById('prodFormHeading').innerText = '📥 नया प्रोडक्ट जोड़ें (MRP, DP, BV व फोटो सहित)';
+    document.getElementById('prodFormHeading').innerText = '📥 नया प्रोडक्ट जोड़ें (MRP, DP, BV, Expiry व फोटो)';
     document.getElementById('prodSubmitBtn').innerText = '💾 नया प्रोडक्ट सेव करें';
     document.getElementById('prodSubmitBtn').style.background = '#0284c7';
     document.getElementById('prodCancelEditBtn').style.display = 'none';
-    document.getElementById('pEditId').value = '';
-    document.getElementById('pEditName').value = '';
+    ['pEditId','pEditName','pEditBarcode','pEditCost','pEditMrp','pEditDp','pEditBv','pEditStk','pEditExp','pEditImg','pLocalImgFile'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('pEditCat').value = 'Ayurveda';
-    document.getElementById('pEditBarcode').value = '';
-    document.getElementById('pEditCost').value = '';
-    document.getElementById('pEditMrp').value = '';
-    document.getElementById('pEditDp').value = '';
-    document.getElementById('pEditBv').value = '';
-    document.getElementById('pEditStk').value = '';
-    document.getElementById('pEditImg').value = '';
-    document.getElementById('pLocalImgFile').value = '';
     document.getElementById('pImgUploadStatus').innerText = '';
     document.getElementById('pImgPreview').style.display = 'none';
 }
-
 function fillEditProduct(pid) {
-    const p = APP_STATE.products.find(x => x.id === pid);
-    if (!p) return;
-    document.getElementById('prodFormHeading').innerText = '✏️ प्रोडक्ट अपडेट करें (' + p.id + ')';
-    document.getElementById('prodSubmitBtn').innerText = '🔄 प्रोडक्ट अपडेट करें (Update)';
+    const p = APP_STATE.products.find(x => x.id === pid); if (!p) return;
+    document.getElementById('prodFormHeading').innerText = '✏️ प्रोडक्ट अपडेट (' + p.id + ')';
+    document.getElementById('prodSubmitBtn').innerText = '🔄 अपडेट करें (Update)';
     document.getElementById('prodSubmitBtn').style.background = '#ca8a04';
     document.getElementById('prodCancelEditBtn').style.display = 'inline-block';
-    document.getElementById('pEditId').value = p.id;
-    document.getElementById('pEditName').value = p.name;
-    document.getElementById('pEditCat').value = p.category;
-    document.getElementById('pEditBarcode').value = p.barcode || '';
-    document.getElementById('pEditCost').value = p.cost;
-    document.getElementById('pEditMrp').value = p.mrp || p.dp;
-    document.getElementById('pEditDp').value = p.dp;
-    document.getElementById('pEditBv').value = p.bv;
-    document.getElementById('pEditStk').value = p.stock;
+    document.getElementById('pEditId').value = p.id; document.getElementById('pEditName').value = p.name;
+    document.getElementById('pEditCat').value = p.category; document.getElementById('pEditBarcode').value = p.barcode || '';
+    document.getElementById('pEditCost').value = p.cost; document.getElementById('pEditMrp').value = p.mrp || p.dp;
+    document.getElementById('pEditDp').value = p.dp; document.getElementById('pEditBv').value = p.bv;
+    document.getElementById('pEditStk').value = p.stock; document.getElementById('pEditExp').value = p.expiry_date || '';
     document.getElementById('pEditImg').value = p.image_url || '';
     const prevEl = document.getElementById('pImgPreview');
-    if (p.image_url) { prevEl.src = p.image_url; prevEl.style.display = 'block'; }
-    else { prevEl.style.display = 'none'; }
+    if (p.image_url) { prevEl.src = p.image_url; prevEl.style.display = 'block'; } else { prevEl.style.display = 'none'; }
 }
-
 function saveProductToSheet() {
-    const editId  = document.getElementById('pEditId').value.trim();
-    const name    = document.getElementById('pEditName').value.trim();
+    const editId = document.getElementById('pEditId').value.trim();
+    const name = document.getElementById('pEditName').value.trim();
     const barcode = document.getElementById('pEditBarcode').value.trim();
+    if (!name) return alert('⚠️ प्रोडक्ट का नाम लिखें!');
+    if (APP_STATE.products.find(x => x.name.trim().toLowerCase() === name.toLowerCase() && x.id !== editId)) return alert(`⚠️ डुप्लीकेट प्रोडक्ट रोका गया: "${name}" पहले से है!`);
+    if (barcode && APP_STATE.products.find(x => String(x.barcode || '').trim().toLowerCase() === barcode.toLowerCase() && x.id !== editId)) return alert(`⚠️ डुप्लीकेट बारकोड रोका गया: "${barcode}" पहले से है!`);
 
-    if (!name) return alert('⚠️ कृपया प्रोडक्ट का नाम लिखें!');
-
-    const dupName = APP_STATE.products.find(x => x.name.trim().toLowerCase() === name.toLowerCase() && x.id !== editId);
-    if (dupName) {
-        return alert(`⚠️ डुप्लीकेट प्रोडक्ट रोका गया: "${name}" पहले से स्टॉक (ID: ${dupName.id}) में मौजूद है! स्टॉक बढ़ाने के लिए उसे एडिट करें।`);
-    }
-    if (barcode) {
-        const dupBc = APP_STATE.products.find(x => String(x.barcode || '').trim().toLowerCase() === barcode.toLowerCase() && x.id !== editId);
-        if (dupBc) {
-            return alert(`⚠️ डुप्लीकेट बारकोड रोका गया: बारकोड "${barcode}" पहले से "${dupBc.name}" (${dupBc.id}) पर लगा है!`);
-        }
-    }
-
-    callGasApi({
-        action: 'save_product',
-        product: {
-            id: editId,
-            name: name,
-            category: document.getElementById('pEditCat').value,
-            barcode: barcode,
-            cost: document.getElementById('pEditCost').value,
-            mrp: document.getElementById('pEditMrp').value,
-            dp: document.getElementById('pEditDp').value,
-            bv: document.getElementById('pEditBv').value,
-            stock: document.getElementById('pEditStk').value,
-            image_url: document.getElementById('pEditImg').value
-        }
+    callGasApi({ action: 'save_product', product: { id: editId, name, category: document.getElementById('pEditCat').value, barcode, cost: document.getElementById('pEditCost').value, mrp: document.getElementById('pEditMrp').value, dp: document.getElementById('pEditDp').value, bv: document.getElementById('pEditBv').value, stock: document.getElementById('pEditStk').value, expiry_date: document.getElementById('pEditExp').value, image_url: document.getElementById('pEditImg').value } });
+}
+function submitBulkProducts() {
+    const raw = document.getElementById('bulkProductsText').value.trim();
+    if (!raw) return alert('⚠️ पहले डेटा पेस्ट करें या Excel/CSV चुनें!');
+    const items = [];
+    raw.split('\n').forEach(line => {
+        const cols = line.split(',').map(x => x.trim());
+        if (cols[0]) items.push({ name: cols[0], category: cols[1] || 'General', cost: Number(cols[2]) || 0, mrp: Number(cols[3]) || Number(cols[4]) || 0, dp: Number(cols[4]) || 0, bv: Number(cols[5]) || 0, stock: Number(cols[6]) || 0, barcode: cols[7] || '', image_url: cols[8] || '', expiry_date: cols[9] || '' });
     });
+    if (items.length > 0) callGasApi({ action: 'bulk_import_products', products: items });
 }
 
 function saveSettingsToSheet() {
     const newAdmUser = document.getElementById('setAdminUser').value.trim();
     const newAdmPass = document.getElementById('setAdminPass').value.trim();
-    if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड खाली नहीं छोड़े जा सकते!');
+    if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड अनिवार्य हैं!');
 
-    const ctoArr = [];
-    document.querySelectorAll('#ctoSlabsBody tr').forEach(tr => {
-        const sbv = Number(tr.querySelector('.c-sbv').value);
-        const pc  = Number(tr.querySelector('.c-pct').value);
-        const lbl = tr.querySelector('.c-label').value.trim();
-        if (sbv >= 1 && pc >= 0) ctoArr.push({ min_sbv: sbv, pct: pc, label: lbl });
-    });
-
-    const upRoyArr = [];
-    document.querySelectorAll('#uplineRoySlabsBody tr').forEach(tr => {
-        const legs = Number(tr.querySelector('.ur-legs').value);
-        const pc   = Number(tr.querySelector('.ur-pct').value);
-        const lbl  = tr.querySelector('.ur-label').value.trim();
-        if (legs >= 1 && pc >= 0) upRoyArr.push({ legs_count: legs, pct: pc, label: lbl });
-    });
-
-    const perfArr = [];
-    document.querySelectorAll('#perfSlabsBody tr').forEach(tr => {
-        const bv = Number(tr.querySelector('.p-min').value);
-        const pc = Number(tr.querySelector('.p-pct').value);
-        if (bv > 0 && pc > 0) perfArr.push({ min_bv: bv, pct: pc });
-    });
-
-    const royArr = [];
-    document.querySelectorAll('#roySlabsBody tr').forEach(tr => {
-        const pin = tr.querySelector('.r-pin').value.trim();
-        if (pin) {
-            royArr.push({
-                pin,
-                main_bv: Number(tr.querySelector('.r-main').value),
-                other_bv: Number(tr.querySelector('.r-other').value),
-                pct: Number(tr.querySelector('.r-pct').value)
-            });
-        }
-    });
-
-    const techArr = [];
-    document.querySelectorAll('#techSlabsBody tr').forEach(tr => {
-        const pin = tr.querySelector('.t-pin').value.trim();
-        if (pin) {
-            techArr.push({
-                pin,
-                each_leg_bv: Number(tr.querySelector('.t-each').value),
-                pct: Number(tr.querySelector('.t-pct').value)
-            });
-        }
-    });
+    const ctoArr = []; document.querySelectorAll('#ctoSlabsBody tr').forEach(tr => { const sbv = Number(tr.querySelector('.c-sbv').value); const pc = Number(tr.querySelector('.c-pct').value); const lbl = tr.querySelector('.c-label').value.trim(); if (sbv >= 1 && pc >= 0) ctoArr.push({ min_sbv: sbv, pct: pc, label: lbl }); });
+    const upRoyArr = []; document.querySelectorAll('#uplineRoySlabsBody tr').forEach(tr => { const legs = Number(tr.querySelector('.ur-legs').value); const pc = Number(tr.querySelector('.ur-pct').value); const lbl = tr.querySelector('.ur-label').value.trim(); if (legs >= 1 && pc >= 0) upRoyArr.push({ legs_count: legs, pct: pc, label: lbl }); });
+    const perfArr = []; document.querySelectorAll('#perfSlabsBody tr').forEach(tr => { const bv = Number(tr.querySelector('.p-min').value); const pc = Number(tr.querySelector('.p-pct').value); if (bv > 0 && pc > 0) perfArr.push({ min_bv: bv, pct: pc }); });
+    const royArr = []; document.querySelectorAll('#roySlabsBody tr').forEach(tr => { const pin = tr.querySelector('.r-pin').value.trim(); if (pin) royArr.push({ pin, main_bv: Number(tr.querySelector('.r-main').value), other_bv: Number(tr.querySelector('.r-other').value), pct: Number(tr.querySelector('.r-pct').value) }); });
+    const techArr = []; document.querySelectorAll('#techSlabsBody tr').forEach(tr => { const pin = tr.querySelector('.t-pin').value.trim(); if (pin) techArr.push({ pin, each_leg_bv: Number(tr.querySelector('.t-each').value), pct: Number(tr.querySelector('.t-pct').value) }); });
 
     callGasApi({
         action: 'save_settings',
         settings: {
-            admin_username: newAdmUser,
-            admin_password: newAdmPass,
-            shop_name: document.getElementById('setShopName').value,
-            shop_address: document.getElementById('setShopAddr').value,
-            royalty_cap_bv: document.getElementById('setRoyaltyCapBv').value,
-            enable_upline_roy_pool: document.getElementById('setUpRoyEn').value,
-            upline_roy_slab_bv: document.getElementById('setUpRoySlabBv').value,
-            upline_roy_slabs_json: JSON.stringify(upRoyArr),
-            tds_pct: document.getElementById('setTdsPct').value,
-            gen_min_self_bv: document.getElementById('setMinSelfBv').value,
-            enable_cto_pool: document.getElementById('setCtoEn').value,
-            cto_slabs_json: JSON.stringify(ctoArr),
-            gen_perf_slabs_json: JSON.stringify(perfArr),
-            gen_royalty_slabs_json: JSON.stringify(royArr),
-            gen_tech_slabs_json: JSON.stringify(techArr)
+            admin_username: newAdmUser, admin_password: newAdmPass,
+            shop_name: document.getElementById('setShopName').value, shop_address: document.getElementById('setShopAddr').value,
+            royalty_cap_bv: document.getElementById('setRoyaltyCapBv').value, enable_upline_roy_pool: document.getElementById('setUpRoyEn').value,
+            upline_roy_slab_bv: document.getElementById('setUpRoySlabBv').value, upline_roy_slabs_json: JSON.stringify(upRoyArr),
+            tds_pct: document.getElementById('setTdsPct').value, gen_min_self_bv: document.getElementById('setMinSelfBv').value,
+            enable_cto_pool: document.getElementById('setCtoEn').value, cto_slabs_json: JSON.stringify(ctoArr),
+            gen_perf_slabs_json: JSON.stringify(perfArr), gen_royalty_slabs_json: JSON.stringify(royArr), gen_tech_slabs_json: JSON.stringify(techArr)
         }
     });
 }
 
 renderCart();
-if (savedGasUrl && sessionStorage.getItem('vm_admin_user') && sessionStorage.getItem('vm_admin_pass')) {
+if (savedGasUrl && sessionStorage.getItem('vm_role') === 'admin' && sessionStorage.getItem('vm_admin_user')) {
     document.getElementById('loginUserInp').value = sessionStorage.getItem('vm_admin_user');
     document.getElementById('loginPassInp').value = sessionStorage.getItem('vm_admin_pass');
     handleAdminLogin(new Event('submit'));
+} else if (savedGasUrl && sessionStorage.getItem('vm_role') === 'member' && sessionStorage.getItem('vm_mem_id')) {
+    document.getElementById('memLoginIdInp').value = sessionStorage.getItem('vm_mem_id');
+    document.getElementById('memLoginPassInp').value = sessionStorage.getItem('vm_mem_pass');
+    handleMemberLogin(new Event('submit'));
 }
 </script>
 
