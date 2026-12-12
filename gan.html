@@ -339,7 +339,7 @@
                     <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
                     <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
                     <div class="inc-row"><span id="trRoyLabel">ROYALTY (3%–8% | Max 3,50,000 BV पर)</span><b id="trRoyInc">₹0.00</b></div>
-                    <div class="inc-row"><span id="trUpRoyLabel" style="color:#b45309;">👑 UPLINE ROYALTY SLAB (डाउनलाइन 3.5L+ पर कंपनी BV का %)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
+                    <div class="inc-row"><span id="trUpRoyLabel" style="color:#b45309;">👑 UPLINE ROYALTY SLAB (3,50,000 BV पर)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
                     <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
@@ -461,28 +461,28 @@
                 </div>
             </div>
 
-            <!-- नया पैनल: डाउनलाइन 3,50,000+ पूरा करने पर अपलाइन को बढ़ते हुए स्लैब के अनुसार कंपनी BV का अलग-अलग % -->
+            <!-- नया पैनल: डाउनलाइन 3,50,000+ पूरा करने पर अपलाइन को बढ़ते हुए स्लैब के अनुसार सिर्फ 3,50,000 BV का % -->
             <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
                 <h3>
-                    <span>👑 अपलाइन रॉयल्टी स्लैब पूल (डाउनलाइन 3,50,000+ BV पूरा करने पर बढ़ता हुआ % — कंपनी कुल BV से)</span>
+                    <span>👑 अपलाइन रॉयल्टी स्लैब (डाउनलाइन 3,50,000+ पूरा करने पर — सिर्फ 3,50,000 BV पर गणना)</span>
                     <button type="button" class="btn" style="background:#d97706;" onclick="addUplineRoySlabRow()">+ नया अपलाइन स्लैब जोड़ें</button>
                 </h3>
 
                 <!-- लाइव प्रतिशत मीटर ताकि कभी कोई कन्फ्यूजन न रहे -->
                 <div class="pct-meter-bar">
-                    <span>📊 <b>वर्तमान प्रतिशत स्थिति:</b> इस अपलाइन रॉयल्टी पूल में अधिकतम <span class="pct-pill" id="upRoyMaxSlabDisplay">0%</span> तक बढ़ाया गया है | कंपनी का कुल अतिरिक्त वितरण (Upline Pool + Customer CTO Pool): <span class="pct-pill" style="background:#34d399;" id="totalExtraPoolPctDisplay">0%</span></span>
+                    <span>📊 <b>वर्तमान प्रतिशत स्थिति:</b> इस अपलाइन रॉयल्टी स्लैब में अधिकतम <span class="pct-pill" id="upRoyMaxSlabDisplay">0%</span> तक बढ़ाया गया है (गणना केवल <b>3,50,000 BV</b> पर होगी — कंपनी कुल BV पर नहीं)</span>
                 </div>
 
                 <div class="grid-2-eq" style="margin-bottom:12px;">
                     <div>
-                        <label>अपलाइन रॉयल्टी पूल स्टेटस:</label>
+                        <label>अपलाइन रॉयल्टी स्लैब स्टेटस:</label>
                         <select id="setUpRoyEn" onchange="recalcLivePctIndicator()">
                             <option value="1">✅ चालू (Enabled)</option>
                             <option value="0">❌ बंद (Disabled)</option>
                         </select>
                     </div>
                     <div>
-                        <label>डाउनलाइन रॉयल्टी स्लैब सीमा (जिस पर यह पूल लागू होगा — उदा. 350000 BV):</label>
+                        <label>रॉयल्टी स्लैब आधार BV (Base & Target BV — उदा. 350000):</label>
                         <input type="number" step="1000" id="setUpRoySlabBv" value="350000">
                     </div>
                 </div>
@@ -492,7 +492,7 @@
                         <tr>
                             <th>डाउनलाइन में 3.5L+ पूरी करने वाली लेग्स की संख्या (Legs Count)</th>
                             <th>रैंक / स्लैब नाम (Label)</th>
-                            <th>कंपनी के कुल BV का प्रतिशत (% बढ़ता हुआ)</th>
+                            <th>3,50,000 BV का प्रतिशत (% बढ़ता हुआ)</th>
                             <th style="width:45px;">×</th>
                         </tr>
                     </thead>
@@ -820,7 +820,6 @@ function renderAllUI() {
     renderGenerationTree();
 }
 
-// लाइव प्रतिशत सूचक अपडेट करें (ताकि पता चले कि कुल कितना % अभी बढ़ चुका है)
 function recalcLivePctIndicator() {
     const upEn = document.getElementById('setUpRoyEn').value === '1';
     let maxUpPct = 0;
@@ -830,11 +829,7 @@ function recalcLivePctIndicator() {
             if (v > maxUpPct) maxUpPct = v;
         });
     }
-    const ctoEn = document.getElementById('setCtoEn').value === '1';
-    const ctoPct = ctoEn ? (Number(document.getElementById('setCtoPct').value) || 0) : 0;
-
     document.getElementById('upRoyMaxSlabDisplay').innerText = maxUpPct.toFixed(2) + '%';
-    document.getElementById('totalExtraPoolPctDisplay').innerText = (maxUpPct + ctoPct).toFixed(2) + '%';
 }
 
 function addUplineRoySlabRow() {
@@ -1112,7 +1107,7 @@ function renderGenerationTree() {
     const ctoMinBv    = Number(s.cto_min_self_bv ?? 200);
     const ctoPct      = Number(s.cto_pool_pct ?? 5);
     const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
-    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
+    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000); // 3,50,000 BV आधार
 
     const map = {};
     const children = {};
@@ -1156,7 +1151,6 @@ function renderGenerationTree() {
         m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
         m.royLegsAchieved = royLegs;
 
-        // बढ़ते हुए अपलाइन रॉयल्टी स्लैब के अनुसार प्रतिशत निकालें
         if (upRoyEn && royLegs > 0) {
             uplineRoySlabs.forEach(us => {
                 if (royLegs >= Number(us.legs_count)) {
@@ -1168,15 +1162,6 @@ function renderGenerationTree() {
         return { gbv: m.gbv, cnt };
     }
     Object.keys(map).forEach(id => calcNode(id));
-
-    // प्रत्येक स्लैब के लिए अलग-अलग कंपनी BV पूल वितरण:
-    // प्रत्येक पात्र अपलाइन को उसके स्लैब % का हिस्सा (उस स्लैब के पात्र अचीवर्स में बांटकर) मिलेगा
-    const slabQualifiersCount = {};
-    Object.values(map).forEach(m => {
-        if (m.upRoySlabPct > 0) {
-            slabQualifiersCount[m.upRoySlabPct] = (slabQualifiersCount[m.upRoySlabPct] || 0) + 1;
-        }
-    });
 
     const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
     const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
@@ -1202,13 +1187,8 @@ function renderGenerationTree() {
     const royBaseBv = Math.min(leader.otherLeg, royCapBv);
     const royInc = (royPct > 0) ? ((royBaseBv * royPct) / 100) : 0;
 
-    // 2. अपलाइन रॉयल्टी स्लैब आय (डाउनलाइन 3.5L+ पूरा करने पर कंपनी कुल BV का बढ़ता हुआ %)
-    let upRoyInc = 0;
-    if (upRoyEn && leader.upRoySlabPct > 0) {
-        const poolAmt = (totalMonthBv * leader.upRoySlabPct) / 100;
-        const sharers = slabQualifiersCount[leader.upRoySlabPct] || 1;
-        upRoyInc = poolAmt / sharers;
-    }
+    // 2. अपलाइन रॉयल्टी स्लैब आय (कंपनी कुल BV पर नहीं — सीधे 3,50,000 BV पर बढ़ता हुआ %)
+    const upRoyInc = (upRoyEn && leader.upRoySlabPct > 0) ? ((upRoySlabBv * leader.upRoySlabPct) / 100) : 0;
 
     let techPct = 0;
     techSlabs.forEach(t => {
@@ -1232,7 +1212,7 @@ function renderGenerationTree() {
     document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
     document.getElementById('trRoyLabel').innerText = `ROYALTY (${royPct}% on ${royBaseBv.toLocaleString('en-IN')} / Max ${royCapBv.toLocaleString('en-IN')} BV)`;
     document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
-    document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% — ${leader.royLegsAchieved} लेग 3.5L+)`;
+    document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% of ${upRoySlabBv.toLocaleString('en-IN')} BV — ${leader.royLegsAchieved} लेग)`;
     document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
     document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
     document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
