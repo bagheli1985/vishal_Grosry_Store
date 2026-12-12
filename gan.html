@@ -65,7 +65,6 @@
         td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
         td input { margin-top: 0; padding: 5px 7px; font-weight: bold; }
 
-        /* स्क्रॉलेबल लिस्ट बॉक्स (Member Database & Stock) */
         .scroll-list-box {
             max-height: 410px;
             overflow-y: auto;
@@ -74,7 +73,6 @@
             background: #ffffff;
         }
 
-        /* POS Product Card with Image */
         .pos-prod-card {
             border: 1.5px solid #e2e8f0;
             padding: 10px;
@@ -195,7 +193,6 @@
                         <input type="text" id="posProdFilter" onkeyup="renderPosProducts()" placeholder="🔍 नाम या कोड से खोजें..." style="width:190px; margin:0; padding:5px 9px;">
                     </h3>
 
-                    <!-- बारकोड स्कैनर बार (USB Scanner + Mobile Camera) -->
                     <div style="background:#eff6ff; border:1.5px solid #93c5fd; padding:9px 11px; border-radius:8px; margin-bottom:12px;">
                         <div style="display:flex; gap:7px; align-items:center;">
                             <input type="text" id="barcodeScanInp" placeholder="🔫 बारकोड स्कैन करें या कोड लिखकर Enter दबाएं..." style="margin:0; font-weight:bold;" onkeydown="if(event.key==='Enter'){event.preventDefault(); scanBarcodeAdd();}">
@@ -266,7 +263,6 @@
                     </div>
                 </h3>
 
-                <!-- अवधि सारांश पट्टी -->
                 <div class="grid-4" style="margin-bottom:12px;">
                     <div class="kpi" style="border-top-color:#16a34a; padding:9px;"><small>अवधि की कुल बिक्री</small><b id="dbRangeSales" style="font-size:16px;">₹0</b></div>
                     <div class="kpi" style="border-top-color:#2563eb; padding:9px;"><small>अवधि में जमा राशि</small><b id="dbRangePaid" style="font-size:16px;">₹0</b></div>
@@ -321,7 +317,7 @@
                 <div class="panel" style="margin-bottom:0;">
                     <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
                     <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
-                    <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
+                    <div class="inc-row"><span id="trRoyLabel">ROYALTY (Max 3,50,000 BV पर)</span><b id="trRoyInc">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#b45309;">👑 UPLINE ROYALTY POOL (डाउनलाइन रॉयल्टी पार पर कंपनी BV का %)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
                     <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
@@ -336,7 +332,7 @@
             </div>
         </div>
 
-        <!-- 5. MEMBER DATABASE (WITH PURCHASE BV & SCROLLABLE LIST BOX) -->
+        <!-- 5. MEMBER DATABASE -->
         <div id="page_members" class="page">
             <div class="grid-2">
                 <div class="panel">
@@ -361,7 +357,6 @@
                         <span>📋 संपूर्ण मेंबर डेटाबेस व खरीदारी BV</span>
                         <input type="text" id="memListSearchInp" onkeyup="renderMembersListBox()" placeholder="🔍 नाम, ID या मोबाइल खोजें..." style="width:210px; margin:0; padding:5px 9px;">
                     </h3>
-                    <!-- फिक्स्ड-हाइट स्क्रॉलेबल लिस्ट बॉक्स -->
                     <div class="scroll-list-box">
                         <table>
                             <thead>
@@ -402,7 +397,6 @@
                         <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
                     </div>
 
-                    <!-- बल्क प्रोडक्ट लोड बॉक्स -->
                     <div class="panel" style="border-top:4px solid #16a34a; background:#f0fdf4;">
                         <h3>📤 बल्क प्रोडक्ट अपलोड (Bulk Load — एक साथ 100+ आइटम)</h3>
                         <p style="font-size:11.5px; color:#334155; margin-bottom:6px;">
@@ -446,21 +440,25 @@
             </div>
 
             <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
-                <h3>👑 डाउनलाइन रॉयल्टी पार करने पर अपलाइन बोनस (Upline Royalty Override — Company Total BV Pool)</h3>
+                <h3>👑 रॉयल्टी कैपिंग एवं अपलाइन रॉयल्टी पूल (Royalty Cap & Override)</h3>
                 <div class="grid-3">
                     <div>
-                        <label>अपलाइन रॉयल्टी पूल स्टेटस:</label>
-                        <select id="setUpRoyEn">
-                            <option value="1">✅ चालू (Enabled)</option>
-                            <option value="0">❌ बंद (Disabled)</option>
-                        </select>
+                        <label>रॉयल्टी गणना की अधिकतम BV सीमा (Royalty Cap BV) *:</label>
+                        <input type="number" step="1000" id="setRoyaltyCapBv" value="350000">
+                        <small style="color:#78350f;">उदा. 350000 — इससे ऊपर जाने पर भी रॉयल्टी केवल 3,50,000 BV पर ही मिलेगी।</small>
                     </div>
                     <div>
-                        <label>डाउनलाइन रॉयल्टी स्लैब सीमा (उदा. 350000 BV) *:</label>
-                        <input type="number" step="1000" id="setUpRoySlabBv">
+                        <label>अपलाइन रॉयल्टी पूल स्टेटस व डाउनलाइन स्लैब सीमा:</label>
+                        <div style="display:grid; grid-template-columns:0.8fr 1.2fr; gap:6px;">
+                            <select id="setUpRoyEn">
+                                <option value="1">✅ चालू</option>
+                                <option value="0">❌ बंद</option>
+                            </select>
+                            <input type="number" step="1000" id="setUpRoySlabBv" placeholder="350000">
+                        </div>
                     </div>
                     <div>
-                        <label>कंपनी के कुल बिज़नेस वॉल्यूम (Total BV) का कितना % देना है *:</label>
+                        <label>अपलाइन पूल हेतु कंपनी के कुल BV का प्रतिशत (%):</label>
                         <input type="number" step="0.25" id="setUpRoyCompPct">
                     </div>
                 </div>
@@ -510,7 +508,7 @@
                 <div>
                     <div class="panel" style="border-top: 4px solid #eab308;">
                         <h3>
-                            <span>👑 2. रॉयल्टी स्लैब (Other Legs + Self BV पर 3%–8%)</span>
+                            <span>👑 2. रॉयल्टी स्लैब (3%–8% | Max 3,50,000 BV कैपिंग)</span>
                             <button type="button" class="btn" style="background:#ca8a04; padding:4px 9px;" onclick="addRoyaltySlabRow()">+ रैंक जोड़ें</button>
                         </h3>
                         <table>
@@ -701,6 +699,7 @@ function renderAllUI() {
     document.getElementById('setAdminPass').value = s.admin_password || 'admin123';
     document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट एवं वेलनेस सेंटर';
 
+    document.getElementById('setRoyaltyCapBv').value = s.royalty_cap_bv ?? 350000;
     document.getElementById('setUpRoyEn').value = String(s.enable_upline_roy_pool ?? '1');
     document.getElementById('setUpRoySlabBv').value = s.upline_roy_slab_bv ?? 350000;
     document.getElementById('setUpRoyCompPct').value = s.upline_roy_company_pct ?? 3;
@@ -762,7 +761,6 @@ function renderAllUI() {
     renderGenerationTree();
 }
 
-// POS प्रोडक्ट कार्ड्स (इमेज व बारकोड सहित)
 function renderPosProducts() {
     const q = (document.getElementById('posProdFilter').value || '').toLowerCase().trim();
     const filtered = APP_STATE.products.filter(p =>
@@ -788,7 +786,6 @@ function renderPosProducts() {
     }).join('');
 }
 
-// बारकोड स्कैन से तुरंत कार्ट में जोड़ना
 function scanBarcodeAdd() {
     const inp = document.getElementById('barcodeScanInp');
     const code = inp.value.trim().toLowerCase();
@@ -807,7 +804,6 @@ function scanBarcodeAdd() {
     }
 }
 
-// मोबाइल कैमरा बारकोड स्कैनर
 async function toggleCameraScanner() {
     const box = document.getElementById('cameraScannerBox');
     if (box.style.display === 'block') {
@@ -845,7 +841,6 @@ function stopCameraScanner() {
     document.getElementById('cameraScannerBox').style.display = 'none';
 }
 
-// डे-बुक (दिनांक से दिनांक तक फ़िल्टर + रिटर्न ऑर्डर + एडिट/डिलीट)
 function resetDaybookDates() {
     document.getElementById('dbFromDate').value = '';
     document.getElementById('dbToDate').value = '';
@@ -907,7 +902,6 @@ function returnOrderAction(orderNo) {
     callGasApi({ action: 'return_order', order_no: orderNo });
 }
 
-// मेंबर डेटाबेस (मासिक Self BV व कुल खरीदारी BV के साथ स्क्रॉलेबल लिस्ट बॉक्स में)
 function renderMembersListBox() {
     const q = (document.getElementById('memListSearchInp').value || '').toLowerCase().trim();
     const curMonth = new Date().toISOString().slice(0, 7);
@@ -947,7 +941,6 @@ function renderMembersListBox() {
     }).join('');
 }
 
-// स्टॉक लिस्ट (फोटो थंबनेल सहित)
 function renderStockList() {
     document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => {
         const thumb = p.image_url
@@ -1024,6 +1017,7 @@ function renderGenerationTree() {
 
     const tdsPct     = Number(s.tds_pct ?? 5);
     const minSelfReq = Number(s.gen_min_self_bv ?? 0);
+    const royCapBv   = Number(s.royalty_cap_bv ?? 350000); // रॉयल्टी कैपिंग सीमा (3,50,000 BV)
     const ctoEn      = String(s.enable_cto_pool ?? '1') === '1';
     const ctoMinBv   = Number(s.cto_min_self_bv ?? 200);
     const ctoPct     = Number(s.cto_pool_pct ?? 5);
@@ -1100,11 +1094,14 @@ function renderGenerationTree() {
     });
     const perfTotal = selfInc + diffInc;
 
+    // रॉयल्टी केवल अधिकतम royCapBv (3,50,000 BV) पर ही मिलेगी!
     let royPct = 0, pin = leader.pct + '% Slab';
     roySlabs.forEach(r => {
         if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
     });
-    const royInc = (leader.otherLeg * royPct) / 100;
+    const royBaseBv = Math.min(leader.otherLeg, royCapBv);
+    const royInc = (royPct > 0) ? ((royBaseBv * royPct) / 100) : 0;
+
     const upRoyInc = leader.royLegsAchieved * perRoyShareAmt;
 
     let techPct = 0;
@@ -1127,6 +1124,7 @@ function renderGenerationTree() {
     document.getElementById('trGbv').innerText = leader.gbv;
 
     document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
+    document.getElementById('trRoyLabel').innerText = `ROYALTY (${royPct}% on ${royBaseBv.toLocaleString('en-IN')} / Max ${royCapBv.toLocaleString('en-IN')} BV)`;
     document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
     document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
     document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
@@ -1315,6 +1313,7 @@ function saveSettingsToSheet() {
             admin_username: newAdmUser,
             admin_password: newAdmPass,
             shop_name: document.getElementById('setShopName').value,
+            royalty_cap_bv: document.getElementById('setRoyaltyCapBv').value,
             enable_upline_roy_pool: document.getElementById('setUpRoyEn').value,
             upline_roy_slab_bv: document.getElementById('setUpRoySlabBv').value,
             upline_roy_company_pct: document.getElementById('setUpRoyCompPct').value,
