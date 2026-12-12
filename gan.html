@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — POS, बारकोड, बल्क स्टॉक एवं RCM प्लान</title>
+    <title>विशाल मार्ट — POS, Excel/CSV अपलोड, फोटो अपलोड व RCM प्लान</title>
+    <!-- Excel (.xlsx / .xls / .csv) पढ़ने के लिए SheetJS लाइब्रेरी -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
 
         .login-screen {
             min-height: 100vh;
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%); 
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -180,7 +182,7 @@
             <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक व रिटर्न</button>
             <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
             <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
-            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक व बल्क अपलोड</button>
+            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक (Excel/CSV/Photo)</button>
             <button class="nav-btn" onclick="showPage('settings', this)">⚙️ एडमिन व RCM सेटिंग्स</button>
             <button class="nav-btn logout" onclick="logoutAdmin()">🚪 लॉगआउट</button>
         </div>
@@ -341,7 +343,7 @@
                     <div class="inc-row"><span id="trRoyLabel">ROYALTY (3%–8% | Max 3,50,000 BV पर)</span><b id="trRoyInc">₹0.00</b></div>
                     <div class="inc-row"><span id="trUpRoyLabel" style="color:#b45309;">👑 UPLINE ROYALTY SLAB (3,50,000 BV पर)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
                     <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
-                    <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
+                    <div class="inc-row"><span id="trCtoLabel" style="color:#0f766e;">🎁 SELF BV CONSISTENCY POOL</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
                     <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
                 </div>
@@ -397,12 +399,13 @@
             </div>
         </div>
 
-        <!-- 6. STOCK -->
+        <!-- 6. STOCK: COMPUTER PHOTO UPLOAD + EXCEL/CSV FILE UPLOAD -->
         <div id="page_stock" class="page">
             <div class="grid-2">
                 <div>
+                    <!-- सिंगल प्रोडक्ट + कंप्यूटर से फोटो अपलोड -->
                     <div class="panel" style="border-top:4px solid #0284c7;">
-                        <h3>📥 सिंगल प्रोडक्ट जोड़ें / एडिट करें (इमेज व बारकोड सहित)</h3>
+                        <h3>📥 प्रोडक्ट जोड़ें / एडिट करें (कंप्यूटर फोटो अपलोड सहित)</h3>
                         <input type="hidden" id="pEditId">
                         <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
                         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -413,24 +416,43 @@
                             <div><label>बिज़नेस वॉल्यूम (BV):</label><input type="number" id="pEditBv"></div>
                             <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
                         </div>
-                        <label>प्रोडक्ट फोटो लिंक (Image URL - वैकल्पिक):</label>
-                        <input type="text" id="pEditImg" placeholder="https://example.com/product.jpg">
+
+                        <!-- कंप्यूटर/मोबाइल से फोटो अपलोड बॉक्स -->
+                        <div style="background:#f0f9ff; border:1.5px dashed #38bdf8; padding:10px; border-radius:8px; margin-top:10px;">
+                            <label style="margin-top:0; color:#0369a1;">🖼️ कंप्यूटर से प्रोडक्ट फोटो अपलोड करें (Google Drive):</label>
+                            <div style="display:flex; gap:8px; align-items:center; margin-top:5px;">
+                                <input type="file" id="pLocalImgFile" accept="image/*" style="margin:0; background:white; padding:5px;" onchange="uploadProductPhotoFromComputer(this)">
+                                <img id="pImgPreview" src="" style="width:46px; height:46px; object-fit:cover; border-radius:6px; display:none; border:1px solid #cbd5e1;">
+                            </div>
+                            <small id="pImgUploadStatus" style="color:#0284c7; font-weight:bold; display:block; margin-top:4px;"></small>
+                            <input type="text" id="pEditImg" placeholder="या सीधे Image URL पेस्ट करें..." style="margin-top:6px; font-size:12px;">
+                        </div>
+
                         <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
                     </div>
 
+                    <!-- Excel (.xlsx/.xls) एवं CSV फ़ाइल अपलोड बॉक्स -->
                     <div class="panel" style="border-top:4px solid #16a34a; background:#f0fdf4;">
-                        <h3>📤 बल्क प्रोडक्ट अपलोड (Bulk Load — एक साथ 100+ आइटम)</h3>
-                        <p style="font-size:11.5px; color:#334155; margin-bottom:6px;">
-                            हर लाइन में कॉमा (<code>,</code>) से अलग करके लिखें: <b>नाम, श्रेणी, Cost, DP, BV, Stock, Barcode, ImageURL</b>
-                        </p>
-                        <textarea id="bulkProductsText" rows="5" placeholder="गिलोय घनवटी, Ayurveda, 120, 180, 90, 40, 890201, &#10;त्रिफला चूर्ण, Ayurveda, 70, 110, 55, 60, 890202, "></textarea>
+                        <h3>
+                            <span>📊 Excel (.xlsx/.xls) या CSV फ़ाइल से बल्क अपलोड</span>
+                            <button type="button" class="btn" style="background:#15803d; padding:4px 9px;" onclick="downloadSampleCsvTemplate()">⬇️ सैंपल CSV डाउनलोड</button>
+                        </h3>
+
+                        <div style="background:white; border:1.5px dashed #4ade80; padding:10px; border-radius:8px; margin-bottom:10px;">
+                            <label style="margin-top:0; color:#166534;">📁 कंप्यूटर से Excel या CSV फ़ाइल चुनें:</label>
+                            <input type="file" id="excelCsvFileInp" accept=".xlsx,.xls,.csv" style="margin-top:5px;" onchange="handleExcelCsvFileUpload(this)">
+                            <small style="color:#475569; display:block; margin-top:4px;">कॉलम क्रम: <b>Name, Category, Cost, DP, BV, Stock, Barcode, ImageURL</b></small>
+                        </div>
+
+                        <label style="margin-top:4px;">या सीधे कॉमा (<code>,</code>) से डेटा पेस्ट करें:</label>
+                        <textarea id="bulkProductsText" rows="3" placeholder="गिलोय घनवटी, Ayurveda, 120, 180, 90, 40, 890201, &#10;त्रिफला चूर्ण, Ayurveda, 70, 110, 55, 60, 890202, "></textarea>
                         <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:8px;" onclick="submitBulkProducts()">🚀 सभी आइटम्स एक साथ लोड करें</button>
                     </div>
                 </div>
 
                 <div class="panel">
-                    <h3>📦 लाइव स्टॉक लिस्ट</h3>
-                    <div class="scroll-list-box" style="max-height:580px;">
+                    <h3>📦 लाइव स्टॉक लिस्ट (<span id="stockTotalCount">0</span> आइटम)</h3>
+                    <div class="scroll-list-box" style="max-height:650px;">
                         <table>
                             <thead><tr><th>फोटो</th><th>ID / बारकोड</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
                             <tbody id="stockTableBody"></tbody>
@@ -461,19 +483,60 @@
                 </div>
             </div>
 
-            <!-- नया पैनल: डाउनलाइन 3,50,000+ पूरा करने पर अपलाइन को बढ़ते हुए स्लैब के अनुसार सिर्फ 3,50,000 BV का % -->
+            <!-- नया पैनल: न्यूनतम मासिक Self BV स्लैब्स (ताकि कंपनी अपने हिसाब से % डाल सके) -->
+            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
+                <h3>
+                    <span>🎁 न्यूनतम मासिक Self BV स्लैब्स (कंपनी अपने हिसाब से हर स्लैब पर % डाले — Company Total BV पूल)</span>
+                    <button type="button" class="btn" style="background:#0d9488;" onclick="addCtoSlabRow()">+ नया Self BV स्लैब जोड़ें</button>
+                </h3>
+
+                <div class="pct-meter-bar">
+                    <span>📊 <b>Self BV पूल कुल आवंटन:</b> सभी Self BV स्लैब्स को मिलाकर कंपनी के कुल BV का कुल <span class="pct-pill" style="background:#34d399;" id="ctoTotalPctDisplay">0%</span> आवंटित किया गया है</span>
+                </div>
+
+                <div class="grid-3" style="margin-bottom:12px;">
+                    <div>
+                        <label>Self BV स्लैब पूल स्टेटस:</label>
+                        <select id="setCtoEn" onchange="recalcLivePctIndicator()">
+                            <option value="1">✅ चालू (Enabled)</option>
+                            <option value="0">❌ बंद (Disabled)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>TDS कटौती (%):</label>
+                        <input type="number" step="0.1" id="setTdsPct">
+                    </div>
+                    <div>
+                        <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label>
+                        <input type="number" step="1" id="setMinSelfBv">
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>न्यूनतम मासिक Self BV (उदा. 200, 500, 1000)</th>
+                            <th>स्लैब का नाम / रैंक (Label)</th>
+                            <th>कंपनी के कुल BV का प्रतिशत (% डालें)</th>
+                            <th style="width:45px;">×</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ctoSlabsBody"></tbody>
+                </table>
+            </div>
+
+            <!-- अपलाइन रॉयल्टी स्लैब (सिर्फ 3,50,000 BV पर) -->
             <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
                 <h3>
                     <span>👑 अपलाइन रॉयल्टी स्लैब (डाउनलाइन 3,50,000+ पूरा करने पर — सिर्फ 3,50,000 BV पर गणना)</span>
                     <button type="button" class="btn" style="background:#d97706;" onclick="addUplineRoySlabRow()">+ नया अपलाइन स्लैब जोड़ें</button>
                 </h3>
 
-                <!-- लाइव प्रतिशत मीटर ताकि कभी कोई कन्फ्यूजन न रहे -->
                 <div class="pct-meter-bar">
-                    <span>📊 <b>वर्तमान प्रतिशत स्थिति:</b> इस अपलाइन रॉयल्टी स्लैब में अधिकतम <span class="pct-pill" id="upRoyMaxSlabDisplay">0%</span> तक बढ़ाया गया है (गणना केवल <b>3,50,000 BV</b> पर होगी — कंपनी कुल BV पर नहीं)</span>
+                    <span>📊 <b>वर्तमान प्रतिशत स्थिति:</b> इस अपलाइन रॉयल्टी स्लैब में अधिकतम <span class="pct-pill" id="upRoyMaxSlabDisplay">0%</span> तक बढ़ाया गया है (गणना केवल <b>3,50,000 BV</b> पर होगी)</span>
                 </div>
 
-                <div class="grid-2-eq" style="margin-bottom:12px;">
+                <div class="grid-3" style="margin-bottom:12px;">
                     <div>
                         <label>अपलाइन रॉयल्टी स्लैब स्टेटस:</label>
                         <select id="setUpRoyEn" onchange="recalcLivePctIndicator()">
@@ -482,8 +545,12 @@
                         </select>
                     </div>
                     <div>
-                        <label>रॉयल्टी स्लैब आधार BV (Base & Target BV — उदा. 350000):</label>
+                        <label>रॉयल्टी स्लैब आधार BV (उदा. 350000):</label>
                         <input type="number" step="1000" id="setUpRoySlabBv" value="350000">
+                    </div>
+                    <div>
+                        <label>मुख्य रॉयल्टी (3%–8%) की अधिकतम BV सीमा (Cap BV):</label>
+                        <input type="number" step="1000" id="setRoyaltyCapBv" value="350000">
                     </div>
                 </div>
 
@@ -498,40 +565,6 @@
                     </thead>
                     <tbody id="uplineRoySlabsBody"></tbody>
                 </table>
-            </div>
-
-            <!-- मुख्य रॉयल्टी कैपिंग व ग्राहक कंसिस्टेंसी पूल -->
-            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
-                <h3>🎁 मुख्य रॉयल्टी कैपिंग एवं ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV)</h3>
-                <div class="grid-3">
-                    <div>
-                        <label>मुख्य रॉयल्टी (3%–8%) की अधिकतम BV सीमा (Cap BV):</label>
-                        <input type="number" step="1000" id="setRoyaltyCapBv" value="350000">
-                    </div>
-                    <div>
-                        <label>200/300+ SBV ग्राहक पूल स्टेटस:</label>
-                        <select id="setCtoEn" onchange="recalcLivePctIndicator()">
-                            <option value="1">✅ चालू (Enabled)</option>
-                            <option value="0">❌ बंद (Disabled)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label>न्यूनतम मासिक Self BV (उदा. 200 या 300):</label>
-                        <input type="number" step="1" id="setCtoMinBv">
-                    </div>
-                    <div>
-                        <label>ग्राहक पूल हेतु कंपनी के कुल BV का प्रतिशत (%):</label>
-                        <input type="number" step="0.25" id="setCtoPct" oninput="recalcLivePctIndicator()">
-                    </div>
-                    <div>
-                        <label>TDS कटौती (%):</label>
-                        <input type="number" step="0.1" id="setTdsPct">
-                    </div>
-                    <div>
-                        <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label>
-                        <input type="number" step="1" id="setMinSelfBv">
-                    </div>
-                </div>
             </div>
 
             <!-- RCM-Style Slabs Editor -->
@@ -597,6 +630,11 @@ const DEFAULT_UPLINE_ROY_SLABS = [
     { legs_count: 2, pct: 2.0, label: '2 Legs 3.5L+ (Gold Upline)' },
     { legs_count: 3, pct: 3.0, label: '3 Legs 3.5L+ (Emerald Upline)' },
     { legs_count: 4, pct: 4.0, label: '4+ Legs 3.5L+ (Diamond Upline)' }
+];
+const DEFAULT_CTO_SLABS = [
+    { min_sbv: 200, pct: 2.0, label: '200+ SBV Smart Buyer' },
+    { min_sbv: 500, pct: 2.0, label: '500+ SBV Super Buyer' },
+    { min_sbv: 1000, pct: 1.0, label: '1000+ SBV Star Buyer' }
 ];
 const DEFAULT_TECH_SLABS = [
     { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
@@ -711,14 +749,105 @@ async function callGasApi(payload) {
             if (payload.action === 'bulk_import_products') {
                 alert(`✅ ${data.imported || 0} प्रोडक्ट्स सफलतापूर्वक बल्क में लोड हो गए हैं!`);
                 document.getElementById('bulkProductsText').value = '';
+                document.getElementById('excelCsvFileInp').value = '';
             }
             renderAllUI();
         }
+        return data;
     } catch (e) {
         alert('Google Sheet सिंक त्रुटि: ' + e.message);
     } finally {
         document.getElementById('loaderBar').style.display = 'none';
     }
+}
+
+// कंप्यूटर/मोबाइल से फोटो अपलोड करना (Google Drive में)
+function uploadProductPhotoFromComputer(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('pImgUploadStatus');
+    const prevEl   = document.getElementById('pImgPreview');
+    statusEl.innerText = '⏳ फोटो Google Drive पर अपलोड हो रही है, कृपया प्रतीक्षा करें...';
+
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+        const dataUrl = ev.target.result;
+        prevEl.src = dataUrl;
+        prevEl.style.display = 'block';
+
+        const base64 = dataUrl.split(',')[1];
+        const res = await callGasApi({
+            action: 'upload_product_image',
+            file_name: file.name,
+            mime_type: file.type || 'image/jpeg',
+            base64: base64
+        });
+        if (res && res.ok && res.image_url) {
+            document.getElementById('pEditImg').value = res.image_url;
+            statusEl.innerText = '✅ फोटो अपलोड हो गई! अब नीचे "💾 प्रोडक्ट सेव करें" दबाएं।';
+        } else {
+            statusEl.innerText = '❌ फोटो अपलोड विफल रही।';
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+// Excel (.xlsx / .xls) और CSV फ़ाइल पढ़कर बल्क अपलोड करना
+function handleExcelCsvFileUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+
+            const items = [];
+            rows.forEach((r, idx) => {
+                if (!r || !r[0]) return;
+                const col0 = String(r[0]).trim();
+                // हेडर पंक्ति छोड़ें
+                if (idx === 0 && (col0.toLowerCase() === 'name' || col0 === 'नाम' || col0.toLowerCase() === 'product name')) return;
+
+                items.push({
+                    name: col0,
+                    category: String(r[1] || 'General').trim(),
+                    cost: Number(r[2]) || 0,
+                    dp: Number(r[3]) || 0,
+                    bv: Number(r[4]) || 0,
+                    stock: Number(r[5]) || 0,
+                    barcode: String(r[6] || '').trim(),
+                    image_url: String(r[7] || '').trim()
+                });
+            });
+
+            if (items.length === 0) {
+                alert('⚠️ इस Excel/CSV फ़ाइल में कोई वैध प्रोडक्ट डेटा नहीं मिला!');
+                return;
+            }
+            if (confirm(`फ़ाइल "${file.name}" में ${items.length} प्रोडक्ट्स मिले हैं। क्या आप इन्हें स्टॉक में अपलोड करना चाहते हैं?`)) {
+                callGasApi({ action: 'bulk_import_products', products: items });
+            }
+        } catch (err) {
+            alert('❌ फ़ाइल पढ़ने में त्रुटि: ' + err.message);
+        }
+    };
+    reader.readAsArrayBuffer(file);
+}
+
+// सैंपल CSV टेम्पलेट डाउनलोड करें
+function downloadSampleCsvTemplate() {
+    const csvContent = "Name,Category,Cost,DP,BV,Stock,Barcode,ImageURL\n" +
+                       "गिलोय घनवटी (60 Tab),Ayurveda,120,180,90,50,890301,\n" +
+                       "आंवला रस (500ml),Wellness,110,165,85,40,890302,\n" +
+                       "पंचतुलसी ड्रॉप्स (30ml),Ayurveda,80,140,70,60,890303,";
+    const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "Vishal_Mart_Stock_Template.csv";
+    link.click();
 }
 
 function showPage(id, btn) {
@@ -754,13 +883,21 @@ function renderAllUI() {
     document.getElementById('setTdsPct').value = s.tds_pct ?? 5;
     document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
     document.getElementById('setCtoEn').value = String(s.enable_cto_pool ?? '1');
-    document.getElementById('setCtoMinBv').value = s.cto_min_self_bv ?? 200;
-    document.getElementById('setCtoPct').value = s.cto_pool_pct ?? 5;
 
+    const ctoSlabs       = parseJsonSafe(s.cto_slabs_json, DEFAULT_CTO_SLABS);
     const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
     const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
     const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS);
     const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    document.getElementById('ctoSlabsBody').innerHTML = ctoSlabs.map(r => `
+        <tr>
+            <td><input type="number" min="1" class="c-sbv" value="${r.min_sbv}" oninput="recalcLivePctIndicator()"></td>
+            <td><input type="text" class="c-label" value="${r.label || ''}"></td>
+            <td><input type="number" step="0.25" class="c-pct" value="${r.pct}" oninput="recalcLivePctIndicator()"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
+        </tr>
+    `).join('');
 
     document.getElementById('uplineRoySlabsBody').innerHTML = uplineRoySlabs.map(r => `
         <tr>
@@ -821,6 +958,15 @@ function renderAllUI() {
 }
 
 function recalcLivePctIndicator() {
+    const ctoEn = document.getElementById('setCtoEn').value === '1';
+    let sumCtoPct = 0;
+    if (ctoEn) {
+        document.querySelectorAll('#ctoSlabsBody .c-pct').forEach(inp => {
+            sumCtoPct += (Number(inp.value) || 0);
+        });
+    }
+    document.getElementById('ctoTotalPctDisplay').innerText = sumCtoPct.toFixed(2) + '%';
+
     const upEn = document.getElementById('setUpRoyEn').value === '1';
     let maxUpPct = 0;
     if (upEn) {
@@ -830,6 +976,18 @@ function recalcLivePctIndicator() {
         });
     }
     document.getElementById('upRoyMaxSlabDisplay').innerText = maxUpPct.toFixed(2) + '%';
+}
+
+function addCtoSlabRow() {
+    document.getElementById('ctoSlabsBody').insertAdjacentHTML('beforeend', `
+        <tr>
+            <td><input type="number" min="1" class="c-sbv" value="1500" oninput="recalcLivePctIndicator()"></td>
+            <td><input type="text" class="c-label" value="1500+ SBV Club"></td>
+            <td><input type="number" step="0.25" class="c-pct" value="1.5" oninput="recalcLivePctIndicator()"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
+        </tr>
+    `);
+    recalcLivePctIndicator();
 }
 
 function addUplineRoySlabRow() {
@@ -1026,9 +1184,10 @@ function renderMembersListBox() {
 }
 
 function renderStockList() {
+    document.getElementById('stockTotalCount').innerText = APP_STATE.products.length;
     document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => {
         const thumb = p.image_url
-            ? `<img src="${p.image_url}" style="width:36px; height:36px; object-fit:cover; border-radius:5px;">`
+            ? `<img src="${p.image_url}" style="width:36px; height:36px; object-fit:cover; border-radius:5px;" onerror="this.style.display='none'">`
             : `📦`;
         return `
         <tr>
@@ -1045,7 +1204,7 @@ function renderStockList() {
 
 function submitBulkProducts() {
     const raw = document.getElementById('bulkProductsText').value.trim();
-    if (!raw) return alert('कृपया पहले प्रोडक्ट्स की सूची पेस्ट करें!');
+    if (!raw) return alert('कृपया पहले प्रोडक्ट्स की सूची पेस्ट करें या ऊपर Excel/CSV फ़ाइल चुनें!');
     const lines = raw.split('\n');
     const items = [];
     lines.forEach(line => {
@@ -1095,6 +1254,7 @@ function renderGenerationTree() {
     const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
     const s = APP_STATE.settings || {};
 
+    const ctoSlabs       = parseJsonSafe(s.cto_slabs_json, DEFAULT_CTO_SLABS).sort((a,b) => Number(a.min_sbv) - Number(b.min_sbv));
     const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
     const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
     const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS).sort((a,b) => Number(a.legs_count) - Number(b.legs_count));
@@ -1104,15 +1264,13 @@ function renderGenerationTree() {
     const minSelfReq  = Number(s.gen_min_self_bv ?? 0);
     const royCapBv    = Number(s.royalty_cap_bv ?? 350000);
     const ctoEn       = String(s.enable_cto_pool ?? '1') === '1';
-    const ctoMinBv    = Number(s.cto_min_self_bv ?? 200);
-    const ctoPct      = Number(s.cto_pool_pct ?? 5);
     const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
-    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000); // 3,50,000 BV आधार
+    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
 
     const map = {};
     const children = {};
     APP_STATE.members.forEach(m => {
-        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0, upRoySlabPct: 0, upRoyLabel: '' };
+        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0, upRoySlabPct: 0 };
         if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
             if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
             children[m.sponsor_id].push(m.member_id);
@@ -1155,7 +1313,6 @@ function renderGenerationTree() {
             uplineRoySlabs.forEach(us => {
                 if (royLegs >= Number(us.legs_count)) {
                     m.upRoySlabPct = Number(us.pct);
-                    m.upRoyLabel = us.label || (us.legs_count + ' Legs');
                 }
             });
         }
@@ -1163,11 +1320,25 @@ function renderGenerationTree() {
     }
     Object.keys(map).forEach(id => calcNode(id));
 
-    const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
-    const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
-
     const leader = map[rootId] || Object.values(map)[0];
     if (!leader) return;
+
+    // कस्टम Self BV स्लैब पूल गणना (प्रत्येक पात्र स्लैब का हिस्सा जुड़ेगा)
+    let ctoInc = 0;
+    let ctoBadges = [];
+    if (ctoEn && totalMonthBv > 0) {
+        ctoSlabs.forEach(cs => {
+            const reqSbv = Number(cs.min_sbv) || 0;
+            const poolPct = Number(cs.pct) || 0;
+            if (reqSbv > 0 && poolPct > 0 && leader.sbv >= reqSbv) {
+                const quals = Object.values(map).filter(x => x.sbv >= reqSbv).length;
+                if (quals > 0) {
+                    ctoInc += ((totalMonthBv * poolPct) / 100) / quals;
+                    ctoBadges.push(`${reqSbv}+ (${poolPct}%)`);
+                }
+            }
+        });
+    }
 
     const selfInc = (leader.sbv * leader.pct) / 100;
     let diffInc = 0;
@@ -1179,7 +1350,6 @@ function renderGenerationTree() {
     });
     const perfTotal = selfInc + diffInc;
 
-    // 1. मुख्य रॉयल्टी (3%–8% वही रहेगा, Max 3,50,000 BV पर)
     let royPct = 0, pin = leader.pct + '% Slab';
     roySlabs.forEach(r => {
         if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
@@ -1187,7 +1357,7 @@ function renderGenerationTree() {
     const royBaseBv = Math.min(leader.otherLeg, royCapBv);
     const royInc = (royPct > 0) ? ((royBaseBv * royPct) / 100) : 0;
 
-    // 2. अपलाइन रॉयल्टी स्लैब आय (कंपनी कुल BV पर नहीं — सीधे 3,50,000 BV पर बढ़ता हुआ %)
+    // अपलाइन रॉयल्टी स्लैब (सिर्फ 3,50,000 BV पर)
     const upRoyInc = (upRoyEn && leader.upRoySlabPct > 0) ? ((upRoySlabBv * leader.upRoySlabPct) / 100) : 0;
 
     let techPct = 0;
@@ -1195,7 +1365,6 @@ function renderGenerationTree() {
         if (leader.mainLeg >= Number(t.each_leg_bv) && leader.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
     });
     const techInc = (leader.gbv * techPct) / 100;
-    const ctoInc = ctoQuals.includes(leader.member_id) ? ctoPerHead : 0;
 
     const gross = perfTotal + royInc + upRoyInc + techInc + ctoInc;
     const tds = (gross * tdsPct) / 100;
@@ -1215,6 +1384,7 @@ function renderGenerationTree() {
     document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% of ${upRoySlabBv.toLocaleString('en-IN')} BV — ${leader.royLegsAchieved} लेग)`;
     document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
     document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
+    document.getElementById('trCtoLabel').innerText = ctoBadges.length > 0 ? `🎁 SELF BV SLAB POOL [${ctoBadges.join(', ')}]` : '🎁 SELF BV SLAB POOL';
     document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
     document.getElementById('trTdsAmt').innerText = '- ₹' + tds.toFixed(2);
     document.getElementById('trNetInc').innerText = '₹' + net.toFixed(2);
@@ -1338,6 +1508,9 @@ function fillEditProduct(pid) {
     document.getElementById('pEditBv').value = p.bv;
     document.getElementById('pEditStk').value = p.stock;
     document.getElementById('pEditImg').value = p.image_url || '';
+    const prevEl = document.getElementById('pImgPreview');
+    if (p.image_url) { prevEl.src = p.image_url; prevEl.style.display = 'block'; }
+    else { prevEl.style.display = 'none'; }
 }
 
 function saveProductToSheet() {
@@ -1355,12 +1528,23 @@ function saveProductToSheet() {
             image_url: document.getElementById('pEditImg').value
         }
     });
+    document.getElementById('pEditId').value = '';
+    document.getElementById('pLocalImgFile').value = '';
+    document.getElementById('pImgUploadStatus').innerText = '';
 }
 
 function saveSettingsToSheet() {
     const newAdmUser = document.getElementById('setAdminUser').value.trim();
     const newAdmPass = document.getElementById('setAdminPass').value.trim();
     if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड खाली नहीं छोड़े जा सकते!');
+
+    const ctoArr = [];
+    document.querySelectorAll('#ctoSlabsBody tr').forEach(tr => {
+        const sbv = Number(tr.querySelector('.c-sbv').value);
+        const pc  = Number(tr.querySelector('.c-pct').value);
+        const lbl = tr.querySelector('.c-label').value.trim();
+        if (sbv >= 1 && pc >= 0) ctoArr.push({ min_sbv: sbv, pct: pc, label: lbl });
+    });
 
     const upRoyArr = [];
     document.querySelectorAll('#uplineRoySlabsBody tr').forEach(tr => {
@@ -1415,8 +1599,7 @@ function saveSettingsToSheet() {
             tds_pct: document.getElementById('setTdsPct').value,
             gen_min_self_bv: document.getElementById('setMinSelfBv').value,
             enable_cto_pool: document.getElementById('setCtoEn').value,
-            cto_min_self_bv: document.getElementById('setCtoMinBv').value,
-            cto_pool_pct: document.getElementById('setCtoPct').value,
+            cto_slabs_json: JSON.stringify(ctoArr),
             gen_perf_slabs_json: JSON.stringify(perfArr),
             gen_royalty_slabs_json: JSON.stringify(royArr),
             gen_tech_slabs_json: JSON.stringify(techArr)
