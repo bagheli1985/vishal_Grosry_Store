@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — संपूर्ण क्लाउड POS, मेंबर पोर्टल व RCM प्लान</title>
+    <title>विशाल मार्ट — स्मार्ट वॉलेट, मेंबर ट्री पोर्टल व RCM POS</title>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <style>
@@ -46,10 +46,10 @@
         .nav-btn.logout { background: #dc2626; }
 
         .container { max-width: 1580px; margin: 12px auto; padding: 0 10px; }
-        .page { display: none; }
-        .page.active { display: block; }
+        .page, .mpage { display: none; }
+        .page.active, .mpage.active { display: block; }
 
-        .panel { background: white; padding: 14px; border-radius: 8px; box-shadow: 0 1px 6px rgba(15,23,42,0.08); margin-bottom: 14px; }
+        .panel { background: white; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.07); margin-bottom: 14px; }
         .panel h3 { font-size: 15px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 11px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
@@ -57,17 +57,78 @@
         .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
         .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
-        .pos-amazon-layout {
-            display: grid;
-            grid-template-columns: 3.1fr 1fr;
-            gap: 12px;
-            align-items: start;
-        }
+        .pos-amazon-layout { display: grid; grid-template-columns: 3.1fr 1fr; gap: 12px; align-items: start; }
         @media(max-width: 1080px) { .pos-amazon-layout { grid-template-columns: 1fr; } }
         @media(max-width: 880px) {
             .grid-4 { grid-template-columns: repeat(2, 1fr); }
             .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
         }
+
+        /* ============================================================ */
+        /* असली डिजिटल स्मार्ट वॉलेट कार्ड डिज़ाइन (3D Realistic Wallet Card) */
+        /* ============================================================ */
+        .smart-wallet-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 42%, #0f766e 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 20px 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        .smart-wallet-card::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 153, 0, 0.25), transparent 70%);
+            pointer-events: none;
+        }
+        .smart-wallet-card::after {
+            content: '';
+            position: absolute;
+            bottom: -60px;
+            left: -40px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.18), transparent 70%);
+            pointer-events: none;
+        }
+        .sw-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .sw-brand { font-size: 13px; font-weight: 800; letter-spacing: 0.8px; color: #ff9900; display: flex; align-items: center; gap: 6px; }
+        .sw-chip {
+            width: 38px;
+            height: 27px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #fde047, #eab308);
+            border: 1px solid #ca8a04;
+            position: relative;
+        }
+        .sw-bal-label { font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 8px; }
+        .sw-bal-amount { font-size: 31px; font-weight: 900; color: #4ade80; letter-spacing: 0.5px; margin: 4px 0 14px; }
+        .sw-card-num { font-family: 'Courier New', monospace; font-size: 14.5px; letter-spacing: 2.5px; color: #e2e8f0; margin-bottom: 12px; }
+        .sw-bottom { display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid rgba(255,255,255,0.14); padding-top: 10px; }
+        .sw-holder small { display: block; font-size: 9.5px; color: #94a3b8; text-transform: uppercase; }
+        .sw-holder b { font-size: 13.5px; letter-spacing: 0.5px; }
+        .sw-actions-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+        .sw-act-btn {
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 8px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.15s;
+        }
+        .sw-act-btn:hover { background: #ff9900; color: #0f172a; border-color: #ff9900; }
 
         .kpi { background: white; padding: 13px; border-radius: 8px; box-shadow: 0 1px 5px rgba(0,0,0,0.06); border-top: 4px solid #2563eb; }
         .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
@@ -144,28 +205,8 @@
             position: relative;
         }
         .amz-img-wrap img { width: 100%; height: 100%; object-fit: contain; }
-        .amz-bv-badge {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            background: #067d62;
-            color: #ffffff;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 2px 6px;
-            border-radius: 4px;
-        }
-        .amz-disc-badge {
-            position: absolute;
-            top: 5px;
-            left: 5px;
-            background: #cc0c39;
-            color: #ffffff;
-            font-size: 9.5px;
-            font-weight: 800;
-            padding: 2px 5px;
-            border-radius: 4px;
-        }
+        .amz-bv-badge { position: absolute; top: 5px; right: 5px; background: #067d62; color: #ffffff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; }
+        .amz-disc-badge { position: absolute; top: 5px; left: 5px; background: #cc0c39; color: #ffffff; font-size: 9.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
         .amz-cat-tag { font-size: 10px; color: #565959; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .amz-title { font-size: 12.5px; font-weight: 700; color: #0f1111; line-height: 1.28; margin: 3px 0 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .amz-price-row { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
@@ -173,17 +214,7 @@
         .amz-mrp { font-size: 11px; color: #565959; text-decoration: line-through; }
         .amz-bv-line { font-size: 11px; font-weight: 700; color: #067d62; margin-bottom: 3px; }
         .amz-stock { font-size: 10.5px; color: #007600; font-weight: 600; margin-bottom: 7px; }
-        .amz-add-btn {
-            background: #ffd814;
-            border: 1px solid #fcd200;
-            color: #0f1111;
-            border-radius: 20px;
-            padding: 6px 8px;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-        }
+        .amz-add-btn { background: #ffd814; border: 1px solid #fcd200; color: #0f1111; border-radius: 20px; padding: 6px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; width: 100%; }
         .amz-add-btn:hover { background: #f7ca00; }
 
         .compact-bill-box {
@@ -220,17 +251,7 @@
             overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0,0,0,0.35);
         }
-        .inv-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            background: #f1f5f9;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 14px;
-        }
+        .inv-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #f1f5f9; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; }
         .invoice-paper { margin: 0 auto; background: #ffffff; color: #000000; border: 1px solid #cbd5e1; padding: 16px; }
         .invoice-paper.size-a4 { width: 100%; max-width: 760px; font-size: 13px; }
         .invoice-paper.size-thermal { width: 300px; font-size: 11.5px; font-family: 'Courier New', monospace; padding: 10px; }
@@ -238,21 +259,9 @@
         .invoice-paper.size-thermal th { background: #fff; color: #000; border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 4px 2px; }
         .invoice-paper.size-thermal td { border-bottom: 1px dotted #999; padding: 4px 2px; }
 
-        /* Barcode Stickers Grid */
-        .barcode-sheet-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-top: 12px;
-        }
+        .barcode-sheet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
         @media(max-width: 768px) { .barcode-sheet-grid { grid-template-columns: repeat(2, 1fr); } }
-        .bc-sticker-card {
-            border: 1.5px dashed #334155;
-            border-radius: 6px;
-            padding: 8px;
-            text-align: center;
-            background: #fff;
-        }
+        .bc-sticker-card { border: 1.5px dashed #334155; border-radius: 6px; padding: 8px; text-align: center; background: #fff; }
 
         .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
         .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
@@ -263,19 +272,7 @@
         .inc-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
         .inc-total { background: #ecfdf5; border: 1.5px solid #34d399; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; color: #047857; font-size: 16px; }
 
-        .pct-meter-bar {
-            background: #1e293b;
-            color: #ffffff;
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 13px;
-        }
+        .pct-meter-bar { background: #1e293b; color: #ffffff; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
         .pct-pill { background: #ff9900; color: #0f172a; padding: 3px 10px; border-radius: 20px; font-weight: 900; font-size: 13.5px; }
 
         .dl-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -284,14 +281,7 @@
         @media print {
             body * { visibility: hidden; }
             #invoicePrintArea, #invoicePrintArea *, #barcodePrintZone, #barcodePrintZone * { visibility: visible; }
-            #invoicePrintArea, #barcodePrintZone {
-                position: fixed;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none !important;
-                margin: 0 !important;
-            }
+            #invoicePrintArea, #barcodePrintZone { position: fixed; left: 0; top: 0; width: 100%; border: none !important; margin: 0 !important; }
         }
     </style>
 </head>
@@ -328,7 +318,7 @@
             <input type="text" id="memLoginIdInp" required placeholder="उदा. MLM1001" style="text-transform:uppercase;">
             <label>पासवर्ड (Password) *:</label>
             <input type="password" id="memLoginPassInp" required placeholder="••••••••">
-            <button type="submit" class="btn" style="background:#0d9488; color:#ffffff; width:100%; padding:11px; margin-top:14px; font-size:14.5px;">👤 मेंबर पोर्टल खोलें</button>
+            <button type="submit" class="btn" style="background:#0d9488; color:#ffffff; width:100%; padding:11px; margin-top:14px; font-size:14.5px;">👤 मेंबर वॉलेट व ट्री पोर्टल खोलें</button>
         </form>
 
         <details style="margin-top:12px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;" id="gasSetupDetails">
@@ -339,12 +329,15 @@
 </div>
 
 <!-- ============================================================ -->
-<!-- MEMBER SELF-SERVICE PORTAL (केवल लॉगिन किए गए मेंबर के लिए) -->
+<!-- MEMBER SELF-SERVICE PORTAL (स्मार्ट वॉलेट कार्ड + इंटरैक्टिव ट्री) -->
 <!-- ============================================================ -->
 <div id="memberPortalShell">
     <div class="topbar">
-        <h2 id="memPortalShopTitle">👤 विशाल मार्ट — मेंबर पोर्टल</h2>
+        <h2 id="memPortalShopTitle">💳 विशाल मार्ट — मेंबर वॉलेट व जनरेशन ट्री</h2>
         <div class="nav-tabs">
+            <button class="nav-btn active" id="mNavWallet" onclick="switchMemberTab('wallet', this)">💳 स्मार्ट वॉलेट व आय</button>
+            <button class="nav-btn" id="mNavTree" onclick="switchMemberTab('tree', this)">🌳 मेरा टीम ट्री (Tree View)</button>
+            <button class="nav-btn" id="mNavBills" onclick="switchMemberTab('bills', this)">🧾 मेरी खरीदारी</button>
             <button class="nav-btn logout" onclick="logoutAll()">🚪 लॉगआउट</button>
         </div>
     </div>
@@ -383,7 +376,6 @@
                 <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
             </div>
 
-            <!-- कम स्टॉक और एक्सपायरी चेतावनी पट्टी -->
             <div class="grid-2-eq">
                 <div class="panel" style="border-left:4px solid #dc2626;">
                     <h3>⚠️ कम स्टॉक चेतावनी (Low Stock ≤ 5)</h3>
@@ -520,7 +512,7 @@
                                 <th>बकाया</th>
                                 <th>BV</th>
                                 <th>माध्यम</th>
-                                <th style="min-width:250px;">एक्शन (प्रिंट / WhatsApp / एडिट / रिटर्न / डिलीट)</th>
+                                <th style="min-width:250px;">एक्शन (प्रिंट / एडिट / रिटर्न / डिलीट)</th>
                             </tr>
                         </thead>
                         <tbody id="daybookBody"></tbody>
@@ -529,7 +521,7 @@
             </div>
         </div>
 
-        <!-- 4. CASH DRAWER & DAILY EXPENSES (गल्ला व दैनिक खर्च) -->
+        <!-- 4. CASH DRAWER & DAILY EXPENSES -->
         <div id="page_cash" class="page">
             <div class="panel">
                 <h3>
@@ -587,7 +579,7 @@
             </div>
         </div>
 
-        <!-- 5. KHATA BOOK & WHATSAPP REMINDERS (उधार खाता) -->
+        <!-- 5. KHATA BOOK & WHATSAPP REMINDERS -->
         <div id="page_khata" class="page">
             <div class="panel">
                 <h3>
@@ -741,11 +733,10 @@
             </div>
         </div>
 
-        <!-- 9. STOCK (EDIT, UPDATE, DELETE, STOCK-IN, EXPIRY, PHOTO & EXCEL/CSV) -->
+        <!-- 9. STOCK -->
         <div id="page_stock" class="page">
             <div class="grid-2">
                 <div>
-                    <!-- सप्लायर माल आवक (Quick Stock-In) -->
                     <div class="panel" style="border-top:4px solid #7c3aed; background:#faf5ff;">
                         <h3>🚚 नया माल आवक (Quick Stock-In Purchase)</h3>
                         <div style="display:grid; grid-template-columns:1.5fr 0.7fr 0.8fr; gap:6px;">
@@ -1063,6 +1054,8 @@ let CART = [];
 let ACTIVE_POS_CAT = 'ALL';
 let CURRENT_PRINT_ORDER = null;
 let LOGGED_MEMBER_ID = null;
+let MEMBER_TREE_NODE_ID = null;
+let WALLET_BAL_HIDDEN = false;
 let cameraStream = null;
 let barcodeTimer = null;
 
@@ -1163,11 +1156,12 @@ async function handleMemberLogin(e) {
             sessionStorage.setItem('vm_mem_id', mid);
             sessionStorage.setItem('vm_mem_pass', pass);
             LOGGED_MEMBER_ID = mid;
+            MEMBER_TREE_NODE_ID = mid;
             APP_STATE = data.state;
             document.getElementById('dualLoginScreen').style.display = 'none';
             document.getElementById('mainAppShell').style.display = 'none';
             document.getElementById('memberPortalShell').style.display = 'block';
-            renderMemberSelfPortal();
+            renderMemberSelfPortal('wallet');
         } else {
             errBox.innerText = data.error || '❌ गलत Member ID या पासवर्ड!';
             errBox.style.display = 'block';
@@ -1184,6 +1178,7 @@ function logoutAll() {
     stopCameraScanner();
     sessionStorage.clear();
     LOGGED_MEMBER_ID = null;
+    MEMBER_TREE_NODE_ID = null;
     document.getElementById('mainAppShell').style.display = 'none';
     document.getElementById('memberPortalShell').style.display = 'none';
     document.getElementById('dualLoginScreen').style.display = 'flex';
@@ -1326,14 +1321,11 @@ function computeMonthlyNetworkReport(month) {
     }
     Object.keys(map).forEach(id => calcNode(id));
 
-    // CTO स्लैब पात्रों की संख्या पहले निकालें
     const ctoQualCount = {};
     if (ctoEn && totalMonthBv > 0) {
         ctoSlabs.forEach(cs => {
             const reqSbv = Number(cs.min_sbv) || 0;
-            if (reqSbv > 0) {
-                ctoQualCount[reqSbv] = Object.values(map).filter(x => x.sbv >= reqSbv).length;
-            }
+            if (reqSbv > 0) ctoQualCount[reqSbv] = Object.values(map).filter(x => x.sbv >= reqSbv).length;
         });
     }
 
@@ -1385,52 +1377,97 @@ function computeMonthlyNetworkReport(month) {
 }
 
 // ============================================================
-// MEMBER SELF-SERVICE PORTAL RENDERING & WITHDRAWAL
+// MEMBER SMART WALLET & INTERACTIVE TREE PORTAL
 // ============================================================
-function renderMemberSelfPortal() {
+function switchMemberTab(tabName, btn) {
+    document.querySelectorAll('#memberPortalShell .nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    renderMemberSelfPortal(tabName);
+}
+
+function toggleWalletBalVisibility() {
+    WALLET_BAL_HIDDEN = !WALLET_BAL_HIDDEN;
+    renderMemberSelfPortal('wallet');
+}
+
+function viewMemberTreeNode(targetId) {
+    MEMBER_TREE_NODE_ID = targetId;
+    document.querySelectorAll('#memberPortalShell .nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('mNavTree').classList.add('active');
+    renderMemberSelfPortal('tree');
+}
+
+function renderMemberSelfPortal(activeTab) {
     const s = APP_STATE.settings || {};
-    document.getElementById('memPortalShopTitle').innerText = '👤 ' + (s.shop_name || 'विशाल मार्ट') + ' — मेंबर पोर्टल';
+    const shopName = s.shop_name || 'विशाल मार्ट';
+    document.getElementById('memPortalShopTitle').innerText = '💳 ' + shopName + ' — मेंबर वॉलेट व ट्री';
     const curMonth = new Date().toISOString().slice(0, 7);
     const rep = computeMonthlyNetworkReport(curMonth);
-    const m = rep.map[LOGGED_MEMBER_ID];
-    if (!m) return;
+    const me = rep.map[LOGGED_MEMBER_ID];
+    if (!me) return;
 
-    const myLedger = APP_STATE.wallet_ledger.filter(x => x.member_id === m.member_id).slice().reverse();
-    const myBills  = APP_STATE.orders.filter(x => x.member_id === m.member_id).slice().reverse();
+    const myLedger = APP_STATE.wallet_ledger.filter(x => x.member_id === me.member_id).slice().reverse();
+    const myBills  = APP_STATE.orders.filter(x => x.member_id === me.member_id).slice().reverse();
+    const balText  = WALLET_BAL_HIDDEN ? '₹ ••••••' : ('₹' + me.wallet_balance.toFixed(2));
+    const cardNum  = `VM-8842-${String(me.mobile || '0000').slice(-4)}-${me.member_id.replace(/\D/g,'')}`;
 
-    document.getElementById('memberPortalContent').innerHTML = `
+    // 1. SMART WALLET + INCOME + WITHDRAW + PASSBOOK TAB
+    const walletTabHtml = `
         <div class="grid-2" style="margin-bottom:14px;">
-            <div class="hero-box">
-                <span style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">${m.pin}</span>
-                <h2 style="margin-top:6px;">${m.full_name} (${m.member_id})</h2>
-                <small style="color:#cbd5e1;">स्पॉन्सर: ${m.sponsor_id} | कुल टीम: ${m.team} मेंबर्स</small>
-                <div class="hero-stats">
-                    <div class="h-stat"><small>Self BV</small><b>${m.sbv}</b></div>
-                    <div class="h-stat"><small>Downline BV</small><b>${m.dlbv}</b></div>
-                    <div class="h-stat"><small>Total GBV</small><b>${m.gbv}</b></div>
-                    <div class="h-stat"><small>Wallet Balance</small><b style="color:#4ade80;">₹${m.wallet_balance.toFixed(2)}</b></div>
+            <!-- असली डिजिटल स्मार्ट वॉलेट कार्ड -->
+            <div class="smart-wallet-card">
+                <div class="sw-top">
+                    <div class="sw-brand">💳 ${shopName} SMART WALLET</div>
+                    <div class="sw-chip"></div>
+                </div>
+                <div class="sw-bal-label">
+                    <span>उपलब्ध वॉलेट बैलेंस (Available Balance)</span>
+                    <button type="button" onclick="toggleWalletBalVisibility()" style="background:rgba(255,255,255,0.15); border:none; color:white; padding:2px 8px; border-radius:12px; font-size:11px; cursor:pointer;">
+                        ${WALLET_BAL_HIDDEN ? '👁️ दिखाएं' : '🙈 छुपाएं'}
+                    </button>
+                </div>
+                <div class="sw-bal-amount">${balText}</div>
+                <div class="sw-card-num">${cardNum}</div>
+                <div class="sw-bottom">
+                    <div class="sw-holder">
+                        <small>Card Holder</small>
+                        <b>${me.full_name} (${me.member_id})</b>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="background:#ff9900; color:#0f172a; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:900;">${me.pin}</span>
+                    </div>
+                </div>
+                <div class="sw-actions-bar">
+                    <button type="button" class="sw-act-btn" onclick="document.getElementById('memWdAmt').focus()">💸 निकासी (Withdraw)</button>
+                    <button type="button" class="sw-act-btn" onclick="viewMemberTreeNode('${me.member_id}')">🌳 मेरा ट्री (${me.team})</button>
+                    <button type="button" class="sw-act-btn" onclick="switchMemberTab('bills', document.getElementById('mNavBills'))">🧾 मेरे बिल्स (${myBills.length})</button>
                 </div>
             </div>
 
+            <!-- चालू माह की आय व BV कार्ड -->
             <div class="panel" style="margin-bottom:0;">
-                <h3>💰 चालू माह (${curMonth}) की संभावित आय</h3>
-                <div class="inc-row"><span>Performance Bonus</span><b>₹${m.perfInc.toFixed(2)}</b></div>
-                <div class="inc-row"><span>Royalty (${m.royPct}% on Max ${rep.royCapBv})</span><b>₹${m.royInc.toFixed(2)}</b></div>
-                <div class="inc-row"><span>Upline Royalty Slab (${m.upRoySlabPct}%)</span><b>₹${m.upRoyInc.toFixed(2)}</b></div>
-                <div class="inc-row"><span>Technical + Self BV Pool</span><b>₹${(m.techInc + m.ctoInc).toFixed(2)}</b></div>
-                <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b style="color:#dc2626;">- ₹${m.tds.toFixed(2)}</b></div>
-                <div class="inc-total"><span>अनुमानित शुद्ध आय</span><span>₹${m.net.toFixed(2)}</span></div>
+                <h3>💰 चालू माह (${curMonth}) बिज़नेस व अनुमानित आय</h3>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; text-align:center;">
+                    <div style="background:#f8fafc; padding:7px; border-radius:7px; border:1px solid #e2e8f0;"><small style="color:#64748b; font-size:10.5px;">Self BV</small><br><b style="color:#2563eb; font-size:15px;">${me.sbv}</b></div>
+                    <div style="background:#f8fafc; padding:7px; border-radius:7px; border:1px solid #e2e8f0;"><small style="color:#64748b; font-size:10.5px;">Downline BV</small><br><b style="color:#0d9488; font-size:15px;">${me.dlbv}</b></div>
+                    <div style="background:#f8fafc; padding:7px; border-radius:7px; border:1px solid #e2e8f0;"><small style="color:#64748b; font-size:10.5px;">Total GBV (${me.pct}%)</small><br><b style="color:#16a34a; font-size:15px;">${me.gbv}</b></div>
+                </div>
+                <div class="inc-row"><span>Performance Bonus</span><b>₹${me.perfInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Royalty (${me.royPct}% on Max ${rep.royCapBv})</span><b>₹${me.royInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Upline Royalty Slab (${me.upRoySlabPct}%)</span><b>₹${me.upRoyInc.toFixed(2)}</b></div>
+                <div class="inc-row"><span>Technical + Self BV Pool</span><b>₹${(me.techInc + me.ctoInc).toFixed(2)}</b></div>
+                <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b style="color:#dc2626;">- ₹${me.tds.toFixed(2)}</b></div>
+                <div class="inc-total"><span>अनुमानित शुद्ध आय</span><span>₹${me.net.toFixed(2)}</span></div>
             </div>
         </div>
 
         <div class="grid-2-eq">
             <div class="panel">
                 <h3>🏦 वॉलेट से बैंक / UPI निकासी अनुरोध (Withdraw)</h3>
-                <p style="font-size:12.5px; color:#0f766e; font-weight:bold;">उपलब्ध वॉलेट बैलेंस: ₹${m.wallet_balance.toFixed(2)}</p>
                 <label>निकासी राशि (न्यूनतम ₹100) *:</label>
                 <input type="number" id="memWdAmt" min="100" placeholder="उदा. 500">
                 <label>आपका UPI ID या बैंक खाता विवरण *:</label>
-                <input type="text" id="memWdUpi" value="${m.upi_id || ''}" placeholder="उदा. 9826101001@ybl">
+                <input type="text" id="memWdUpi" value="${me.upi_id || ''}" placeholder="उदा. 9826101001@ybl">
                 <label>4-अंकीय Wallet PIN *:</label>
                 <input type="password" id="memWdPin" maxlength="4" placeholder="••••">
                 <button class="btn" style="background:#0d9488; width:100%; padding:10px; margin-top:10px;" onclick="submitMemberWithdrawal()">💸 निकासी अनुरोध भेजें</button>
@@ -1438,11 +1475,11 @@ function renderMemberSelfPortal() {
 
             <div class="panel">
                 <h3>📒 वॉलेट पासबुक (Wallet Passbook)</h3>
-                <div class="scroll-list-box" style="max-height:240px;">
+                <div class="scroll-list-box" style="max-height:245px;">
                     <table>
                         <thead><tr><th>दिनांक</th><th>प्रकार</th><th>राशि</th><th>विवरण</th></tr></thead>
                         <tbody>
-                            ${myLedger.length === 0 ? '<tr><td colspan="4" align="center">कोई ट्रांजैक्शन नहीं</td></tr>' : myLedger.map(t => `
+                            ${myLedger.length === 0 ? '<tr><td colspan="4" align="center" style="padding:14px; color:#64748b;">कोई ट्रांजैक्शन नहीं</td></tr>' : myLedger.map(t => `
                                 <tr>
                                     <td><small>${t.created_at}</small></td>
                                     <td style="color:${t.type==='Credit'?'#16a34a':'#dc2626'}; font-weight:bold;">${t.type}</td>
@@ -1455,19 +1492,69 @@ function renderMemberSelfPortal() {
                 </div>
             </div>
         </div>
+    `;
 
+    // 2. INTERACTIVE MEMBER GENERATION TREE TAB (डाउनलाइन ट्री देखने का फंक्शन)
+    const viewNode = rep.map[MEMBER_TREE_NODE_ID] || me;
+    const directKids = rep.children[viewNode.member_id] || [];
+    const treeTabHtml = `
+        <div class="panel">
+            <h3>
+                <span>🌳 मेरा जनरेशन टीम ट्री (Generation Network Tree)</span>
+                ${viewNode.member_id !== me.member_id ? `<button type="button" class="btn" style="background:#0f172a;" onclick="viewMemberTreeNode('${me.member_id}')">⬅️ वापस मेरी ID (${me.member_id}) पर जाएं</button>` : ''}
+            </h3>
+
+            <div class="hero-box" style="margin-bottom:14px;">
+                <span style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">${viewNode.pin}</span>
+                <h2 style="margin-top:6px;">${viewNode.full_name} (${viewNode.member_id})</h2>
+                <small style="color:#cbd5e1;">स्पॉन्सर: ${viewNode.sponsor_id} | कुल डाउनलाइन टीम: ${viewNode.team} मेंबर्स</small>
+                <div class="hero-stats">
+                    <div class="h-stat"><small>Self BV</small><b>${viewNode.sbv}</b></div>
+                    <div class="h-stat"><small>Downline BV</small><b>${viewNode.dlbv}</b></div>
+                    <div class="h-stat"><small>स्लैब %</small><b>${viewNode.pct}%</b></div>
+                    <div class="h-stat"><small>Total GBV</small><b>${viewNode.gbv}</b></div>
+                </div>
+            </div>
+
+            <h4 style="margin-bottom:10px; color:#1e293b;">👥 डायरेक्ट डाउनलाइन लेग्स (${directKids.length} Legs):</h4>
+            ${directKids.length === 0
+                ? '<p style="color:#64748b; padding:12px;">इस मेंबर के नीचे अभी कोई डाउनलाइन नहीं जुड़ी है।</p>'
+                : directKids.map(cid => {
+                    const c = rep.map[cid]; if (!c) return '';
+                    const royTag = (c.gbv >= rep.upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 3.5L+ Leg</span>` : '';
+                    return `<div class="dl-card">
+                        <div>
+                            <b>${c.member_id}</b> — ${c.full_name} <small style="color:#64748b;">(कुल टीम: ${c.team})</small> ${royTag}
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <span>Self BV: <b>${c.sbv}</b></span>
+                            <span>Slab: <b>${c.pct}%</b></span>
+                            <span>Total GBV: <b style="color:#16a34a;">${c.gbv}</b></span>
+                            <button type="button" class="btn" style="background:#2563eb;" onclick="viewMemberTreeNode('${c.member_id}')">🌳 ट्री अंदर देखें →</button>
+                        </div>
+                    </div>`;
+                }).join('')}
+        </div>
+    `;
+
+    // 3. MY PURCHASE BILLS TAB
+    const billsTabHtml = `
         <div class="panel">
             <h3>🧾 मेरी खरीदारी के बिल्स (My Purchase History)</h3>
-            <div class="scroll-list-box" style="max-height:250px;">
+            <div class="scroll-list-box" style="max-height:420px;">
                 <table>
                     <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>आइटम्स</th><th>कुल DP</th><th>BV</th></tr></thead>
                     <tbody>
-                        ${myBills.map(b => `<tr><td><b>${b.order_no}</b></td><td>${b.created_at}</td><td>${b.items_summary}</td><td>₹${b.total_dp}</td><td><b>${b.total_bv}</b></td></tr>`).join('')}
+                        ${myBills.length === 0 ? '<tr><td colspan="5" align="center" style="padding:14px;">कोई खरीदारी बिल नहीं मिला</td></tr>' : myBills.map(b => `<tr><td><b>${b.order_no}</b></td><td>${b.created_at}</td><td>${b.items_summary}</td><td>₹${b.total_dp}</td><td><b>${b.total_bv}</b></td></tr>`).join('')}
                     </tbody>
                 </table>
             </div>
         </div>
     `;
+
+    const tabToShow = activeTab || 'wallet';
+    document.getElementById('memberPortalContent').innerHTML =
+        tabToShow === 'tree' ? treeTabHtml : (tabToShow === 'bills' ? billsTabHtml : walletTabHtml);
 }
 
 async function submitMemberWithdrawal() {
@@ -1494,7 +1581,7 @@ async function submitMemberWithdrawal() {
         if (data.ok && data.state) {
             APP_STATE = data.state;
             alert('✅ आपका ₹' + amt + ' का निकासी अनुरोध सफलतापूर्वक भेज दिया गया है!');
-            renderMemberSelfPortal();
+            renderMemberSelfPortal('wallet');
         } else {
             alert(data.error || 'त्रुटि हुई');
         }
@@ -1770,7 +1857,6 @@ function renderAllUI() {
     document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
     document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
 
-    // Hub Low Stock & Expiry Alerts
     const lowItems = APP_STATE.products.filter(p => p.stock <= 5);
     document.getElementById('hubLowStockList').innerHTML = lowItems.length === 0
         ? '<span style="color:#16a34a;">✅ सभी आइटम्स का स्टॉक पर्याप्त है।</span>'
@@ -1781,7 +1867,6 @@ function renderAllUI() {
         ? '<span style="color:#16a34a;">✅ निकट भविष्य में कोई आइटम एक्सपायर नहीं हो रहा।</span>'
         : expSoon.map(p => `<div style="padding:4px 0; border-bottom:1px dashed #fef3c7;"><b>${p.name}</b> — Expiry: <b style="color:#b45309;">${p.expiry_date}</b></div>`).join('');
 
-    // Dropdowns for Stock-In & Barcode Printer
     const prodOpts = APP_STATE.products.map(p => `<option value="${p.id}">${p.name} (${p.barcode || p.id}) — स्टॉक: ${p.stock}</option>`).join('');
     document.getElementById('stockInProdSel').innerHTML = prodOpts;
     document.getElementById('bcProdSelect').innerHTML = prodOpts;
@@ -1832,7 +1917,7 @@ function renderPosCategories() {
 
 function renderPosProducts() {
     const q = (document.getElementById('posProdFilter').value || '').toLowerCase().trim();
-    const filtered = APP_STATE.products.filter(p => (ACTIVE_POS_CAT === 'ALL' || p.category === ACTIVE_POS_CAT) && (p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q)));
+    const filtered = APP_STATE.products.filter(p => (ACTIVE_POS_CAT === 'ALL' || p.category === ACTIVE_POS_CAT) && (p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) || String(p.category || '').toLowerCase().includes(q) || String(p.barcode || '').toLowerCase().includes(q)));
     document.getElementById('posVisibleCount').innerText = filtered.length;
 
     document.getElementById('posProductList').innerHTML = filtered.map(p => {
@@ -2014,9 +2099,7 @@ function renderCashDrawerPage() {
 
     let cashSales = 0;
     APP_STATE.orders.forEach(o => {
-        if (o.status !== 'Returned' && String(o.created_at).startsWith(dt) && o.payment_mode === 'Cash') {
-            cashSales += o.paid_amount;
-        }
+        if (o.status !== 'Returned' && String(o.created_at).startsWith(dt) && o.payment_mode === 'Cash') cashSales += o.paid_amount;
     });
 
     const dayExps = (APP_STATE.expenses || []).filter(e => e.date === dt);
@@ -2034,15 +2117,12 @@ function renderCashDrawerPage() {
         : dayExps.map(e => `<tr><td>${e.date}</td><td><b>${e.category}</b></td><td>${e.description}</td><td style="color:#dc2626; font-weight:bold;">₹${e.amount}</td><td><button class="btn" style="background:#dc2626; padding:3px 7px;" onclick="callGasApi({action:'delete_expense', id:'${e.id}'})">×</button></td></tr>`).join('');
 }
 
-function saveCashDrawer() {
-    callGasApi({ action: 'save_cash_drawer', date: document.getElementById('cashDateInp').value, opening_cash: document.getElementById('cdOpeningInp').value, note: document.getElementById('cdNoteInp').value });
-}
+function saveCashDrawer() { callGasApi({ action: 'save_cash_drawer', date: document.getElementById('cashDateInp').value, opening_cash: document.getElementById('cdOpeningInp').value, note: document.getElementById('cdNoteInp').value }); }
 function addShopExpense() {
     const amt = Number(document.getElementById('expAmtInp').value) || 0;
     if (amt <= 0) return alert('⚠️ कृपया सही खर्च राशि डालें!');
     callGasApi({ action: 'add_expense', date: document.getElementById('cashDateInp').value, category: document.getElementById('expCatInp').value, description: document.getElementById('expDescInp').value, amount: amt });
-    document.getElementById('expAmtInp').value = '';
-    document.getElementById('expDescInp').value = '';
+    document.getElementById('expAmtInp').value = ''; document.getElementById('expDescInp').value = '';
 }
 
 // Khata Book & WhatsApp Reminder
