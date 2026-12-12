@@ -1,778 +1,1023 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vishal Mart & Pay - Customer Portal</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-  <style>
-    :root { --primary: #1d4ed8; --primary-dark: #1e3a8a; --success: #059669; --danger: #dc2626; --warning: #d97706; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
-    .app-container { width: 100%; max-width: 450px; background: var(--card); min-height: 100vh; box-shadow: 0 0 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; position: relative; padding-bottom: 72px; }
-    .login-screen { position: fixed; inset: 0; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .login-box { background: white; width: 100%; max-width: 380px; border-radius: 22px; padding: 26px 22px; box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
-    .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 16px 16px 24px; border-bottom-left-radius: 24px; border-bottom-right-radius: 24px; }
-    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .brand { font-size: 16px; font-weight: 800; }
-    .logout-btn { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.35); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .profile-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; }
-    .status-badge { background: #10b981; color: white; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-    .status-badge.inactive { background: #ef4444; }
-    .wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .w-card { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 12px; }
-    .w-title { font-size: 11px; opacity: 0.9; margin-bottom: 4px; }
-    .w-amt { font-size: 20px; font-weight: 800; }
-    .w-sub-btn { margin-top: 6px; background: white; color: var(--primary); border: none; padding: 4px 8px; border-radius: 12px; font-size: 10px; font-weight: 700; cursor: pointer; }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: -14px 14px 12px; position: relative; z-index: 3; }
-    .stat-box { background: white; padding: 10px 8px; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
-    .stat-val { font-size: 16px; font-weight: 800; color: var(--primary); }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .content { padding: 0 14px; flex: 1; }
-    .page { display: none; }
-    .page.active { display: block; }
-    .sec-title { font-size: 14px; font-weight: 700; margin: 12px 0 10px; color: #1e293b; display: flex; justify-content: space-between; align-items: center; }
-    .action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .act-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 4px; text-align: center; cursor: pointer; }
-    .act-icon { font-size: 22px; margin-bottom: 4px; display: block; }
-    .act-label { font-size: 11px; font-weight: 600; color: #334155; }
-    .card { background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .input { width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13px; outline: none; }
-    .btn { padding: 10px 14px; border: none; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-primary { background: var(--primary); color: white; width: 100%; }
-    .btn-outline { background: white; border: 1px solid #cbd5e1; color: var(--text); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 8px; }
-    .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .prod-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px; background: white; display: flex; flex-direction: column; justify-content: space-between; }
-    .prod-emoji { font-size: 32px; text-align: center; background: #f8fafc; padding: 24px 10px; border-radius: 10px; margin-bottom: 6px; }
-    .prod-img { width: 100%; height: 115px; object-fit: cover; border-radius: 10px; margin-bottom: 6px; background: #f8fafc; display: block; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f1f5f9; }
-    .list-row:last-child { border-bottom: none; }
-    .row-title { font-size: 13px; font-weight: 700; }
-    .row-sub { font-size: 11px; color: var(--muted); }
-    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 450px; background: white; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0; z-index: 40; }
-    .nav-tab { border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
-    .nav-tab span:first-child { font-size: 18px; }
-    .nav-tab.active { color: var(--primary); }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 50; align-items: center; justify-content: center; padding: 16px; }
-    .modal.show { display: flex; }
-    .modal-card { background: white; width: 100%; max-width: 390px; border-radius: 20px; padding: 18px; max-height: 88vh; overflow-y: auto; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
-    .close-btn { background: #f1f5f9; border: none; width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer; }
-    #qrcode, #adminPayQr { display: inline-block; padding: 10px; border: 2px solid #f1f5f9; border-radius: 14px; margin: 8px 0; background: white; }
-    #reader { width: 100%; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 10px; }
-    .prog-bar { width: 100%; height: 8px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-top: 6px; }
-    .prog-fill { height: 100%; background: var(--success); border-radius: 10px; transition: 0.3s; }
-    .loader { position: fixed; inset: 0; background: rgba(255,255,255,0.75); z-index: 120; display: none; align-items: center; justify-content: center; font-weight: 800; color: var(--primary); font-size: 16px; }
-    .toast { position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 9px 16px; border-radius: 24px; font-size: 12px; display: none; z-index: 130; white-space: nowrap; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>विशाल मार्ट — मल्टी-लेग रॉयल्टी एवं RCM जनरेशन प्लान</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
+
+        .login-screen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 14px;
+            padding: 26px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            border-top: 5px solid #ff9900;
+        }
+        .login-card h2 { text-align: center; color: #0f172a; font-size: 20px; margin-bottom: 4px; }
+        .login-card p.sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 16px; }
+        .login-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 8px 11px; border-radius: 6px; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; display: none; }
+
+        #mainAppShell { display: none; }
+
+        .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .topbar h2 { font-size: 16px; color: #ff9900; }
+        .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+        .nav-btn { border: none; padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; color: white; background: rgba(255,255,255,0.12); }
+        .nav-btn.active { background: #ff9900; color: #111; }
+        .nav-btn.logout { background: #dc2626; }
+
+        .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .panel { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); margin-bottom: 16px; }
+        .panel h3 { font-size: 15.5px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+        .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media(max-width: 880px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
+
+        .kpi { background: white; padding: 13px; border-radius: 9px; box-shadow: 0 1px 5px rgba(0,0,0,0.06); border-top: 4px solid #2563eb; }
+        .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
+        .kpi b { font-size: 19px; color: #0f172a; }
+
+        label { display: block; font-size: 12px; font-weight: bold; margin-top: 9px; color: #334155; }
+        input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        .btn { padding: 7px 13px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: white; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #1e293b; color: white; padding: 8px; text-align: left; }
+        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        td input { margin-top: 0; padding: 5px 7px; font-weight: bold; }
+
+        .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
+        .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+        .h-stat { background: rgba(255,255,255,0.12); padding: 8px; border-radius: 8px; text-align: center; }
+        .h-stat small { display: block; font-size: 10.5px; color: #cbd5e1; }
+        .h-stat b { font-size: 16px; color: #fde047; }
+
+        .inc-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
+        .inc-total { background: #ecfdf5; border: 1.5px solid #34d399; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; color: #047857; font-size: 16px; }
+
+        .dl-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .loader-bar { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #ff9900; display: none; z-index: 9999; }
+    </style>
 </head>
 <body>
 
-<div id="loader" class="loader">⏳ सर्वर से सिंक हो रहा है...</div>
-<div id="toast" class="toast"></div>
+<div class="loader-bar" id="loaderBar"></div>
 
-<!-- LOGIN & FREE REFERRAL REGISTRATION SCREEN -->
-<div id="loginScreen" class="login-screen">
-  <div class="login-box">
-    <h2 style="text-align:center; color:var(--primary); margin-bottom:4px;">🛍️ VISHAL MART & PAY</h2>
-    <p style="text-align:center; font-size:12px; color:var(--muted); margin-bottom:16px;">कस्टमर एवं एसोसिएट पोर्टल</p>
-    <div id="loginFormWrap">
-      <form onsubmit="handleLogin(event)">
-        <div class="field"><label>Member ID</label><input type="text" id="loginId" class="input" value="VM101" required></div>
-        <div class="field"><label>सुरक्षा PIN / पासवर्ड</label><input type="password" id="loginPin" class="input" value="1234" required></div>
-        <button type="submit" class="btn btn-primary" style="padding:13px; font-size:15px;">लॉगिन करें ➔</button>
-      </form>
-      <div style="text-align:center; margin-top:14px; font-size:12px;">
-        नया अकाउंट बनाना चाहते हैं? <a href="#" onclick="toggleAuthMode('reg'); return false;" style="color:var(--primary); font-weight:700;">यहाँ रजिस्टर करें</a>
-      </div>
+<!-- 0. अनिवार्य एडमिन लॉगिन स्क्रीन -->
+<div class="login-screen" id="adminLoginScreen">
+    <div class="login-card">
+        <div style="text-align:center; font-size:36px; margin-bottom:6px;">🔐</div>
+        <h2>विशाल मार्ट — एडमिन लॉगिन</h2>
+        <p class="sub">सिस्टम खोलने के लिए एडमिन यूज़रनेम और पासवर्ड डालें</p>
+
+        <div class="login-err" id="loginErrBox"></div>
+
+        <form onsubmit="handleAdminLogin(event)">
+            <label>एडमिन यूज़रनेम (Admin Username) *:</label>
+            <input type="text" id="loginUserInp" required placeholder="उदा. admin" autocomplete="username">
+
+            <label>एडमिन पासवर्ड (Admin Password) *:</label>
+            <input type="password" id="loginPassInp" required placeholder="••••••••" autocomplete="current-password">
+
+            <details style="margin-top:12px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;" id="gasSetupDetails">
+                <summary style="font-size:12px; font-weight:bold; color:#2563eb; cursor:pointer;">🔗 Google Apps Script URL सेटअप</summary>
+                <input type="text" id="loginGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:12px;">
+            </details>
+
+            <button type="submit" class="btn" style="background:#0f172a; color:#ff9900; width:100%; padding:11px; margin-top:15px; font-size:14.5px;">🔓 सुरक्षित लॉगिन करें</button>
+        </form>
+        <p style="text-align:center; font-size:11px; color:#94a3b8; margin-top:12px;">डिफ़ॉल्ट: admin / admin123 (लॉगिन के बाद सेटिंग्स से बदलें)</p>
     </div>
-    <div id="regFormWrap" style="display:none;">
-      <form onsubmit="handlePublicReg(event)">
-        <div class="field"><label>स्पॉन्सर ID</label><input type="text" id="pubSponsor" class="input" value="VM101" required></div>
-        <div class="field"><label>पूरा नाम</label><input type="text" id="pubName" class="input" required></div>
-        <div class="field"><label>मोबाइल नंबर</label><input type="tel" id="pubMobile" class="input" maxlength="10" required></div>
-        <div class="field"><label>अपना नया PIN बनाएं (4 अंक)</label><input type="text" id="pubPin" class="input" maxlength="6" value="1234" required></div>
-        <button type="submit" class="btn btn-primary" style="padding:12px;">फ्री रजिस्ट्रेशन करें ➔</button>
-      </form>
-      <div style="text-align:center; margin-top:12px; font-size:12px;">
-        पहले से ID है? <a href="#" onclick="toggleAuthMode('login'); return false;" style="color:var(--primary); font-weight:700;">लॉगिन करें</a>
-      </div>
-    </div>
-  </div>
 </div>
 
-<!-- MAIN CUSTOMER APP -->
-<div class="app-container" id="mainApp" style="display:none;">
-  <div class="header">
-    <div class="top-bar">
-      <div class="brand" id="brandTitle">🛍️ VISHAL MART & PAY</div>
-      <div>
-        <button class="logout-btn" onclick="syncServer()">🔄 Sync</button>
-        <button class="logout-btn" onclick="logout()">Logout</button>
-      </div>
-    </div>
-    <div class="profile-strip">
-      <div><strong id="uName"></strong> (<span id="uId"></span>)<br><span style="font-size:11px; opacity:0.9;">🏆 रैंक: <b id="uRankBadge">Executive</b></span></div>
-      <span id="uStatus" class="status-badge">ACTIVE</span>
-    </div>
-    <div class="wallet-grid">
-      <div class="w-card">
-        <div class="w-title">🛒 Shopping / QR Wallet</div>
-        <div class="w-amt" id="shopWalletBal">₹0.00</div>
-        <button class="w-sub-btn" onclick="openAddMoneyModal()">+ Add Money</button>
-      </div>
-      <div class="w-card">
-        <div class="w-title">💰 Commission Wallet</div>
-        <div class="w-amt" id="commWalletBal">₹0.00</div>
-        <div style="display:flex; gap:4px;">
-          <button class="w-sub-btn" onclick="openModal('withdrawModal')">💸 Bank</button>
-          <button class="w-sub-btn" onclick="openModal('commToShopModal')">🔄 Shop</button>
+<!-- मुख्य ऐप -->
+<div id="mainAppShell">
+    <div class="topbar">
+        <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
+            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
+            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक (Edit/Del)</button>
+            <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
+            <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
+            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
+            <button class="nav-btn" onclick="showPage('settings', this)">⚙️ एडमिन व RCM सेटिंग्स</button>
+            <button class="nav-btn logout" onclick="logoutAdmin()">🚪 लॉगआउट</button>
         </div>
-      </div>
     </div>
-  </div>
 
-  <div class="stats-row">
-    <div class="stat-box"><div class="stat-val" id="statDirect">0</div><div class="stat-lbl">डायरेक्ट टीम</div></div>
-    <div class="stat-box"><div class="stat-val" id="statTeam">0</div><div class="stat-lbl">कुल डाउनलाइन</div></div>
-    <div class="stat-box"><div class="stat-val" id="statBV">0</div><div class="stat-lbl">पर्सनल BV</div></div>
-  </div>
+    <div class="container">
+        <!-- 1. MASTER HUB -->
+        <div id="page_hub" class="page active">
+            <div class="grid-4">
+                <div class="kpi" style="border-top-color:#16a34a;"><small>कुल बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
+                <div class="kpi" style="border-top-color:#2563eb;"><small>मासिक कुल BV</small><b id="kpiBv">0 BV</b></div>
+                <div class="kpi" style="border-top-color:#0d9488;"><small>कुल मेंबर्स</small><b id="kpiMembers">0</b></div>
+                <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
+            </div>
 
-  <div class="content">
-    <!-- HOME -->
-    <div id="homePage" class="page active">
-      <div class="sec-title"><span>क्विक सेवाएं</span></div>
-      <div class="action-grid">
-        <div class="act-item" onclick="openModal('scanPayModal')"><span class="act-icon">📷</span><span class="act-label">Scan & Pay</span></div>
-        <div class="act-item" onclick="openMyQR()"><span class="act-icon">🔳</span><span class="act-label">My QR</span></div>
-        <div class="act-item" onclick="openJoinModal()"><span class="act-icon">➕</span><span class="act-label">Join Member</span></div>
-        <div class="act-item" onclick="shareReferral()"><span class="act-icon">🔗</span><span class="act-label">Share Link</span></div>
-        <div class="act-item" onclick="openAddMoneyModal()"><span class="act-icon">💳</span><span class="act-label">Add Money</span></div>
-        <div class="act-item" onclick="openOrdersModal()"><span class="act-icon">📦</span><span class="act-label">खरीद रिकॉर्ड</span></div>
-        <div class="act-item" onclick="openModal('pinModal')"><span class="act-icon">🔐</span><span class="act-label">Change PIN</span></div>
-        <div class="act-item" onclick="contactSupport()"><span class="act-icon">💬</span><span class="act-label">Support</span></div>
-      </div>
-
-      <!-- Rank Progress Card -->
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-          <span>🎯 अगला रैंक टारगेट (<span id="nextRankName">Star</span>)</span>
-          <span id="rankProgressTxt">0 / 1000 BV</span>
+            <div class="panel">
+                <h3>🔗 Google Apps Script कनेक्शन स्थिति</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="text" id="gasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;">
+                    <button class="btn" style="background:#16a34a;" onclick="updateGasUrlFromHub()">🔄 री-सिंक करें</button>
+                </div>
+            </div>
         </div>
-        <div class="prog-bar"><div class="prog-fill" id="rankProgFill" style="width:0%;"></div></div>
-      </div>
 
-      <!-- Referral Link -->
-      <div class="card" style="background:#eff6ff; border-color:#bfdbfe;">
-        <div style="font-size:13px; font-weight:700; color:var(--primary); margin-bottom:4px;">🎁 रेफरल लिंक (20-लेवल कमीशन)</div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="refLinkBox" class="input" readonly style="font-size:12px; background:white;">
-          <button class="btn btn-primary btn-sm" style="width:auto;" onclick="copyRefLink()">कॉपी</button>
+        <!-- 2. SHOPPING POS -->
+        <div id="page_pos" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>📦 आइटम्स चुनें (POS Catalog)</h3>
+                    <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;"></div>
+                </div>
+                <div class="panel">
+                    <h3>🧾 नया बिल बनाएं</h3>
+                    <label>मेंबर ID (या WALKIN):</label>
+                    <input type="text" id="posMid" value="MLM1001" oninput="lookupPosMember()">
+                    <small id="posMemName" style="color:#16a34a; font-weight:bold;"></small>
+
+                    <label>ग्राहक नाम / मोबाइल:</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <input type="text" id="posCustName" placeholder="नाम">
+                        <input type="text" id="posCustMob" placeholder="मोबाइल">
+                    </div>
+
+                    <table style="margin-top:10px;">
+                        <thead><tr><th>आइटम</th><th>Qty</th><th>DP</th><th>BV</th><th>×</th></tr></thead>
+                        <tbody id="posCartBody"></tbody>
+                    </table>
+
+                    <div style="margin-top:10px; font-weight:bold; display:flex; justify-content:space-between;">
+                        <span>कुल DP: <b id="cartTotDp" style="color:#16a34a;">₹0</b></span>
+                        <span>कुल BV: <b id="cartTotBv" style="color:#2563eb;">0</b></span>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                        <div>
+                            <label>जमा राशि (Paid ₹):</label>
+                            <input type="number" id="posPaidAmt" value="0">
+                        </div>
+                        <div>
+                            <label>भुगतान माध्यम:</label>
+                            <select id="posPayMode">
+                                <option value="Cash">Cash</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Credit/Udhar">Credit / Udhar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" style="background:#ff9900; color:#111; width:100%; padding:11px; margin-top:12px; font-size:14px;" onclick="submitPosOrder()">✅ बिल सेव करें (Google Sheet)</button>
+                </div>
+            </div>
         </div>
-      </div>
 
-      <!-- Top 5 Performers Leaderboard -->
-      <div class="sec-title"><span>🏆 टॉप 5 परफॉर्मर लीडरबोर्ड</span></div>
-      <div class="card" id="leaderboardBox"></div>
+        <!-- 3. DAYBOOK (EDIT & DELETE BILLS) -->
+        <div id="page_daybook" class="page">
+            <div class="panel">
+                <h3>📅 बिल रजिस्टर एवं डे-बुक (एडिट व डिलीट सुविधा सहित)</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>ग्राहक / ID</th><th>कुल DP</th><th>जमा</th><th>बकाया</th><th>BV</th><th>माध्यम</th><th>एक्शन</th></tr></thead>
+                        <tbody id="daybookBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-      <div class="sec-title"><span>हाल के ट्रांजेक्शन</span></div>
-      <div class="card" id="homeRecentTx"></div>
+        <!-- 4. GENERATION TREE & INCOME STATEMENT -->
+        <div id="page_tree" class="page">
+            <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label style="margin:0;">माह:</label>
+                <input type="month" id="treeMonthInp" style="width:165px; margin:0;" onchange="renderGenerationTree()">
+                <label style="margin:0;">मेंबर ID:</label>
+                <input type="text" id="treeRootInp" value="MLM1001" style="width:150px; margin:0; text-transform:uppercase;">
+                <button class="btn" style="background:#2563eb;" onclick="renderGenerationTree()">🔍 देखें</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px;">
+                <div class="hero-box">
+                    <span id="trPinBadge" style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">Associate</span>
+                    <h2 id="trLeaderName" style="margin-top:6px;">MLM1001</h2>
+                    <small id="trTeamMeta" style="color:#cbd5e1;">कुल टीम: 0</small>
+                    <div class="hero-stats">
+                        <div class="h-stat"><small>Self BV</small><b id="trSbv">0</b></div>
+                        <div class="h-stat"><small>Downline BV</small><b id="trDlbv">0</b></div>
+                        <div class="h-stat"><small>स्लैब %</small><b id="trPct">0%</b></div>
+                        <div class="h-stat"><small>Total GBV</small><b id="trGbv">0</b></div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom:0;">
+                    <h3>💰 मासिक आय विवरण (Multi-Leg Royalty + RCM प्लान)</h3>
+                    <div id="trRoyRuleHint" style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:6px 9px; border-radius:6px; font-size:11.5px; margin-bottom:6px; font-weight:bold;"></div>
+                    <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
+                    <div class="inc-row"><span>👑 ROYALTY (Other Legs + Self BV पर: <b id="trRoyPctTag">0%</b>)</span><b id="trRoyInc">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#b45309;">🏅 EXTRA ROYALTY LEG BONUS (<b id="trExtraLegCnt">0</b> लेग्स)</span><b id="trExtraLegInc" style="color:#b45309;">₹0.00</b></div>
+                    <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
+                    <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>👥 डाउनलाइन मेंबर्स (First Generation Legs — क्रमबद्ध BV अनुसार)</h3>
+                <div id="treeDownlineList"></div>
+            </div>
+        </div>
+
+        <!-- 5. MEMBER DATABASE -->
+        <div id="page_members" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>➕ नया मेंबर जोड़ें / एडिट करें</h3>
+                    <label>Member ID (नया बनाने हेतु खाली छोड़ें):</label>
+                    <input type="text" id="mEditId" placeholder="उदा. MLM1002">
+                    <label>पूरा नाम *:</label>
+                    <input type="text" id="mEditName" required>
+                    <label>मोबाइल नंबर *:</label>
+                    <input type="text" id="mEditMob" required>
+                    <label>स्पॉन्सर ID *:</label>
+                    <input type="text" id="mEditSponsor" value="MLM1001">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div><label>पासवर्ड:</label><input type="text" id="mEditPass" value="123456"></div>
+                        <div><label>Wallet PIN:</label><input type="text" id="mEditPin" value="1234" maxlength="4"></div>
+                    </div>
+                    <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:12px;" onclick="saveMemberToSheet()">💾 मेंबर सेव करें</button>
+                </div>
+                <div class="panel">
+                    <h3>📋 संपूर्ण मेंबर डेटाबेस</h3>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>एक्शन</th></tr></thead>
+                            <tbody id="membersTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. STOCK -->
+        <div id="page_stock" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>📥 नया प्रोडक्ट / स्टॉक जोड़ें</h3>
+                    <input type="hidden" id="pEditId">
+                    <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
+                    <label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div><label>खरीद रेट (Cost):</label><input type="number" id="pEditCost"></div>
+                        <div><label>बिक्री रेट (DP):</label><input type="number" id="pEditDp"></div>
+                        <div><label>BV:</label><input type="number" id="pEditBv"></div>
+                        <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
+                    </div>
+                    <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
+                </div>
+                <div class="panel">
+                    <h3>📦 लाइव स्टॉक लिस्ट</h3>
+                    <table>
+                        <thead><tr><th>ID</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
+                        <tbody id="stockTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. ADMIN SECURITY & MULTI-LEG ROYALTY SETTINGS PANEL -->
+        <div id="page_settings" class="page">
+            <!-- एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
+            <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
+                <h3>🔐 एडमिन सुरक्षा एवं लॉगिन सेटिंग्स (Admin Credentials Control)</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>नया एडमिन यूज़रनेम (Admin Username) *:</label>
+                        <input type="text" id="setAdminUser" required>
+                    </div>
+                    <div>
+                        <label>नया एडमिन पासवर्ड (Admin Password) *:</label>
+                        <input type="text" id="setAdminPass" required>
+                    </div>
+                    <div>
+                        <label>दुकान / कंपनी का नाम:</label>
+                        <input type="text" id="setShopName">
+                    </div>
+                </div>
+            </div>
+
+            <!-- नया बॉक्स: मल्टी-लेग रॉयल्टी प्रोग्रेशन (1st Leg = 0%, 2nd Leg = Base %, 4th Leg = Increased % + Extra Per-Leg Bonus) -->
+            <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
+                <h3>👑 मल्टी-लेग रॉयल्टी प्रोग्रेशन एवं प्रति-लेग अतिरिक्त बोनस नियम</h3>
+                <p style="font-size:12px; color:#78350f; margin-bottom:8px;">
+                    <b>नियम:</b> पहली बड़ी लेग (Main Leg) पर 0% रॉयल्टी रहेगी। जब <b>दूसरी लेग</b> रॉयल्टी स्लैब (3,50,000 BV) पार करेगी तो Other Legs + Self पर रॉयल्टी शुरू होगी, और जब <b>चौथी लेग</b> पार करेगी तो प्रतिशत बढ़ जाएगा। साथ ही हर लेग पार होने पर अलग से प्रति-लेग बोनस जुड़ेगा।
+                </p>
+                <div class="grid-3">
+                    <div>
+                        <label>रॉयल्टी स्लैब सीमा प्रति लेग (उदा. 350000 BV) *:</label>
+                        <input type="number" step="1000" id="setRoyThreshBv">
+                    </div>
+                    <div>
+                        <label>2nd लेग पार करने पर रॉयल्टी % (Other Legs पर) *:</label>
+                        <input type="number" step="0.25" id="setRoy2LegPct">
+                    </div>
+                    <div>
+                        <label>4th लेग (या अधिक) पार करने पर बढ़ा हुआ रॉयल्टी % *:</label>
+                        <input type="number" step="0.25" id="setRoy4LegPct">
+                    </div>
+                    <div>
+                        <label>हर अतिरिक्त लेग पार करने पर अलग बोनस का प्रकार:</label>
+                        <select id="setExtraLegType">
+                            <option value="fixed">💵 फिक्स्ड राशि प्रति लेग (₹ Per Leg)</option>
+                            <option value="company_bv_pct">📈 कंपनी के कुल मासिक BV का % प्रति लेग</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>प्रति-लेग अतिरिक्त बोनस मान (₹ या कंपनी BV का %) *:</label>
+                        <input type="number" step="0.25" id="setExtraLegVal">
+                    </div>
+                    <div>
+                        <label>अतिरिक्त लेग बोनस किस लेग से शुरू हो:</label>
+                        <select id="setExtraLegStart">
+                            <option value="2">2nd लेग पार होने से ही हर लेग पर (2nd, 3rd, 4th...)</option>
+                            <option value="3">3rd लेग पार होने से हर लेग पर (3rd, 4th, 5th...)</option>
+                            <option value="4">4th लेग पार होने से हर लेग पर (4th, 5th, 6th...)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV) एवं कटौती नियम -->
+            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
+                <h3>🎁 ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV) एवं कटौती नियम</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>200/300+ SBV ग्राहक पूल स्टेटस:</label>
+                        <select id="setCtoEn">
+                            <option value="1">✅ चालू (Enabled)</option>
+                            <option value="0">❌ बंद (Disabled)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>न्यूनतम मासिक Self BV (उदा. 200 या 300):</label>
+                        <input type="number" step="1" id="setCtoMinBv">
+                    </div>
+                    <div>
+                        <label>कंपनी के कुल BV का कितना % बांटना है:</label>
+                        <input type="number" step="0.25" id="setCtoPct">
+                    </div>
+                    <div>
+                        <label>TDS कटौती (%):</label>
+                        <input type="number" step="0.1" id="setTdsPct">
+                    </div>
+                    <div>
+                        <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label>
+                        <input type="number" step="1" id="setMinSelfBv">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance & Technical Slabs Editor -->
+            <div class="grid-2-eq">
+                <div class="panel" style="border-top: 4px solid #16a34a;">
+                    <h3>
+                        <span>📊 1. परफॉरमेंस बोनस स्लैब (10% से 32%)</span>
+                        <button type="button" class="btn" style="background:#16a34a; padding:4px 9px;" onclick="addPerfSlabRow()">+ स्लैब जोड़ें</button>
+                    </h3>
+                    <table>
+                        <thead><tr><th>न्यूनतम ग्रुप BV (Min GBV)</th><th>कमीशन प्रतिशत (%)</th><th style="width:45px;">×</th></tr></thead>
+                        <tbody id="perfSlabsBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="panel" style="border-top: 4px solid #7c3aed;">
+                    <h3>
+                        <span>🚀 2. टेक्निकल बोनस स्लैब (1% से 5%)</span>
+                        <button type="button" class="btn" style="background:#7c3aed; padding:4px 9px;" onclick="addTechSlabRow()">+ रैंक जोड़ें</button>
+                    </h3>
+                    <table>
+                        <thead><tr><th>पिन नाम</th><th>दोनों लेग में BV (Each Leg)</th><th style="width:80px;">टेक्निकल %</th><th style="width:40px;">×</th></tr></thead>
+                        <tbody id="techSlabsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:10px;">
+                <button class="btn" style="background:#16a34a; padding:13px 32px; font-size:15px;" onclick="saveSettingsToSheet()">💾 सभी एडमिन व मल्टी-लेग रॉयल्टी सेटिंग्स सेव करें</button>
+            </div>
+        </div>
     </div>
-
-    <!-- SHOP -->
-    <div id="shopPage" class="page">
-      <div class="sec-title">
-        <span>🛍️ प्रोडक्ट स्टोर</span>
-        <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openCartModal()">🛒 कार्ट (<span id="cartCount">0</span>)</button>
-      </div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="prodSearchInput" class="input" placeholder="🔍 प्रोडक्ट खोजें..." oninput="renderProductCards()">
-        <select id="prodCatFilter" class="input" style="width:120px;" onchange="renderProductCards()">
-          <option value="ALL">सभी</option>
-          <option value="Ayurveda">Ayurveda</option>
-          <option value="Grocery">Grocery</option>
-        </select>
-      </div>
-      <div class="prod-grid" id="productGrid"></div>
-    </div>
-
-    <!-- TEAM -->
-    <div id="teamPage" class="page">
-      <div class="sec-title"><span>🌳 मेरी डाउनलाइन टीम</span></div>
-      <div class="card" id="teamListContainer"></div>
-    </div>
-
-    <!-- PASSBOOK -->
-    <div id="passbookPage" class="page">
-      <div class="sec-title"><span>📜 वॉलेट पासबुक</span></div>
-      <div class="card" id="fullPassbookList"></div>
-    </div>
-
-    <!-- PROFILE -->
-    <div id="profilePage" class="page">
-      <div class="sec-title"><span>👤 प्रोफाइल विवरण</span></div>
-      <div class="card" id="profileDetailsCard"></div>
-      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="openOrdersModal()">📦 मेरा पूरा सामान खरीद रिकॉर्ड</button>
-      <button class="btn btn-outline" style="width:100%; margin-bottom:8px;" onclick="openModal('pinModal')">🔐 सुरक्षा PIN बदलें</button>
-    </div>
-  </div>
-
-  <div class="bottom-nav">
-    <button class="nav-tab active" onclick="switchTab('homePage', this)"><span>🏠</span><span>Home</span></button>
-    <button class="nav-tab" onclick="switchTab('shopPage', this)"><span>🛒</span><span>Shop</span></button>
-    <button class="nav-tab" onclick="switchTab('teamPage', this)"><span>🌳</span><span>Team</span></button>
-    <button class="nav-tab" onclick="switchTab('passbookPage', this)"><span>📜</span><span>Passbook</span></button>
-    <button class="nav-tab" onclick="switchTab('profilePage', this)"><span>👤</span><span>Profile</span></button>
-  </div>
 </div>
-
-<!-- MODALS -->
-<!-- 1. ADD MONEY WITH UPI QR & ADMIN APPROVAL -->
-<div id="addMoneyModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>💳 Shopping Wallet टॉप-अप</h4><button class="close-btn" onclick="closeModal('addMoneyModal')">✕</button></div>
-  <div style="text-align:center; background:#f8fafc; padding:10px; border-radius:12px; margin-bottom:10px; border:1px solid #e2e8f0;">
-    <div style="font-size:11px; color:var(--muted);">नीचे दिए गए UPI QR पर पेमेंट करें:</div>
-    <div id="adminPayQr"></div>
-    <div style="font-size:12px; font-weight:700;">UPI ID: <span id="displayAdminUpi" style="color:var(--primary);"></span> <button type="button" class="btn btn-outline btn-sm" onclick="copyUpi()">कॉपी</button></div>
-  </div>
-  <form onsubmit="submitTopupRequest(event)">
-    <div class="field"><label>जमा की गई राशि (₹)</label><input type="number" id="topupVal" class="input" min="10" placeholder="उदा. 1000" required></div>
-    <div class="field"><label>UTR / Transaction ID (12 अंक)</label><input type="text" id="topupUtr" class="input" placeholder="पेमेंट के बाद UTR नंबर डालें" required></div>
-    <button type="submit" class="btn btn-primary">एडमिन अप्रूवल के लिए भेजें ➔</button>
-  </form>
-  <div id="myTopupHistory" style="margin-top:12px;"></div>
-</div></div>
-
-<!-- 2. COMMISSION TO SHOPPING WALLET TRANSFER -->
-<div id="commToShopModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>🔄 Commission ➔ Shopping Wallet</h4><button class="close-btn" onclick="closeModal('commToShopModal')">✕</button></div>
-  <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">अपनी कमीशन कमाई को बिना किसी कटौती (0% चार्ज) के सीधे Shopping Wallet में भेजें।</p>
-  <form onsubmit="submitCommToShop(event)">
-    <div class="field"><label>ट्रांसफर राशि (₹)</label><input type="number" id="c2sAmount" class="input" min="10" required></div>
-    <button type="submit" class="btn btn-primary">तुरंत ट्रांसफर करें</button>
-  </form>
-</div></div>
-
-<!-- 3. SCAN & PAY -->
-<div id="scanPayModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>📷 QR स्कैन व पेमेंट</h4><button class="close-btn" onclick="closeModal('scanPayModal'); stopScanner();">✕</button></div>
-  <div id="reader"></div>
-  <div style="display:flex; gap:6px; margin-bottom:10px;">
-    <button type="button" class="btn btn-outline btn-sm" style="flex:1;" onclick="startScanner()">📷 कैमरा</button>
-    <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer;">🖼️ गैलरी QR<input type="file" accept="image/*" style="display:none;" onchange="scanFileQR(event)"></label>
-  </div>
-  <form onsubmit="submitQRPay(event)">
-    <div class="field"><label>पाने वाले की Member ID</label><input type="text" id="qrRecId" class="input" oninput="verifyPayee()" required><div id="payeeStatus" style="font-size:11px; font-weight:700; margin-top:3px;"></div></div>
-    <div class="field"><label>राशि (₹)</label><input type="number" id="qrPayAmt" class="input" min="1" required></div>
-    <div class="field"><label>सुरक्षा PIN</label><input type="password" id="qrPayPin" class="input" required></div>
-    <button type="submit" class="btn btn-primary">पेमेंट भेजें ➔</button>
-  </form>
-</div></div>
-
-<!-- 4. MY QR -->
-<div id="myQrModal" class="modal"><div class="modal-card" style="text-align:center;">
-  <div class="modal-head"><h4>🔳 मेरा QR कोड</h4><button class="close-btn" onclick="closeModal('myQrModal')">✕</button></div>
-  <div id="qrcode"></div><h4 id="qrTitleName"></h4><div id="qrTitleId" style="color:var(--primary); font-weight:800; margin-bottom:8px;"></div>
-  <input type="number" id="fixedQrAmt" class="input" placeholder="फिक्स राशि (उदा. 250)" oninput="renderMyQRCode()" style="margin-bottom:10px;">
-  <button class="btn btn-primary" onclick="downloadQRImg()">⬇️ डाउनलोड QR</button>
-</div></div>
-
-<!-- 5. JOIN MEMBER -->
-<div id="joinModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>➕ नया मेंबर जोड़ें</h4><button class="close-btn" onclick="closeModal('joinModal')">✕</button></div>
-  <form onsubmit="registerMember(event)">
-    <div class="field"><label>स्पॉन्सर ID</label><input type="text" id="joinSponsorId" class="input" readonly></div>
-    <div class="field"><label>नई Member ID</label><input type="text" id="joinNewId" class="input" placeholder="उदा. VM104" required></div>
-    <div class="field"><label>पूरा नाम</label><input type="text" id="joinName" class="input" required></div>
-    <div class="field"><label>मोबाइल नंबर</label><input type="tel" id="joinMobile" class="input" maxlength="10" required></div>
-    <div class="field"><label>पैकेज शुल्क</label><select id="joinFee" class="input"><option value="1000">₹1,000 पैक</option><option value="2000">₹2,000 पैक</option></select></div>
-    <button type="submit" class="btn btn-primary">रजिस्टर करें</button>
-  </form>
-</div></div>
-
-<!-- 6. CART WITH +/- QUANTITY & COUPON CODE -->
-<div id="cartModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>🛒 शॉपिंग कार्ट</h4><button class="close-btn" onclick="closeModal('cartModal')">✕</button></div>
-  <div id="cartItemsList"></div>
-  
-  <div style="display:flex; gap:6px; margin:10px 0;">
-    <input type="text" id="couponInput" class="input" placeholder="कूपन कोड (उदा. VISHAL50)">
-    <button type="button" class="btn btn-outline btn-sm" onclick="applyCoupon()">लागू करें</button>
-  </div>
-
-  <div id="cartSummary" style="background:#f8fafc; padding:10px; border-radius:10px; margin:10px 0; font-size:13px;"></div>
-  <div class="field"><label>भुगतान माध्यम</label><select id="payMethod" class="input"><option value="WALLET">Shopping Wallet</option><option value="CASH">Cash / UPI</option></select></div>
-  <button class="btn btn-primary" onclick="checkoutCart()">ऑर्डर कन्फर्म करें</button>
-</div></div>
-
-<!-- 7. WITHDRAW -->
-<div id="withdrawModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>💸 बैंक / UPI निकासी</h4><button class="close-btn" onclick="closeModal('withdrawModal')">✕</button></div>
-  <form onsubmit="submitWithdraw(event)">
-    <div class="field"><label>राशि (न्यूनतम ₹200)</label><input type="number" id="wdAmount" class="input" min="200" required></div>
-    <div class="field"><label>UPI ID / बैंक खाता</label><input type="text" id="wdUpi" class="input" required></div>
-    <div class="field"><label>सुरक्षा PIN</label><input type="password" id="wdPin" class="input" required></div>
-    <button type="submit" class="btn btn-primary">अनुरोध भेजें</button>
-  </form>
-</div></div>
-
-<!-- 8. CHANGE PIN -->
-<div id="pinModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>🔐 PIN बदलें</h4><button class="close-btn" onclick="closeModal('pinModal')">✕</button></div>
-  <form onsubmit="changeUserPin(event)">
-    <div class="field"><label>पुराना PIN</label><input type="password" id="oldPin" class="input" required></div>
-    <div class="field"><label>नया PIN</label><input type="password" id="newPin" class="input" required></div>
-    <button type="submit" class="btn btn-primary">PIN अपडेट करें</button>
-  </form>
-</div></div>
-
-<!-- 9. MY PURCHASE SUMMARY & ITEM HISTORY -->
-<div id="ordersModal" class="modal"><div class="modal-card">
-  <div class="modal-head"><h4>📦 मेरा सामान खरीद व तारीख रिकॉर्ड</h4><button class="close-btn" onclick="closeModal('ordersModal')">✕</button></div>
-  <div id="myItemSummaryBox" style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:10px; margin-bottom:10px; font-size:12px;"></div>
-  <div id="ordersListContainer"></div>
-</div></div>
 
 <script>
-  // =========================================================================
-  // यहाँ अपना Google Apps Script का /exec URL पेस्ट करें:
-  // =========================================================================
-  const API_URL = "https://script.google.com/macros/s/AKfycbxCb-SK-2IYw4105gESvrBNeCB0ul0gnR5-8oAYNqP_XvYweaxp93T6ej2G6gcoQgFtNw/exec";
+const DEFAULT_PERF_SLABS = [
+    { min_bv: 1, pct: 10 }, { min_bv: 5000, pct: 12 }, { min_bv: 10000, pct: 14 },
+    { min_bv: 20000, pct: 16.5 }, { min_bv: 40000, pct: 19 }, { min_bv: 70000, pct: 21.5 },
+    { min_bv: 115000, pct: 24 }, { min_bv: 170000, pct: 26.5 }, { min_bv: 260000, pct: 29 },
+    { min_bv: 350000, pct: 32 }
+];
+const DEFAULT_TECH_SLABS = [
+    { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
+    { pin: 'Emerald', each_leg_bv: 2200000, pct: 2.5 }, { pin: 'Star Emerald', each_leg_bv: 4800000, pct: 3.25 },
+    { pin: 'Ruby', each_leg_bv: 10000000, pct: 4 }, { pin: 'Star Ruby', each_leg_bv: 20000000, pct: 5 }
+];
 
-  let appState = null;
-  let cart = [];
-  let appliedCoupon = null;
-  let scanner = null;
+let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
+let CART = [];
 
-  window.onload = () => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("ref")) {
-      document.getElementById("pubSponsor").value = params.get("ref").toUpperCase();
-      toggleAuthMode("reg");
-    } else {
-      const savedId = localStorage.getItem("vmp_cust_id");
-      if (savedId) autoSyncUser(savedId);
+document.getElementById('treeMonthInp').value = new Date().toISOString().slice(0, 7);
+const savedGasUrl = localStorage.getItem('vm_gas_url') || '';
+document.getElementById('loginGasUrlInp').value = savedGasUrl;
+document.getElementById('gasUrlInp').value = savedGasUrl;
+if (!savedGasUrl) document.getElementById('gasSetupDetails').open = true;
+
+async function handleAdminLogin(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('loginErrBox');
+    errBox.style.display = 'none';
+
+    const user = document.getElementById('loginUserInp').value.trim();
+    const pass = document.getElementById('loginPassInp').value.trim();
+    const urlInput = document.getElementById('loginGasUrlInp').value.trim();
+
+    if (!urlInput) {
+        errBox.innerText = '⚠️ कृपया पहले Google Apps Script Web App URL डालें!';
+        errBox.style.display = 'block';
+        document.getElementById('gasSetupDetails').open = true;
+        return;
     }
-  };
 
-  function toggleAuthMode(mode) {
-    document.getElementById("loginFormWrap").style.display = mode === "login" ? "block" : "none";
-    document.getElementById("regFormWrap").style.display = mode === "reg" ? "block" : "none";
-  }
+    localStorage.setItem('vm_gas_url', urlInput);
+    document.getElementById('gasUrlInp').value = urlInput;
+    document.getElementById('loaderBar').style.display = 'block';
 
-  function formatImgUrl(raw) {
-    const str = String(raw || "").trim();
-    if (!str.startsWith("http")) return str || "📦";
-    let fid = "";
-    if (str.includes("id=")) fid = str.split("id=")[1].split("&")[0];
-    else if (str.includes("/d/")) fid = str.split("/d/")[1].split("/")[0];
-    return fid ? `https://drive.google.com/thumbnail?id=${fid}&sz=w500` : str;
-  }
-
-  async function callAPI(payload) {
-    if (!API_URL || API_URL.includes("यहाँ_अपना")) { toast("⚠️ कृपया पहले कोड में अपना Google Apps Script URL डालें!"); return null; }
-    document.getElementById("loader").style.display = "flex";
     try {
-      const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-      const data = await res.json();
-      document.getElementById("loader").style.display = "none";
-      if (data.status === "error") { toast(data.message); return null; }
-      return data;
+        const res = await fetch(urlInput, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'admin_login', username: user, password: pass })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            sessionStorage.setItem('vm_admin_user', user);
+            sessionStorage.setItem('vm_admin_pass', pass);
+            APP_STATE = data.state;
+            document.getElementById('adminLoginScreen').style.display = 'none';
+            document.getElementById('mainAppShell').style.display = 'block';
+            renderAllUI();
+        } else {
+            errBox.innerText = data.error || '❌ गलत एडमिन यूज़रनेम या पासवर्ड!';
+            errBox.style.display = 'block';
+        }
     } catch (err) {
-      document.getElementById("loader").style.display = "none";
-      toast("नेटवर्क त्रुटि: " + err.message);
-      return null;
+        errBox.innerText = '❌ सर्वर कनेक्शन विफल: ' + err.message;
+        errBox.style.display = 'block';
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
     }
-  }
+}
 
-  async function handleLogin(e) {
-    e.preventDefault();
-    const memberId = document.getElementById("loginId").value.trim().toUpperCase();
-    const pin = document.getElementById("loginPin").value.trim();
-    const data = await callAPI({ action: "login", memberId, pin });
-    if (data && data.status === "success") {
-      localStorage.setItem("vmp_cust_id", memberId);
-      appState = data;
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("mainApp").style.display = "flex";
-      renderAll();
-      toast("स्वागत है, " + data.user.name);
+function logoutAdmin() {
+    sessionStorage.removeItem('vm_admin_user');
+    sessionStorage.removeItem('vm_admin_pass');
+    document.getElementById('mainAppShell').style.display = 'none';
+    document.getElementById('adminLoginScreen').style.display = 'flex';
+    document.getElementById('loginPassInp').value = '';
+}
+
+function updateGasUrlFromHub() {
+    const u = document.getElementById('gasUrlInp').value.trim();
+    if (!u) return alert('कृपया सही URL डालें!');
+    localStorage.setItem('vm_gas_url', u);
+    callGasApi({ action: 'get_all_data' });
+}
+
+async function callGasApi(payload) {
+    const url = localStorage.getItem('vm_gas_url');
+    const authUser = sessionStorage.getItem('vm_admin_user');
+    const authPass = sessionStorage.getItem('vm_admin_pass');
+    if (!url || !authUser || !authPass) {
+        logoutAdmin();
+        return;
     }
-  }
 
-  async function handlePublicReg(e) {
-    e.preventDefault();
-    const res = await callAPI({
-      action: "public_register",
-      sponsorId: document.getElementById("pubSponsor").value,
-      name: document.getElementById("pubName").value,
-      mobile: document.getElementById("pubMobile").value,
-      pin: document.getElementById("pubPin").value
-    });
-    if (res && res.status === "success") {
-      alert(res.message);
-      document.getElementById("loginId").value = res.newId;
-      toggleAuthMode("login");
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ ...payload, auth_user: authUser, auth_pass: authPass })
+        });
+        const data = await res.json();
+        if (data.auth_error) {
+            alert(data.error);
+            logoutAdmin();
+            return;
+        }
+        if (data.state) {
+            APP_STATE = data.state;
+            if (payload.action === 'save_settings' && payload.settings) {
+                sessionStorage.setItem('vm_admin_user', payload.settings.admin_username);
+                sessionStorage.setItem('vm_admin_pass', payload.settings.admin_password);
+                alert('✅ सभी सेटिंग्स और मल्टी-लेग रॉयल्टी नियम सेव हो गए हैं!');
+            }
+            renderAllUI();
+        }
+    } catch (e) {
+        alert('Google Sheet सिंक त्रुटि: ' + e.message);
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
     }
-  }
+}
 
-  async function autoSyncUser(id) {
-    const data = await callAPI({ action: "sync", memberId: id });
-    if (data && data.status === "success") {
-      appState = data;
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("mainApp").style.display = "flex";
-      renderAll();
+function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page_' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+function parseJsonSafe(str, fallback) {
+    if (!str) return fallback;
+    try {
+        const p = (typeof str === 'string') ? JSON.parse(str) : str;
+        return Array.isArray(p) && p.length > 0 ? p : fallback;
+    } catch (e) {
+        return fallback;
     }
-  }
+}
 
-  async function syncServer() {
-    if (!appState) return;
-    const data = await callAPI({ action: "sync", memberId: appState.user.id });
-    if (data) { appState = data; renderAll(); toast("✅ डेटा सिंक हो गया"); }
-  }
+function renderAllUI() {
+    const s = APP_STATE.settings || {};
+    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट') + ' — Admin';
+    document.getElementById('setAdminUser').value = s.admin_username || 'admin';
+    document.getElementById('setAdminPass').value = s.admin_password || 'admin123';
+    document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट एवं वेलनेस सेंटर';
 
-  function logout() {
-    appState = null; localStorage.removeItem("vmp_cust_id");
-    document.getElementById("mainApp").style.display = "none";
-    document.getElementById("loginScreen").style.display = "flex";
-  }
+    document.getElementById('setRoyThreshBv').value   = s.roy_leg_threshold_bv ?? 350000;
+    document.getElementById('setRoy2LegPct').value    = s.roy_2leg_pct ?? 8;
+    document.getElementById('setRoy4LegPct').value    = s.roy_4leg_pct ?? 10;
+    document.getElementById('setExtraLegType').value  = s.roy_extra_leg_bonus_type || 'fixed';
+    document.getElementById('setExtraLegVal').value   = s.roy_extra_leg_bonus_val ?? 2500;
+    document.getElementById('setExtraLegStart').value = String(s.roy_extra_leg_start_from ?? '2');
 
-  function renderAll() {
-    const u = appState.user;
-    if (appState.settings && appState.settings.SHOP_NAME) {
-      document.getElementById("brandTitle").textContent = "🛍️ " + appState.settings.SHOP_NAME;
-    }
-    document.getElementById("uName").textContent = u.name;
-    document.getElementById("uId").textContent = u.id;
-    const stEl = document.getElementById("uStatus");
-    stEl.textContent = u.status.toUpperCase();
-    stEl.className = "status-badge" + (u.status === "Active" ? "" : " inactive");
+    document.getElementById('setTdsPct').value    = s.tds_pct ?? 5;
+    document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
+    document.getElementById('setCtoEn').value     = String(s.enable_cto_pool ?? '1');
+    document.getElementById('setCtoMinBv').value  = s.cto_min_self_bv ?? 200;
+    document.getElementById('setCtoPct').value    = s.cto_pool_pct ?? 5;
 
-    document.getElementById("shopWalletBal").textContent = "₹" + u.shopWallet.toFixed(2);
-    document.getElementById("commWalletBal").textContent = "₹" + u.commWallet.toFixed(2);
-    document.getElementById("statDirect").textContent = appState.downline.filter(d => d.level === 1).length;
-    document.getElementById("statTeam").textContent = appState.downline.length;
-    document.getElementById("statBV").textContent = u.personalBV;
-    document.getElementById("refLinkBox").value = `${location.origin}${location.pathname}?ref=${u.id}`;
+    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
+    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
 
-    // Rank & Progress Calculation
-    const bv = Number(u.personalBV || 0);
-    let rank = "Executive", nextRank = "Star Leader", target = 1000;
-    if (bv >= 10000) { rank = "Diamond"; nextRank = "Crown"; target = 25000; }
-    else if (bv >= 5000) { rank = "Gold Leader"; nextRank = "Diamond"; target = 10000; }
-    else if (bv >= 2500) { rank = "Silver Leader"; nextRank = "Gold Leader"; target = 5000; }
-    else if (bv >= 1000) { rank = "Star Leader"; nextRank = "Silver Leader"; target = 2500; }
+    document.getElementById('perfSlabsBody').innerHTML = perfSlabs.map(r => `
+        <tr>
+            <td><input type="number" class="p-min" value="${r.min_bv}"></td>
+            <td><input type="number" step="0.25" class="p-pct" value="${r.pct}"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+    `).join('');
 
-    document.getElementById("uRankBadge").textContent = rank;
-    document.getElementById("nextRankName").textContent = nextRank;
-    document.getElementById("rankProgressTxt").textContent = `${bv} / ${target} BV`;
-    document.getElementById("rankProgFill").style.width = Math.min(100, (bv / target) * 100) + "%";
+    document.getElementById('techSlabsBody').innerHTML = techSlabs.map(r => `
+        <tr>
+            <td><input type="text" class="t-pin" value="${r.pin}"></td>
+            <td><input type="number" class="t-each" value="${r.each_leg_bv}"></td>
+            <td><input type="number" step="0.25" class="t-pct" value="${r.pct}"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+    `).join('');
 
-    // Leaderboard
-    document.getElementById("leaderboardBox").innerHTML = (appState.leaderboard || []).map((l, i) => `
-      <div class="list-row" style="padding:6px 0;">
-        <div><strong>#${i + 1} ${l.name}</strong> <span class="row-sub">(${l.id})</span></div>
-        <strong style="color:var(--primary);">${l.bv} BV</strong>
-      </div>
-    `).join("") || `<div class="row-sub">डेटा उपलब्ध नहीं</div>`;
+    let totSales = 0, totBv = 0, totDue = 0;
+    APP_STATE.orders.forEach(o => { totSales += o.total_dp; totBv += o.total_bv; totDue += o.due_amount; });
+    document.getElementById('kpiSales').innerText = '₹' + totSales.toFixed(0);
+    document.getElementById('kpiBv').innerText = totBv + ' BV';
+    document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
+    document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
 
-    renderProductCards();
-
-    document.getElementById("teamListContainer").innerHTML = appState.downline.length
-      ? appState.downline.map(m => `<div class="list-row"><div><div class="row-title">${m.name} (${m.id})</div><div class="row-sub">Level ${m.level} • स्पॉन्सर: ${m.sponsor}</div></div><span class="status-badge ${m.status === 'Active' ? '' : 'inactive'}">${m.status}</span></div>`).join("")
-      : `<div class="row-sub" style="text-align:center; padding:16px;">कोई डाउनलाइन नहीं मिली</div>`;
-
-    const txHTML = appState.txns.map(t => `
-      <div class="list-row">
-        <div><div class="row-title">${t.desc}</div><div class="row-sub">${t.wallet} • ${t.time}</div></div>
-        <strong style="color:${t.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${t.type === 'IN' ? '+' : '-'}₹${t.amount.toFixed(2)}</strong>
-      </div>
-    `).join("") || `<div class="row-sub" style="text-align:center; padding:16px;">कोई रिकॉर्ड नहीं</div>`;
-    document.getElementById("homeRecentTx").innerHTML = appState.txns.slice(0, 4).map(t => `
-      <div class="list-row"><div><div class="row-title">${t.desc}</div><div class="row-sub">${t.time}</div></div><strong style="color:${t.type === 'IN' ? 'var(--success)' : 'var(--danger)'};">${t.type === 'IN' ? '+' : '-'}₹${t.amount.toFixed(2)}</strong></div>
-    `).join("") || txHTML;
-    document.getElementById("fullPassbookList").innerHTML = txHTML;
-
-    document.getElementById("profileDetailsCard").innerHTML = `
-      <div class="list-row"><span class="row-sub">नाम</span><strong>${u.name}</strong></div>
-      <div class="list-row"><span class="row-sub">Member ID</span><strong>${u.id}</strong></div>
-      <div class="list-row"><span class="row-sub">रैंक</span><strong>${rank}</strong></div>
-      <div class="list-row"><span class="row-sub">मोबाइल</span><strong>${u.mobile}</strong></div>
-      <div class="list-row"><span class="row-sub">स्पॉन्सर</span><strong>${u.sponsor}</strong></div>
-      <div class="list-row"><span class="row-sub">पता</span><strong>${u.address}</strong></div>
-    `;
-  }
-
-  function renderProductCards() {
-    const q = (document.getElementById("prodSearchInput").value || "").toLowerCase();
-    const cat = document.getElementById("prodCatFilter").value;
-    const list = appState.products.filter(p => p.name.toLowerCase().includes(q) && (cat === "ALL" || p.category === cat));
-    document.getElementById("productGrid").innerHTML = list.map(p => {
-      const imgSrc = formatImgUrl(p.image || p.emoji);
-      const media = imgSrc.startsWith("http")
-        ? `<img src="${imgSrc}" referrerpolicy="no-referrer" class="prod-img" onerror="this.outerHTML='<div class=prod-emoji>📦</div>'">`
-        : `<div class="prod-emoji">${imgSrc}</div>`;
-      const outOfStock = p.stock <= 0;
-      return `
-        <div class="prod-card">
-          <div>${media}<div class="row-title">${p.name}</div><div class="row-sub">MRP: <s>₹${p.mrp}</s> • BV: ${p.bv}</div></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <strong style="color:var(--primary);">₹${p.dp}</strong>
-            ${outOfStock ? `<span style="font-size:10px; color:var(--danger); font-weight:700;">Out of Stock</span>` : `<button class="btn btn-primary btn-sm" style="width:auto;" onclick="addToCart('${p.id}')">+ जोड़ें</button>`}
-          </div>
+    document.getElementById('posProductList').innerHTML = APP_STATE.products.map(p => `
+        <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; background:#f8fafc;">
+            <b>${p.name}</b><br>
+            <small>DP: ₹${p.dp} | BV: ${p.bv} | स्टॉक: ${p.stock}</small><br>
+            <button class="btn" style="background:#2563eb; margin-top:6px; width:100%;" onclick="addToCart('${p.id}')">+ कार्ट में जोड़ें</button>
         </div>
-      `;
-    }).join("");
-  }
+    `).join('');
 
-  // ADD MONEY & TOPUP APPROVAL
-  function openAddMoneyModal() {
-    const upi = (appState.settings && appState.settings.ADMIN_UPI) || "9826100101@upi";
-    document.getElementById("displayAdminUpi").textContent = upi;
-    document.getElementById("adminPayQr").innerHTML = "";
-    new QRCode(document.getElementById("adminPayQr"), { text: `upi://pay?pa=${upi}&pn=VishalMart`, width: 130, height: 130 });
+    document.getElementById('daybookBody').innerHTML = APP_STATE.orders.slice().reverse().map(o => `
+        <tr>
+            <td><b>${o.order_no}</b></td>
+            <td><small>${o.created_at}</small></td>
+            <td>${o.customer_name} (${o.member_id})</td>
+            <td>₹${o.total_dp}</td>
+            <td style="color:#16a34a;">₹${o.paid_amount}</td>
+            <td style="color:#dc2626;">₹${o.due_amount}</td>
+            <td><b>${o.total_bv}</b></td>
+            <td>${o.payment_mode}</td>
+            <td>
+                <button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')">✏️ एडिट</button>
+                <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')">🗑️</button>
+            </td>
+        </tr>
+    `).join('');
 
-    const hist = appState.myTopups || [];
-    document.getElementById("myTopupHistory").innerHTML = hist.length ? `<div style="font-size:12px; font-weight:700; margin-bottom:4px;">पिछले टॉप-अप अनुरोध:</div>` + hist.map(t => `
-      <div class="list-row" style="padding:6px 0;">
-        <div><div class="row-title">₹${t.amount} (UTR: ${t.utr})</div><div class="row-sub">${t.time}</div></div>
-        <span style="font-size:11px; font-weight:700; color:${t.status === 'Approved' ? 'var(--success)' : (t.status === 'Rejected' ? 'var(--danger)' : 'var(--warning)')};">${t.status}</span>
-      </div>
-    `).join("") : "";
-    openModal("addMoneyModal");
-  }
+    document.getElementById('membersTableBody').innerHTML = APP_STATE.members.map(m => `
+        <tr>
+            <td><b>${m.member_id}</b></td>
+            <td>${m.full_name}</td>
+            <td>${m.mobile}</td>
+            <td>${m.sponsor_id}</td>
+            <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️ एडिट</button></td>
+        </tr>
+    `).join('');
 
-  function copyUpi() { navigator.clipboard.writeText(document.getElementById("displayAdminUpi").textContent); toast("UPI ID कॉपी हो गई!"); }
+    document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => `
+        <tr>
+            <td>${p.id}</td><td><b>${p.name}</b></td><td>₹${p.dp}</td><td>${p.bv}</td><td><b>${p.stock}</b></td>
+            <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditProduct('${p.id}')">✏️</button></td>
+        </tr>
+    `).join('');
 
-  async function submitTopupRequest(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "request_topup", memberId: appState.user.id, amount: document.getElementById("topupVal").value, utr: document.getElementById("topupUtr").value });
-    if (res) { appState = res; renderAll(); closeModal("addMoneyModal"); e.target.reset(); toast("✅ टॉप-अप अनुरोध एडमिन को भेजा गया!"); }
-  }
+    renderGenerationTree();
+}
 
-  async function submitCommToShop(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "comm_to_shop", memberId: appState.user.id, amount: document.getElementById("c2sAmount").value });
-    if (res) { appState = res; renderAll(); closeModal("commToShopModal"); e.target.reset(); toast("✅ राशि Shopping Wallet में ट्रांसफर हो गई!"); }
-  }
+function addPerfSlabRow() {
+    document.getElementById('perfSlabsBody').insertAdjacentHTML('beforeend', `
+        <tr><td><input type="number" class="p-min" value="500000"></td><td><input type="number" step="0.25" class="p-pct" value="32"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
+    `);
+}
+function addTechSlabRow() {
+    document.getElementById('techSlabsBody').insertAdjacentHTML('beforeend', `
+        <tr><td><input type="text" class="t-pin" value="Diamond"></td><td><input type="number" class="t-each" value="50000000"></td><td><input type="number" step="0.25" class="t-pct" value="5"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
+    `);
+}
 
-  // CART WITH +/- QUANTITY & COUPON
-  function addToCart(pid) {
-    const prod = appState.products.find(p => p.id === pid);
-    const item = cart.find(x => x.id === pid);
-    if (item) {
-      if (item.qty + 1 > prod.stock) return toast("⚠️ स्टॉक सीमा पूरी हो गई");
-      item.qty++;
-    } else cart.push({ ...prod, qty: 1 });
-    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-    toast("कार्ट में जोड़ा गया");
-  }
+function getSlabPct(bv, slabs) {
+    if (bv <= 0) return 0;
+    let pct = 10;
+    slabs.forEach(s => { if (bv >= Number(s.min_bv)) pct = Number(s.pct); });
+    return pct;
+}
 
-  function openCartModal() {
-    if (!cart.length) { appliedCoupon = null; closeModal("cartModal"); return toast("आपका कार्ट खाली है"); }
-    const subTotal = cart.reduce((s, c) => s + c.dp * c.qty, 0);
-    const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
-    let disc = 0;
-    if (appliedCoupon && subTotal >= appliedCoupon.minOrder) disc = appliedCoupon.discount;
-    else appliedCoupon = null;
-    const finalTotal = Math.max(0, subTotal - disc);
+function renderGenerationTree() {
+    const month = document.getElementById('treeMonthInp').value;
+    const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
+    const s = APP_STATE.settings || {};
 
-    document.getElementById("cartItemsList").innerHTML = cart.map((c, idx) => `
-      <div class="list-row" style="gap:8px;">
-        <div style="flex:1;">
-          <div class="row-title">${c.name}</div>
-          <div class="row-sub">₹${c.dp} × ${c.qty} = <strong>₹${(c.dp * c.qty).toFixed(2)}</strong> • BV: ${c.bv * c.qty}</div>
-        </div>
-        <div style="display:flex; align-items:center; gap:5px;">
-          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-weight:800;" onclick="changeCartQty(${idx}, -1)">−</button>
-          <strong style="min-width:20px; text-align:center; font-size:13px;">${c.qty}</strong>
-          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px; font-weight:800;" onclick="changeCartQty(${idx}, 1)">+</button>
-          <button type="button" class="btn btn-outline btn-sm" style="padding:4px 7px; color:var(--danger);" onclick="removeCartItem(${idx})">🗑️</button>
-        </div>
-      </div>
-    `).join("");
+    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
+    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
 
-    document.getElementById("cartSummary").innerHTML = `
-      सामान मूल्य: <b>₹${subTotal.toFixed(2)}</b><br>
-      ${disc > 0 ? `कूपन छूट (${appliedCoupon.code}): <b style="color:var(--success);">-₹${disc}</b><br>` : ""}
-      अंतिम देय बिल: <b>₹${finalTotal.toFixed(2)}</b><br>
-      कुल Business Volume: <b>${totalBV} BV</b><br>
-      आपका 20% सेल्फ कैशबैक: <b style="color:var(--success);">+₹${(totalBV * 0.2).toFixed(2)}</b>
-    `;
-    openModal("cartModal");
-  }
+    const tdsPct     = Number(s.tds_pct ?? 5);
+    const minSelfReq = Number(s.gen_min_self_bv ?? 0);
+    const ctoEn      = String(s.enable_cto_pool ?? '1') === '1';
+    const ctoMinBv   = Number(s.cto_min_self_bv ?? 200);
+    const ctoPct     = Number(s.cto_pool_pct ?? 5);
 
-  function applyCoupon() {
-    const code = document.getElementById("couponInput").value.trim().toUpperCase();
-    const subTotal = cart.reduce((s, c) => s + c.dp * c.qty, 0);
-    const cp = (appState.coupons || []).find(c => c.code === code);
-    if (!cp) return toast("❌ अमान्य कूपन कोड");
-    if (subTotal < cp.minOrder) return toast(`⚠️ इस कूपन के लिए न्यूनतम ₹${cp.minOrder} की खरीदारी ज़रूरी है`);
-    appliedCoupon = cp;
-    openCartModal();
-    toast(`🎉 कूपन लागू! ₹${cp.discount} की छूट मिली`);
-  }
+    // मल्टी-लेग रॉयल्टी प्रोग्रेशन नियम
+    const royThreshBv   = Number(s.roy_leg_threshold_bv ?? 350000);
+    const roy2LegPct    = Number(s.roy_2leg_pct ?? 8);
+    const roy4LegPct    = Number(s.roy_4leg_pct ?? 10);
+    const extraLegType  = s.roy_extra_leg_bonus_type || 'fixed';
+    const extraLegVal   = Number(s.roy_extra_leg_bonus_val ?? 2500);
+    const extraLegStart = Number(s.roy_extra_leg_start_from ?? 2);
 
-  function changeCartQty(idx, delta) {
-    const item = cart[idx];
-    if (!item) return;
-    const prod = appState.products.find(p => p.id === item.id);
-    const maxStock = prod ? Number(prod.stock) : 999;
-    if (delta > 0 && item.qty + 1 > maxStock) return toast("⚠️ अधिकतम उपलब्ध स्टॉक (" + maxStock + ") ही जोड़ सकते हैं");
-    item.qty += delta;
-    if (item.qty <= 0) cart.splice(idx, 1);
-    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-    openCartModal();
-  }
-
-  function removeCartItem(idx) {
-    cart.splice(idx, 1);
-    document.getElementById("cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0);
-    openCartModal();
-  }
-
-  async function checkoutCart() {
-    const subTotal = cart.reduce((s, c) => s + c.dp * c.qty, 0);
-    const disc = (appliedCoupon && subTotal >= appliedCoupon.minOrder) ? appliedCoupon.discount : 0;
-    const totalDP = Math.max(0, subTotal - disc);
-    const totalBV = cart.reduce((s, c) => s + c.bv * c.qty, 0);
-    const itemsText = cart.map(c => `${c.name} (${c.qty})`).join(", ");
-
-    const res = await callAPI({
-      action: "checkout", memberId: appState.user.id, totalDP, totalBV, itemsText, discount: disc,
-      cartJSON: JSON.stringify(cart.map(c => ({ id: c.id, name: c.name, qty: c.qty }))),
-      method: document.getElementById("payMethod").value
-    });
-    if (res) { cart = []; appliedCoupon = null; document.getElementById("cartCount").textContent = "0"; appState = res; renderAll(); closeModal("cartModal"); toast("🎉 ऑर्डर सफल!"); }
-  }
-
-  // CUSTOMER ITEM-WISE PURCHASE & DATE HISTORY
-  function openOrdersModal() {
-    const validOrders = (appState.orders || []).filter(o => o.status !== "Cancelled");
-    const itemCounts = {};
-    let totalSpent = 0;
-
-    validOrders.forEach(o => {
-      totalSpent += Number(o.total || 0);
-      String(o.items || "").split(",").forEach(part => {
-        const clean = part.trim();
-        if (!clean) return;
-        const m = clean.match(/^(.*)\((\d+)\)$/);
-        if (m) itemCounts[m[1].trim()] = (itemCounts[m[1].trim()] || 0) + Number(m[2]);
-        else itemCounts[clean] = (itemCounts[clean] || 0) + 1;
-      });
+    const map = {};
+    const children = {};
+    APP_STATE.members.forEach(m => {
+        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, qualifiedRoyLegs: 0 };
+        if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
+            if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
+            children[m.sponsor_id].push(m.member_id);
+        }
     });
 
-    const keys = Object.keys(itemCounts);
-    document.getElementById("myItemSummaryBox").innerHTML = keys.length
-      ? `<b>📊 अब तक की कुल खरीदारी (${validOrders.length} ऑर्डर • ₹${totalSpent.toFixed(2)}):</b><br><div style="margin-top:6px;">` +
-        keys.map(k => `<span style="display:inline-block; background:white; border:1px solid #bfdbfe; padding:2px 8px; border-radius:12px; margin:2px;">${k}: <b>${itemCounts[k]}</b></span>`).join("") + `</div>`
-      : `अभी तक कोई खरीदारी नहीं की गई है।`;
+    let totalMonthBv = 0;
+    APP_STATE.orders.forEach(o => {
+        if (String(o.created_at).startsWith(month)) {
+            totalMonthBv += o.total_bv;
+            if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
+        }
+    });
 
-    document.getElementById("ordersListContainer").innerHTML = appState.orders.length
-      ? appState.orders.map(o => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>${o.orderId}</strong>
-            <div style="display:flex; gap:4px;">
-              <button class="btn btn-outline btn-sm" onclick='printCustBill(${JSON.stringify(o)})'>🖨️ बिल</button>
-              <button class="btn btn-outline btn-sm" onclick='shareBillWA(${JSON.stringify(o)})'>📲 WA</button>
-            </div>
-          </div>
-          <div class="row-sub">📅 ${o.time} • कुल: <b>₹${o.total}</b> • BV: ${o.bv}</div>
-          <div style="font-size:12px; margin-top:4px; color:#1e293b;">🛍️ ${o.items}</div>
-        </div>`).join("")
-      : `<div class="row-sub" style="text-align:center; padding:16px;">कोई ऑर्डर नहीं</div>`;
-    openModal("ordersModal");
-  }
+    const visited = {};
+    function calcNode(id) {
+        if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
+        visited[id] = true;
+        let dl = 0, cnt = 0, legs = [];
+        (children[id] || []).forEach(cid => {
+            if (map[cid]) {
+                const res = calcNode(cid);
+                dl += res.gbv;
+                cnt += (1 + res.cnt);
+                legs.push(res.gbv);
+            }
+        });
+        legs.sort((a, b) => b - a);
+        const m = map[id];
+        m.dlbv = dl;
+        m.gbv = m.sbv + dl;
+        m.team = cnt;
+        m.pct = getSlabPct(m.gbv, perfSlabs);
+        m.mainLeg = legs[0] || 0;
+        m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
+        // कितनी डायरेक्ट लेग्स ने रॉयल्टी स्लैब (3,50,000+ BV) पार किया है
+        m.qualifiedRoyLegs = legs.filter(v => v >= royThreshBv).length;
+        return { gbv: m.gbv, cnt };
+    }
+    Object.keys(map).forEach(id => calcNode(id));
 
-  function printCustBill(o) {
-    const shop = (appState.settings && appState.settings.SHOP_NAME) || "VISHAL MART & PAY";
-    const w = window.open("", "_blank", "width=400,height=550");
-    w.document.write(`<html><body style="font-family:monospace; padding:16px; max-width:320px; margin:auto;">
-      <h2 style="text-align:center; margin:0;">${shop}</h2>
-      <p style="text-align:center; font-size:11px;">चर्च रोड, कांसाबेल, जशपुर (छ.ग.)</p><hr>
-      <p><b>बिल नं:</b> ${o.orderId}<br><b>दिनांक:</b> ${o.time}<br><b>नाम:</b> ${appState.user.name} (${appState.user.id})<br><b>भुगतान:</b> ${o.method}</p><hr>
-      <p>${o.items}</p><hr>
-      <h3>कुल राशि: ₹${o.total.toFixed(2)}</h3>
-      <p>अर्जित BV: ${o.bv} BV</p><hr>
-      <p style="text-align:center; font-size:11px;">धन्यवाद!</p>
-      <script>window.print();<\/script></body></html>`);
-  }
+    const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
+    const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
 
-  function shareBillWA(o) {
-    const txt = `*${appState.settings.SHOP_NAME || 'VISHAL MART'} - डिजिटल रसीद*\nबिल नं: ${o.orderId}\nदिनांक: ${o.time}\nकस्टमर: ${appState.user.name} (${appState.user.id})\nसामान: ${o.items}\nकुल राशि: ₹${o.total}\nअर्जित BV: ${o.bv} BV`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, "_blank");
-  }
+    const leader = map[rootId] || Object.values(map)[0];
+    if (!leader) return;
 
-  // QR, JOIN, WITHDRAW & PIN
-  function openMyQR() { document.getElementById("qrTitleName").textContent = appState.user.name; document.getElementById("qrTitleId").textContent = appState.user.id; renderMyQRCode(); openModal("myQrModal"); }
-  function renderMyQRCode() {
-    const amt = document.getElementById("fixedQrAmt").value.trim();
-    const txt = (amt && Number(amt) > 0) ? `${appState.user.id}|${amt}` : appState.user.id;
-    document.getElementById("qrcode").innerHTML = "";
-    new QRCode(document.getElementById("qrcode"), { text: txt, width: 180, height: 180 });
-  }
-  function downloadQRImg() { const img = document.querySelector("#qrcode img"); if (img) { const a = document.createElement("a"); a.href = img.src; a.download = `${appState.user.id}_QR.png`; a.click(); } }
-  function startScanner() {
-    if (location.protocol !== "https:" && location.hostname !== "localhost") return toast("⚠️ लाइव कैमरे के लिए HTTPS लिंक ज़रूरी है");
-    if (!scanner) scanner = new Html5Qrcode("reader");
-    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 200 }, txt => { fillQR(txt); stopScanner(); }).catch(() => toast("कैमरा अनुमति नहीं मिली"));
-  }
-  function stopScanner() { if (scanner && scanner.isScanning) scanner.stop().catch(() => {}); }
-  function scanFileQR(e) {
-    if (!e.target.files[0]) return;
-    if (!scanner) scanner = new Html5Qrcode("reader");
-    scanner.scanFile(e.target.files[0], true).then(txt => fillQR(txt)).catch(() => toast("QR कोड नहीं मिला"));
-  }
-  function fillQR(raw) {
-    const [id, amt] = raw.trim().split("|");
-    document.getElementById("qrRecId").value = id.toUpperCase();
-    if (amt) document.getElementById("qrPayAmt").value = amt;
-    verifyPayee();
-  }
-  function verifyPayee() {
-    const id = document.getElementById("qrRecId").value.trim().toUpperCase();
-    const el = document.getElementById("payeeStatus");
-    if (appState.directory[id]) { el.style.color = "var(--success)"; el.textContent = "✓ " + appState.directory[id]; }
-    else { el.style.color = "var(--danger)"; el.textContent = id ? "✕ अमान्य ID" : ""; }
-  }
-  async function submitQRPay(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "qr_pay", fromId: appState.user.id, toId: document.getElementById("qrRecId").value, amount: document.getElementById("qrPayAmt").value, pin: document.getElementById("qrPayPin").value });
-    if (res) { appState = res; renderAll(); closeModal("scanPayModal"); e.target.reset(); toast("✅ QR पेमेंट सफल!"); }
-  }
-  function openJoinModal() { document.getElementById("joinSponsorId").value = appState.user.id; openModal("joinModal"); }
-  async function registerMember(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "join_member", sponsorId: appState.user.id, newId: document.getElementById("joinNewId").value, name: document.getElementById("joinName").value, mobile: document.getElementById("joinMobile").value, fee: document.getElementById("joinFee").value });
-    if (res) { appState = res; renderAll(); closeModal("joinModal"); e.target.reset(); toast("✅ नया मेंबर जुड़ गया और कमीशन बंट गया!"); }
-  }
-  async function submitWithdraw(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "withdraw", memberId: appState.user.id, amount: document.getElementById("wdAmount").value, upi: document.getElementById("wdUpi").value, pin: document.getElementById("wdPin").value });
-    if (res) { appState = res; renderAll(); closeModal("withdrawModal"); e.target.reset(); toast("✅ निकासी अनुरोध भेजा गया!"); }
-  }
-  async function changeUserPin(e) {
-    e.preventDefault();
-    const res = await callAPI({ action: "change_pin", memberId: appState.user.id, oldPin: document.getElementById("oldPin").value, newPin: document.getElementById("newPin").value });
-    if (res) { closeModal("pinModal"); e.target.reset(); toast(res.message); }
-  }
-  function switchTab(id, btn) { document.querySelectorAll(".page").forEach(p => p.classList.remove("active")); document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active")); document.getElementById(id).classList.add("active"); btn.classList.add("active"); }
-  function openModal(id) { document.getElementById(id).classList.add("show"); }
-  function closeModal(id) { document.getElementById(id).classList.remove("show"); }
-  function copyRefLink() { navigator.clipboard.writeText(document.getElementById("refLinkBox").value); toast("लिंक कॉपी हो गया!"); }
-  function shareReferral() {
-    const txt = `विशाल मार्ट से जुड़ें! मेरी रेफरल ID: ${appState.user.id}\nलिंक: ${document.getElementById("refLinkBox").value}`;
-    if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else { navigator.clipboard.writeText(txt); toast("मैसेज कॉपी हो गया!"); }
-  }
-  function contactSupport() { const wa = (appState.settings && appState.settings.SUPPORT_WA) || "919826100101"; window.open(`https://wa.me/${wa}?text=${encodeURIComponent("नमस्ते एडमिन, मेरी ID: " + appState.user.id)}`, "_blank"); }
-  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 3000); }
+    const selfInc = (leader.sbv * leader.pct) / 100;
+    let diffInc = 0;
+    (children[leader.member_id] || []).forEach(cid => {
+        const c = map[cid];
+        if (!c) return;
+        const dp = Math.max(0, leader.pct - c.pct);
+        if (leader.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
+    });
+    const perfTotal = selfInc + diffInc;
+
+    // 1. रॉयल्टी % (Main Leg पर 0%; 2nd Leg पार होने पर roy2LegPct; 4th Leg पार होने पर roy4LegPct)
+    let royPct = 0;
+    let pin = leader.pct + '% Slab';
+    let ruleMsg = '';
+
+    if (leader.qualifiedRoyLegs < 2) {
+        royPct = 0;
+        ruleMsg = `रॉयल्टी स्थिति: ${leader.qualifiedRoyLegs} लेग ने ${royThreshBv.toLocaleString()} BV पार किया है (कम से कम 2 लेग्स पार होने पर रॉयल्टी शुरू होगी; केवल 1st Main Leg पर 0%)`;
+    } else if (leader.qualifiedRoyLegs >= 4) {
+        royPct = roy4LegPct;
+        pin = `Star Platinum (${leader.qualifiedRoyLegs} Royalty Legs)`;
+        ruleMsg = `🎉 4+ लेग्स (${leader.qualifiedRoyLegs} लेग्स) ने ${royThreshBv.toLocaleString()} BV पार किया! बढ़ा हुआ ${roy4LegPct}% रॉयल्टी लागू (Main Leg को छोड़कर Other Legs + Self पर)`;
+    } else {
+        royPct = roy2LegPct;
+        pin = `Royalty Achiever (${leader.qualifiedRoyLegs} Legs)`;
+        ruleMsg = `✅ ${leader.qualifiedRoyLegs} लेग्स ने ${royThreshBv.toLocaleString()} BV पार किया! Main Leg छोड़कर Other Legs + Self पर ${roy2LegPct}% रॉयल्टी लागू`;
+    }
+
+    const royInc = (royPct > 0) ? ((leader.otherLeg * royPct) / 100) : 0;
+
+    // 2. हर अतिरिक्त लेग पार करने पर अलग से बोनस (Extra Per-Leg Achiever Bonus)
+    let extraEligibleLegs = 0;
+    if (leader.qualifiedRoyLegs >= extraLegStart) {
+        extraEligibleLegs = leader.qualifiedRoyLegs - (extraLegStart - 1);
+    }
+    let extraLegBonusAmt = 0;
+    if (extraEligibleLegs > 0 && extraLegVal > 0) {
+        if (extraLegType === 'company_bv_pct') {
+            extraLegBonusAmt = extraEligibleLegs * ((totalMonthBv * extraLegVal) / 100);
+        } else {
+            extraLegBonusAmt = extraEligibleLegs * extraLegVal;
+        }
+    }
+
+    // 3. टेक्निकल बोनस
+    let techPct = 0;
+    techSlabs.forEach(t => {
+        if (leader.mainLeg >= Number(t.each_leg_bv) && leader.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
+    });
+    const techInc = (leader.gbv * techPct) / 100;
+    const ctoInc = ctoQuals.includes(leader.member_id) ? ctoPerHead : 0;
+
+    const gross = perfTotal + royInc + extraLegBonusAmt + techInc + ctoInc;
+    const tds = (gross * tdsPct) / 100;
+    const net = gross - tds;
+
+    document.getElementById('trPinBadge').innerText = pin;
+    document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | ${royThreshBv.toLocaleString()}+ BV लेग्स: ${leader.qualifiedRoyLegs}`;
+    document.getElementById('trSbv').innerText = leader.sbv;
+    document.getElementById('trDlbv').innerText = leader.dlbv;
+    document.getElementById('trPct').innerText = leader.pct + '%';
+    document.getElementById('trGbv').innerText = leader.gbv;
+
+    document.getElementById('trRoyRuleHint').innerText = ruleMsg;
+    document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
+    document.getElementById('trRoyPctTag').innerText = royPct + '%';
+    document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
+    document.getElementById('trExtraLegCnt').innerText = extraEligibleLegs;
+    document.getElementById('trExtraLegInc').innerText = '₹' + extraLegBonusAmt.toFixed(2);
+    document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
+    document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
+    document.getElementById('trTdsAmt').innerText = '- ₹' + tds.toFixed(2);
+    document.getElementById('trNetInc').innerText = '₹' + net.toFixed(2);
+
+    // डाउनलाइन लेग्स को बड़े से छोटे क्रम में दिखाएं ताकि 1st Main Leg, 2nd Leg, 3rd Leg, 4th Leg साफ़ दिखे
+    const kids = (children[leader.member_id] || []).slice().sort((a, b) => (map[b]?.gbv || 0) - (map[a]?.gbv || 0));
+    document.getElementById('treeDownlineList').innerHTML = kids.length === 0
+        ? '<p style="color:#64748b;">कोई डाउनलाइन नहीं जुड़ी है।</p>'
+        : kids.map((cid, idx) => {
+            const c = map[cid];
+            if (!c) return '';
+            const legNo = idx + 1;
+            const isQual = c.gbv >= royThreshBv;
+            let legBadge = '';
+            if (legNo === 1) {
+                legBadge = `<span style="background:#e2e8f0; color:#334155; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">1st Main Leg (0% Royalty)</span>`;
+            } else if (isQual) {
+                legBadge = `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 Leg #${legNo} Qualified (${royThreshBv.toLocaleString()}+ BV)</span>`;
+            } else {
+                legBadge = `<span style="background:#f1f5f9; color:#64748b; padding:2px 7px; border-radius:10px; font-size:11px;">Leg #${legNo}</span>`;
+            }
+            return `<div class="dl-card">
+                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small> ${legBadge}</div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <span>Self BV: <b>${c.sbv}</b></span>
+                    <span>%: <b>${c.pct}%</b></span>
+                    <span>Total GBV: <b>${c.gbv}</b></span>
+                    <button class="btn" style="background:#2563eb;" onclick="document.getElementById('treeRootInp').value='${c.member_id}';renderGenerationTree();">आय देखें →</button>
+                </div>
+            </div>`;
+        }).join('');
+}
+
+function addToCart(pid) {
+    const p = APP_STATE.products.find(x => x.id === pid);
+    if (!p || p.stock <= 0) return alert('स्टॉक उपलब्ध नहीं है!');
+    const ex = CART.find(x => x.id === pid);
+    if (ex) ex.qty++; else CART.push({ id: p.id, name: p.name, dp: p.dp, bv: p.bv, qty: 1 });
+    renderCart();
+}
+
+function renderCart() {
+    let dp = 0, bv = 0;
+    document.getElementById('posCartBody').innerHTML = CART.map((c, idx) => {
+        dp += c.dp * c.qty; bv += c.bv * c.qty;
+        return `<tr><td>${c.name}</td><td>${c.qty}</td><td>₹${c.dp * c.qty}</td><td>${c.bv * c.qty}</td><td><button onclick="CART.splice(${idx},1);renderCart();">×</button></td></tr>`;
+    }).join('');
+    document.getElementById('cartTotDp').innerText = '₹' + dp;
+    document.getElementById('cartTotBv').innerText = bv;
+    document.getElementById('posPaidAmt').value = dp;
+}
+
+function lookupPosMember() {
+    const id = document.getElementById('posMid').value.toUpperCase().trim();
+    const m = APP_STATE.members.find(x => x.member_id === id);
+    document.getElementById('posMemName').innerText = m ? ('✅ ' + m.full_name) : '';
+    if (m) { document.getElementById('posCustName').value = m.full_name; document.getElementById('posCustMob').value = m.mobile; }
+}
+
+function submitPosOrder() {
+    if (CART.length === 0) return alert('कृपया पहले आइटम जोड़ें!');
+    let dp = 0, bv = 0;
+    const sum = CART.map(c => { dp += c.dp * c.qty; bv += c.bv * c.qty; return `${c.name}(x${c.qty})`; }).join(', ');
+    callGasApi({
+        action: 'place_order',
+        order: {
+            member_id: document.getElementById('posMid').value || 'WALKIN',
+            customer_name: document.getElementById('posCustName').value || 'Walk-in',
+            customer_mobile: document.getElementById('posCustMob').value || '',
+            total_dp: dp,
+            paid_amount: Number(document.getElementById('posPaidAmt').value || 0),
+            total_bv: bv,
+            payment_mode: document.getElementById('posPayMode').value,
+            items_summary: sum,
+            items: CART
+        }
+    });
+    CART = []; renderCart();
+}
+
+function editOrderPrompt(orderNo) {
+    const o = APP_STATE.orders.find(x => x.order_no === orderNo);
+    if (!o) return;
+    const newPaid = prompt(`बिल ${orderNo} (कुल ₹${o.total_dp}) में जमा राशि (Paid ₹) लिखें:`, o.paid_amount);
+    if (newPaid === null) return;
+    callGasApi({
+        action: 'update_order',
+        order: { order_no: orderNo, customer_name: o.customer_name, customer_mobile: o.customer_mobile, paid_amount: Number(newPaid), payment_mode: o.payment_mode }
+    });
+}
+
+function deleteOrder(orderNo) {
+    if (!confirm(`क्या आप वाकई बिल ${orderNo} को डिलीट करना चाहते हैं? (स्टॉक वापस जुड़ जाएगा)`)) return;
+    callGasApi({ action: 'delete_order', order_no: orderNo });
+}
+
+function fillEditMember(mid) {
+    const m = APP_STATE.members.find(x => x.member_id === mid);
+    if (!m) return;
+    document.getElementById('mEditId').value = m.member_id;
+    document.getElementById('mEditName').value = m.full_name;
+    document.getElementById('mEditMob').value = m.mobile;
+    document.getElementById('mEditSponsor').value = m.sponsor_id;
+    document.getElementById('mEditPass').value = m.password;
+    document.getElementById('mEditPin').value = m.wallet_pin;
+}
+
+function saveMemberToSheet() {
+    callGasApi({
+        action: 'save_member',
+        member: {
+            member_id: document.getElementById('mEditId').value,
+            full_name: document.getElementById('mEditName').value,
+            mobile: document.getElementById('mEditMob').value,
+            sponsor_id: document.getElementById('mEditSponsor').value,
+            password: document.getElementById('mEditPass').value,
+            wallet_pin: document.getElementById('mEditPin').value
+        }
+    });
+}
+
+function fillEditProduct(pid) {
+    const p = APP_STATE.products.find(x => x.id === pid);
+    if (!p) return;
+    document.getElementById('pEditId').value = p.id;
+    document.getElementById('pEditName').value = p.name;
+    document.getElementById('pEditCat').value = p.category;
+    document.getElementById('pEditCost').value = p.cost;
+    document.getElementById('pEditDp').value = p.dp;
+    document.getElementById('pEditBv').value = p.bv;
+    document.getElementById('pEditStk').value = p.stock;
+}
+
+function saveProductToSheet() {
+    callGasApi({
+        action: 'save_product',
+        product: {
+            id: document.getElementById('pEditId').value,
+            name: document.getElementById('pEditName').value,
+            category: document.getElementById('pEditCat').value,
+            cost: document.getElementById('pEditCost').value,
+            dp: document.getElementById('pEditDp').value,
+            bv: document.getElementById('pEditBv').value,
+            stock: document.getElementById('pEditStk').value
+        }
+    });
+}
+
+function saveSettingsToSheet() {
+    const newAdmUser = document.getElementById('setAdminUser').value.trim();
+    const newAdmPass = document.getElementById('setAdminPass').value.trim();
+    if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड खाली नहीं छोड़े जा सकते!');
+
+    const perfArr = [];
+    document.querySelectorAll('#perfSlabsBody tr').forEach(tr => {
+        const bv = Number(tr.querySelector('.p-min').value);
+        const pc = Number(tr.querySelector('.p-pct').value);
+        if (bv > 0 && pc > 0) perfArr.push({ min_bv: bv, pct: pc });
+    });
+
+    const techArr = [];
+    document.querySelectorAll('#techSlabsBody tr').forEach(tr => {
+        const pin = tr.querySelector('.t-pin').value.trim();
+        if (pin) {
+            techArr.push({
+                pin,
+                each_leg_bv: Number(tr.querySelector('.t-each').value),
+                pct: Number(tr.querySelector('.t-pct').value)
+            });
+        }
+    });
+
+    callGasApi({
+        action: 'save_settings',
+        settings: {
+            admin_username: newAdmUser,
+            admin_password: newAdmPass,
+            shop_name: document.getElementById('setShopName').value,
+            roy_leg_threshold_bv: document.getElementById('setRoyThreshBv').value,
+            roy_2leg_pct: document.getElementById('setRoy2LegPct').value,
+            roy_4leg_pct: document.getElementById('setRoy4LegPct').value,
+            roy_extra_leg_bonus_type: document.getElementById('setExtraLegType').value,
+            roy_extra_leg_bonus_val: document.getElementById('setExtraLegVal').value,
+            roy_extra_leg_start_from: document.getElementById('setExtraLegStart').value,
+            tds_pct: document.getElementById('setTdsPct').value,
+            gen_min_self_bv: document.getElementById('setMinSelfBv').value,
+            enable_cto_pool: document.getElementById('setCtoEn').value,
+            cto_min_self_bv: document.getElementById('setCtoMinBv').value,
+            cto_pool_pct: document.getElementById('setCtoPct').value,
+            gen_perf_slabs_json: JSON.stringify(perfArr),
+            gen_tech_slabs_json: JSON.stringify(techArr)
+        }
+    });
+}
+
+if (savedGasUrl && sessionStorage.getItem('vm_admin_user') && sessionStorage.getItem('vm_admin_pass')) {
+    document.getElementById('loginUserInp').value = sessionStorage.getItem('vm_admin_user');
+    document.getElementById('loginPassInp').value = sessionStorage.getItem('vm_admin_pass');
+    handleAdminLogin(new Event('submit'));
+}
 </script>
+
 </body>
 </html>
