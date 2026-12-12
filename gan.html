@@ -8,7 +8,6 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
 
-        /* अनिवार्य एडमिन लॉगिन स्क्रीन */
         .login-screen {
             min-height: 100vh;
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
@@ -113,6 +112,28 @@
 
         .inc-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
         .inc-total { background: #ecfdf5; border: 1.5px solid #34d399; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; color: #047857; font-size: 16px; }
+
+        .pct-meter-bar {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+        }
+        .pct-pill {
+            background: #ff9900;
+            color: #0f172a;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 900;
+            font-size: 13.5px;
+        }
 
         .dl-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
         .loader-bar { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #ff9900; display: none; z-index: 9999; }
@@ -249,7 +270,7 @@
             </div>
         </div>
 
-        <!-- 3. DAYBOOK WITH DATE-RANGE FILTER & RETURN ORDER -->
+        <!-- 3. DAYBOOK -->
         <div id="page_daybook" class="page">
             <div class="panel">
                 <h3>
@@ -317,8 +338,8 @@
                 <div class="panel" style="margin-bottom:0;">
                     <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
                     <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
-                    <div class="inc-row"><span id="trRoyLabel">ROYALTY (Max 3,50,000 BV पर)</span><b id="trRoyInc">₹0.00</b></div>
-                    <div class="inc-row"><span style="color:#b45309;">👑 UPLINE ROYALTY POOL (डाउनलाइन रॉयल्टी पार पर कंपनी BV का %)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
+                    <div class="inc-row"><span id="trRoyLabel">ROYALTY (3%–8% | Max 3,50,000 BV पर)</span><b id="trRoyInc">₹0.00</b></div>
+                    <div class="inc-row"><span id="trUpRoyLabel" style="color:#b45309;">👑 UPLINE ROYALTY SLAB (डाउनलाइन 3.5L+ पर कंपनी BV का %)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
                     <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
@@ -376,7 +397,7 @@
             </div>
         </div>
 
-        <!-- 6. STOCK + PRODUCT IMAGE URL + BULK UPLOAD -->
+        <!-- 6. STOCK -->
         <div id="page_stock" class="page">
             <div class="grid-2">
                 <div>
@@ -421,6 +442,7 @@
 
         <!-- 7. ADMIN SECURITY & RCM-STYLE SETTINGS PANEL -->
         <div id="page_settings" class="page">
+            <!-- एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
             <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
                 <h3>🔐 एडमिन सुरक्षा एवं लॉगिन सेटिंग्स (Admin Credentials Control)</h3>
                 <div class="grid-3">
@@ -439,37 +461,56 @@
                 </div>
             </div>
 
+            <!-- नया पैनल: डाउनलाइन 3,50,000+ पूरा करने पर अपलाइन को बढ़ते हुए स्लैब के अनुसार कंपनी BV का अलग-अलग % -->
             <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
-                <h3>👑 रॉयल्टी कैपिंग एवं अपलाइन रॉयल्टी पूल (Royalty Cap & Override)</h3>
-                <div class="grid-3">
+                <h3>
+                    <span>👑 अपलाइन रॉयल्टी स्लैब पूल (डाउनलाइन 3,50,000+ BV पूरा करने पर बढ़ता हुआ % — कंपनी कुल BV से)</span>
+                    <button type="button" class="btn" style="background:#d97706;" onclick="addUplineRoySlabRow()">+ नया अपलाइन स्लैब जोड़ें</button>
+                </h3>
+
+                <!-- लाइव प्रतिशत मीटर ताकि कभी कोई कन्फ्यूजन न रहे -->
+                <div class="pct-meter-bar">
+                    <span>📊 <b>वर्तमान प्रतिशत स्थिति:</b> इस अपलाइन रॉयल्टी पूल में अधिकतम <span class="pct-pill" id="upRoyMaxSlabDisplay">0%</span> तक बढ़ाया गया है | कंपनी का कुल अतिरिक्त वितरण (Upline Pool + Customer CTO Pool): <span class="pct-pill" style="background:#34d399;" id="totalExtraPoolPctDisplay">0%</span></span>
+                </div>
+
+                <div class="grid-2-eq" style="margin-bottom:12px;">
                     <div>
-                        <label>रॉयल्टी गणना की अधिकतम BV सीमा (Royalty Cap BV) *:</label>
-                        <input type="number" step="1000" id="setRoyaltyCapBv" value="350000">
-                        <small style="color:#78350f;">उदा. 350000 — इससे ऊपर जाने पर भी रॉयल्टी केवल 3,50,000 BV पर ही मिलेगी।</small>
+                        <label>अपलाइन रॉयल्टी पूल स्टेटस:</label>
+                        <select id="setUpRoyEn" onchange="recalcLivePctIndicator()">
+                            <option value="1">✅ चालू (Enabled)</option>
+                            <option value="0">❌ बंद (Disabled)</option>
+                        </select>
                     </div>
                     <div>
-                        <label>अपलाइन रॉयल्टी पूल स्टेटस व डाउनलाइन स्लैब सीमा:</label>
-                        <div style="display:grid; grid-template-columns:0.8fr 1.2fr; gap:6px;">
-                            <select id="setUpRoyEn">
-                                <option value="1">✅ चालू</option>
-                                <option value="0">❌ बंद</option>
-                            </select>
-                            <input type="number" step="1000" id="setUpRoySlabBv" placeholder="350000">
-                        </div>
-                    </div>
-                    <div>
-                        <label>अपलाइन पूल हेतु कंपनी के कुल BV का प्रतिशत (%):</label>
-                        <input type="number" step="0.25" id="setUpRoyCompPct">
+                        <label>डाउनलाइन रॉयल्टी स्लैब सीमा (जिस पर यह पूल लागू होगा — उदा. 350000 BV):</label>
+                        <input type="number" step="1000" id="setUpRoySlabBv" value="350000">
                     </div>
                 </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>डाउनलाइन में 3.5L+ पूरी करने वाली लेग्स की संख्या (Legs Count)</th>
+                            <th>रैंक / स्लैब नाम (Label)</th>
+                            <th>कंपनी के कुल BV का प्रतिशत (% बढ़ता हुआ)</th>
+                            <th style="width:45px;">×</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uplineRoySlabsBody"></tbody>
+                </table>
             </div>
 
+            <!-- मुख्य रॉयल्टी कैपिंग व ग्राहक कंसिस्टेंसी पूल -->
             <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
-                <h3>🎁 ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV) एवं कटौती नियम</h3>
+                <h3>🎁 मुख्य रॉयल्टी कैपिंग एवं ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV)</h3>
                 <div class="grid-3">
                     <div>
+                        <label>मुख्य रॉयल्टी (3%–8%) की अधिकतम BV सीमा (Cap BV):</label>
+                        <input type="number" step="1000" id="setRoyaltyCapBv" value="350000">
+                    </div>
+                    <div>
                         <label>200/300+ SBV ग्राहक पूल स्टेटस:</label>
-                        <select id="setCtoEn">
+                        <select id="setCtoEn" onchange="recalcLivePctIndicator()">
                             <option value="1">✅ चालू (Enabled)</option>
                             <option value="0">❌ बंद (Disabled)</option>
                         </select>
@@ -479,8 +520,8 @@
                         <input type="number" step="1" id="setCtoMinBv">
                     </div>
                     <div>
-                        <label>कंपनी के कुल BV का कितना % बांटना है:</label>
-                        <input type="number" step="0.25" id="setCtoPct">
+                        <label>ग्राहक पूल हेतु कंपनी के कुल BV का प्रतिशत (%):</label>
+                        <input type="number" step="0.25" id="setCtoPct" oninput="recalcLivePctIndicator()">
                     </div>
                     <div>
                         <label>TDS कटौती (%):</label>
@@ -493,6 +534,7 @@
                 </div>
             </div>
 
+            <!-- RCM-Style Slabs Editor -->
             <div class="grid-2-eq">
                 <div class="panel" style="border-top: 4px solid #16a34a;">
                     <h3>
@@ -508,7 +550,7 @@
                 <div>
                     <div class="panel" style="border-top: 4px solid #eab308;">
                         <h3>
-                            <span>👑 2. रॉयल्टी स्लैब (3%–8% | Max 3,50,000 BV कैपिंग)</span>
+                            <span>👑 2. मुख्य रॉयल्टी स्लैब (3%–8% वही रहेगा | Max 3,50,000 BV)</span>
                             <button type="button" class="btn" style="background:#ca8a04; padding:4px 9px;" onclick="addRoyaltySlabRow()">+ रैंक जोड़ें</button>
                         </h3>
                         <table>
@@ -549,6 +591,12 @@ const DEFAULT_ROYALTY_SLABS = [
     { pin: 'Star Gold', main_bv: 350000, other_bv: 170000, pct: 4.5 },
     { pin: 'Platinum', main_bv: 350000, other_bv: 260000, pct: 6 },
     { pin: 'Star Platinum', main_bv: 350000, other_bv: 350000, pct: 8 }
+];
+const DEFAULT_UPLINE_ROY_SLABS = [
+    { legs_count: 1, pct: 1.0, label: '1 Leg 3.5L+ (Silver Upline)' },
+    { legs_count: 2, pct: 2.0, label: '2 Legs 3.5L+ (Gold Upline)' },
+    { legs_count: 3, pct: 3.0, label: '3 Legs 3.5L+ (Emerald Upline)' },
+    { legs_count: 4, pct: 4.0, label: '4+ Legs 3.5L+ (Diamond Upline)' }
 ];
 const DEFAULT_TECH_SLABS = [
     { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
@@ -702,7 +750,6 @@ function renderAllUI() {
     document.getElementById('setRoyaltyCapBv').value = s.royalty_cap_bv ?? 350000;
     document.getElementById('setUpRoyEn').value = String(s.enable_upline_roy_pool ?? '1');
     document.getElementById('setUpRoySlabBv').value = s.upline_roy_slab_bv ?? 350000;
-    document.getElementById('setUpRoyCompPct').value = s.upline_roy_company_pct ?? 3;
 
     document.getElementById('setTdsPct').value = s.tds_pct ?? 5;
     document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
@@ -710,9 +757,19 @@ function renderAllUI() {
     document.getElementById('setCtoMinBv').value = s.cto_min_self_bv ?? 200;
     document.getElementById('setCtoPct').value = s.cto_pool_pct ?? 5;
 
-    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
-    const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
-    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+    const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
+    const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS);
+    const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    document.getElementById('uplineRoySlabsBody').innerHTML = uplineRoySlabs.map(r => `
+        <tr>
+            <td><input type="number" min="1" class="ur-legs" value="${r.legs_count}" oninput="recalcLivePctIndicator()"></td>
+            <td><input type="text" class="ur-label" value="${r.label || ''}"></td>
+            <td><input type="number" step="0.25" class="ur-pct" value="${r.pct}" oninput="recalcLivePctIndicator()"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
+        </tr>
+    `).join('');
 
     document.getElementById('perfSlabsBody').innerHTML = perfSlabs.map(r => `
         <tr>
@@ -741,6 +798,8 @@ function renderAllUI() {
         </tr>
     `).join('');
 
+    recalcLivePctIndicator();
+
     let totSales = 0, totBv = 0, totDue = 0;
     APP_STATE.orders.forEach(o => {
         if (o.status !== 'Returned') {
@@ -759,6 +818,36 @@ function renderAllUI() {
     renderMembersListBox();
     renderStockList();
     renderGenerationTree();
+}
+
+// लाइव प्रतिशत सूचक अपडेट करें (ताकि पता चले कि कुल कितना % अभी बढ़ चुका है)
+function recalcLivePctIndicator() {
+    const upEn = document.getElementById('setUpRoyEn').value === '1';
+    let maxUpPct = 0;
+    if (upEn) {
+        document.querySelectorAll('#uplineRoySlabsBody .ur-pct').forEach(inp => {
+            const v = Number(inp.value) || 0;
+            if (v > maxUpPct) maxUpPct = v;
+        });
+    }
+    const ctoEn = document.getElementById('setCtoEn').value === '1';
+    const ctoPct = ctoEn ? (Number(document.getElementById('setCtoPct').value) || 0) : 0;
+
+    document.getElementById('upRoyMaxSlabDisplay').innerText = maxUpPct.toFixed(2) + '%';
+    document.getElementById('totalExtraPoolPctDisplay').innerText = (maxUpPct + ctoPct).toFixed(2) + '%';
+}
+
+function addUplineRoySlabRow() {
+    const nextLeg = document.querySelectorAll('#uplineRoySlabsBody tr').length + 1;
+    document.getElementById('uplineRoySlabsBody').insertAdjacentHTML('beforeend', `
+        <tr>
+            <td><input type="number" min="1" class="ur-legs" value="${nextLeg}" oninput="recalcLivePctIndicator()"></td>
+            <td><input type="text" class="ur-label" value="${nextLeg} Legs 3.5L+ Upline"></td>
+            <td><input type="number" step="0.25" class="ur-pct" value="${nextLeg}.0" oninput="recalcLivePctIndicator()"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove(); recalcLivePctIndicator();">×</button></td>
+        </tr>
+    `);
+    recalcLivePctIndicator();
 }
 
 function renderPosProducts() {
@@ -1011,25 +1100,24 @@ function renderGenerationTree() {
     const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
     const s = APP_STATE.settings || {};
 
-    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
-    const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
-    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+    const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
+    const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS).sort((a,b) => Number(a.legs_count) - Number(b.legs_count));
+    const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
 
-    const tdsPct     = Number(s.tds_pct ?? 5);
-    const minSelfReq = Number(s.gen_min_self_bv ?? 0);
-    const royCapBv   = Number(s.royalty_cap_bv ?? 350000); // रॉयल्टी कैपिंग सीमा (3,50,000 BV)
-    const ctoEn      = String(s.enable_cto_pool ?? '1') === '1';
-    const ctoMinBv   = Number(s.cto_min_self_bv ?? 200);
-    const ctoPct     = Number(s.cto_pool_pct ?? 5);
-
+    const tdsPct      = Number(s.tds_pct ?? 5);
+    const minSelfReq  = Number(s.gen_min_self_bv ?? 0);
+    const royCapBv    = Number(s.royalty_cap_bv ?? 350000);
+    const ctoEn       = String(s.enable_cto_pool ?? '1') === '1';
+    const ctoMinBv    = Number(s.cto_min_self_bv ?? 200);
+    const ctoPct      = Number(s.cto_pool_pct ?? 5);
     const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
     const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
-    const upRoyPct    = Number(s.upline_roy_company_pct ?? 3);
 
     const map = {};
     const children = {};
     APP_STATE.members.forEach(m => {
-        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0 };
+        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0, upRoySlabPct: 0, upRoyLabel: '' };
         if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
             if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
             children[m.sponsor_id].push(m.member_id);
@@ -1067,19 +1155,31 @@ function renderGenerationTree() {
         m.mainLeg = legs[0] || 0;
         m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
         m.royLegsAchieved = royLegs;
+
+        // बढ़ते हुए अपलाइन रॉयल्टी स्लैब के अनुसार प्रतिशत निकालें
+        if (upRoyEn && royLegs > 0) {
+            uplineRoySlabs.forEach(us => {
+                if (royLegs >= Number(us.legs_count)) {
+                    m.upRoySlabPct = Number(us.pct);
+                    m.upRoyLabel = us.label || (us.legs_count + ' Legs');
+                }
+            });
+        }
         return { gbv: m.gbv, cnt };
     }
     Object.keys(map).forEach(id => calcNode(id));
 
+    // प्रत्येक स्लैब के लिए अलग-अलग कंपनी BV पूल वितरण:
+    // प्रत्येक पात्र अपलाइन को उसके स्लैब % का हिस्सा (उस स्लैब के पात्र अचीवर्स में बांटकर) मिलेगा
+    const slabQualifiersCount = {};
+    Object.values(map).forEach(m => {
+        if (m.upRoySlabPct > 0) {
+            slabQualifiersCount[m.upRoySlabPct] = (slabQualifiersCount[m.upRoySlabPct] || 0) + 1;
+        }
+    });
+
     const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
     const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
-
-    let totalUplineRoyShares = 0;
-    if (upRoyEn && upRoyPct > 0) {
-        Object.values(map).forEach(m => { totalUplineRoyShares += m.royLegsAchieved; });
-    }
-    const uplineRoyPoolFund = (upRoyEn && upRoyPct > 0) ? ((totalMonthBv * upRoyPct) / 100) : 0;
-    const perRoyShareAmt = (totalUplineRoyShares > 0) ? (uplineRoyPoolFund / totalUplineRoyShares) : 0;
 
     const leader = map[rootId] || Object.values(map)[0];
     if (!leader) return;
@@ -1094,7 +1194,7 @@ function renderGenerationTree() {
     });
     const perfTotal = selfInc + diffInc;
 
-    // रॉयल्टी केवल अधिकतम royCapBv (3,50,000 BV) पर ही मिलेगी!
+    // 1. मुख्य रॉयल्टी (3%–8% वही रहेगा, Max 3,50,000 BV पर)
     let royPct = 0, pin = leader.pct + '% Slab';
     roySlabs.forEach(r => {
         if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
@@ -1102,7 +1202,13 @@ function renderGenerationTree() {
     const royBaseBv = Math.min(leader.otherLeg, royCapBv);
     const royInc = (royPct > 0) ? ((royBaseBv * royPct) / 100) : 0;
 
-    const upRoyInc = leader.royLegsAchieved * perRoyShareAmt;
+    // 2. अपलाइन रॉयल्टी स्लैब आय (डाउनलाइन 3.5L+ पूरा करने पर कंपनी कुल BV का बढ़ता हुआ %)
+    let upRoyInc = 0;
+    if (upRoyEn && leader.upRoySlabPct > 0) {
+        const poolAmt = (totalMonthBv * leader.upRoySlabPct) / 100;
+        const sharers = slabQualifiersCount[leader.upRoySlabPct] || 1;
+        upRoyInc = poolAmt / sharers;
+    }
 
     let techPct = 0;
     techSlabs.forEach(t => {
@@ -1117,7 +1223,7 @@ function renderGenerationTree() {
 
     document.getElementById('trPinBadge').innerText = pin;
     document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
-    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | रॉयल्टी लेग्स: ${leader.royLegsAchieved}`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | 3.5L+ लेग्स: ${leader.royLegsAchieved}`;
     document.getElementById('trSbv').innerText = leader.sbv;
     document.getElementById('trDlbv').innerText = leader.dlbv;
     document.getElementById('trPct').innerText = leader.pct + '%';
@@ -1126,6 +1232,7 @@ function renderGenerationTree() {
     document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
     document.getElementById('trRoyLabel').innerText = `ROYALTY (${royPct}% on ${royBaseBv.toLocaleString('en-IN')} / Max ${royCapBv.toLocaleString('en-IN')} BV)`;
     document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
+    document.getElementById('trUpRoyLabel').innerText = `👑 UPLINE ROYALTY SLAB (${leader.upRoySlabPct}% — ${leader.royLegsAchieved} लेग 3.5L+)`;
     document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
     document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
     document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
@@ -1138,7 +1245,7 @@ function renderGenerationTree() {
         : kids.map(cid => {
             const c = map[cid];
             if (!c) return '';
-            const royTag = (c.gbv >= upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 Royalty Leg</span>` : '';
+            const royTag = (c.gbv >= upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 3.5L+ Leg</span>` : '';
             return `<div class="dl-card">
                 <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small> ${royTag}</div>
                 <div style="display:flex; gap:10px; align-items:center;">
@@ -1275,6 +1382,14 @@ function saveSettingsToSheet() {
     const newAdmPass = document.getElementById('setAdminPass').value.trim();
     if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड खाली नहीं छोड़े जा सकते!');
 
+    const upRoyArr = [];
+    document.querySelectorAll('#uplineRoySlabsBody tr').forEach(tr => {
+        const legs = Number(tr.querySelector('.ur-legs').value);
+        const pc   = Number(tr.querySelector('.ur-pct').value);
+        const lbl  = tr.querySelector('.ur-label').value.trim();
+        if (legs >= 1 && pc >= 0) upRoyArr.push({ legs_count: legs, pct: pc, label: lbl });
+    });
+
     const perfArr = [];
     document.querySelectorAll('#perfSlabsBody tr').forEach(tr => {
         const bv = Number(tr.querySelector('.p-min').value);
@@ -1316,7 +1431,7 @@ function saveSettingsToSheet() {
             royalty_cap_bv: document.getElementById('setRoyaltyCapBv').value,
             enable_upline_roy_pool: document.getElementById('setUpRoyEn').value,
             upline_roy_slab_bv: document.getElementById('setUpRoySlabBv').value,
-            upline_roy_company_pct: document.getElementById('setUpRoyCompPct').value,
+            upline_roy_slabs_json: JSON.stringify(upRoyArr),
             tds_pct: document.getElementById('setTdsPct').value,
             gen_min_self_bv: document.getElementById('setMinSelfBv').value,
             enable_cto_pool: document.getElementById('setCtoEn').value,
