@@ -30,7 +30,6 @@
         .login-card p.sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 16px; }
         .login-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 8px 11px; border-radius: 6px; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; display: none; }
 
-        /* मुख्य ऐप कंटेनर (लॉगिन के बाद ही दिखेगा) */
         #mainAppShell { display: none; }
 
         .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
@@ -83,7 +82,7 @@
 
 <div class="loader-bar" id="loaderBar"></div>
 
-<!-- 0. अनिवार्य एडमिन लॉगिन स्क्रीन (बिना इसके सिस्टम नहीं खुलेगा) -->
+<!-- 0. अनिवार्य एडमिन लॉगिन स्क्रीन -->
 <div class="login-screen" id="adminLoginScreen">
     <div class="login-card">
         <div style="text-align:center; font-size:36px; margin-bottom:6px;">🔐</div>
@@ -110,7 +109,7 @@
     </div>
 </div>
 
-<!-- मुख्य ऐप (केवल सफल एडमिन लॉगिन के बाद दिखेगा) -->
+<!-- मुख्य ऐप -->
 <div id="mainAppShell">
     <div class="topbar">
         <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
@@ -233,8 +232,9 @@
                     <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
                     <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
                     <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#b45309;">👑 UPLINE ROYALTY POOL (डाउनलाइन रॉयल्टी पार पर कंपनी BV का %)</span><b id="trUpRoyInc" style="color:#b45309;">₹0.00</b></div>
                     <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
-                    <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (CTO)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (200/300+ SBV)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
                     <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
                     <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
                 </div>
@@ -305,7 +305,7 @@
 
         <!-- 7. ADMIN SECURITY & RCM-STYLE SETTINGS PANEL -->
         <div id="page_settings" class="page">
-            <!-- नया सेक्शन: एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
+            <!-- एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
             <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
                 <h3>🔐 एडमिन सुरक्षा एवं लॉगिन सेटिंग्स (Admin Credentials Control)</h3>
                 <div class="grid-3">
@@ -324,12 +324,36 @@
                 </div>
             </div>
 
-            <!-- सामान्य नियम एवं CTO पूल -->
-            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
-                <h3>🎁 कंपनी टर्नओवर पूल (200/300+ Self BV) एवं कटौती नियम</h3>
+            <!-- नया बॉक्स: डाउनलाइन रॉयल्टी स्लैब पार करने पर अपलाइन को कंपनी के कुल BV का % -->
+            <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
+                <h3>👑 डाउनलाइन रॉयल्टी पार करने पर अपलाइन बोनस (Upline Royalty Override — Company Total BV Pool)</h3>
                 <div class="grid-3">
                     <div>
-                        <label>CTO पूल स्टेटस:</label>
+                        <label>अपलाइन रॉयल्टी पूल स्टेटस:</label>
+                        <select id="setUpRoyEn">
+                            <option value="1">✅ चालू (Enabled)</option>
+                            <option value="0">❌ बंद (Disabled)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>डाउनलाइन रॉयल्टी स्लैब सीमा (उदा. 350000 BV) *:</label>
+                        <input type="number" step="1000" id="setUpRoySlabBv">
+                        <small style="color:#78350f;">जिस भी मेंबर की डाउनलाइन इतना BV पार करेगी, उसके अपलाइन को यह रॉयल्टी मिलेगी।</small>
+                    </div>
+                    <div>
+                        <label>कंपनी के कुल बिज़नेस वॉल्यूम (Total BV) का कितना % देना है *:</label>
+                        <input type="number" step="0.25" id="setUpRoyCompPct">
+                        <small style="color:#78350f;">कंपनी के कुल मासिक BV का इतना % सभी पात्र अपलाइन्स में बंटेगा।</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- कंपनी टर्नओवर पूल (200/300+ Self BV) एवं कटौती नियम -->
+            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
+                <h3>🎁 ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV) एवं कटौती नियम</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>200/300+ SBV ग्राहक पूल स्टेटस:</label>
                         <select id="setCtoEn">
                             <option value="1">✅ चालू (Enabled)</option>
                             <option value="0">❌ बंद (Disabled)</option>
@@ -340,7 +364,7 @@
                         <input type="number" step="1" id="setCtoMinBv">
                     </div>
                     <div>
-                        <label>कंपनी टर्नओवर का कितना % बांटना है:</label>
+                        <label>कंपनी के कुल BV का कितना % बांटना है:</label>
                         <input type="number" step="0.25" id="setCtoPct">
                     </div>
                     <div>
@@ -427,7 +451,6 @@ document.getElementById('loginGasUrlInp').value = savedGasUrl;
 document.getElementById('gasUrlInp').value = savedGasUrl;
 if (!savedGasUrl) document.getElementById('gasSetupDetails').open = true;
 
-// लॉगिन प्रक्रिया (बिना सत्यापन के ऐप नहीं खुलेगा)
 async function handleAdminLogin(e) {
     e.preventDefault();
     const errBox = document.getElementById('loginErrBox');
@@ -548,6 +571,11 @@ function renderAllUI() {
     document.getElementById('setAdminUser').value = s.admin_username || 'admin';
     document.getElementById('setAdminPass').value = s.admin_password || 'admin123';
     document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट एवं वेलनेस सेंटर';
+
+    document.getElementById('setUpRoyEn').value = String(s.enable_upline_roy_pool ?? '1');
+    document.getElementById('setUpRoySlabBv').value = s.upline_roy_slab_bv ?? 350000;
+    document.getElementById('setUpRoyCompPct').value = s.upline_roy_company_pct ?? 3;
+
     document.getElementById('setTdsPct').value = s.tds_pct ?? 5;
     document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
     document.getElementById('setCtoEn').value = String(s.enable_cto_pool ?? '1');
@@ -669,16 +697,21 @@ function renderGenerationTree() {
     const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
     const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
 
-    const tdsPct = Number(s.tds_pct ?? 5);
+    const tdsPct     = Number(s.tds_pct ?? 5);
     const minSelfReq = Number(s.gen_min_self_bv ?? 0);
-    const ctoEn = String(s.enable_cto_pool ?? '1') === '1';
-    const ctoMinBv = Number(s.cto_min_self_bv ?? 200);
-    const ctoPct = Number(s.cto_pool_pct ?? 5);
+    const ctoEn      = String(s.enable_cto_pool ?? '1') === '1';
+    const ctoMinBv   = Number(s.cto_min_self_bv ?? 200);
+    const ctoPct     = Number(s.cto_pool_pct ?? 5);
+
+    // डाउनलाइन रॉयल्टी स्लैब पार करने पर अपलाइन को कंपनी के कुल BV का % देने के नियम
+    const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
+    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
+    const upRoyPct    = Number(s.upline_roy_company_pct ?? 3);
 
     const map = {};
     const children = {};
     APP_STATE.members.forEach(m => {
-        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0 };
+        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0, royLegsAchieved: 0 };
         if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
             if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
             children[m.sponsor_id].push(m.member_id);
@@ -697,13 +730,15 @@ function renderGenerationTree() {
     function calcNode(id) {
         if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
         visited[id] = true;
-        let dl = 0, cnt = 0, legs = [];
+        let dl = 0, cnt = 0, legs = [], royLegs = 0;
         (children[id] || []).forEach(cid => {
             if (map[cid]) {
                 const res = calcNode(cid);
                 dl += res.gbv;
                 cnt += (1 + res.cnt);
                 legs.push(res.gbv);
+                // जांचें कि क्या इस डायरेक्ट डाउनलाइन लेग ने रॉयल्टी स्लैब (जैसे 3,50,000 BV) पार किया है
+                if (res.gbv >= upRoySlabBv) royLegs++;
             }
         });
         legs.sort((a, b) => b - a);
@@ -714,12 +749,22 @@ function renderGenerationTree() {
         m.pct = getSlabPct(m.gbv, perfSlabs);
         m.mainLeg = legs[0] || 0;
         m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
+        m.royLegsAchieved = royLegs;
         return { gbv: m.gbv, cnt };
     }
     Object.keys(map).forEach(id => calcNode(id));
 
+    // 1. कंपनी टर्नओवर पूल (200/300+ Self BV खरीदारों के लिए)
     const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
     const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
+
+    // 2. अपलाइन रॉयल्टी पूल (कुल शेयरों के आधार पर कंपनी के कुल BV का वितरण)
+    let totalUplineRoyShares = 0;
+    if (upRoyEn && upRoyPct > 0) {
+        Object.values(map).forEach(m => { totalUplineRoyShares += m.royLegsAchieved; });
+    }
+    const uplineRoyPoolFund = (upRoyEn && upRoyPct > 0) ? ((totalMonthBv * upRoyPct) / 100) : 0;
+    const perRoyShareAmt = (totalUplineRoyShares > 0) ? (uplineRoyPoolFund / totalUplineRoyShares) : 0;
 
     const leader = map[rootId] || Object.values(map)[0];
     if (!leader) return;
@@ -740,6 +785,9 @@ function renderGenerationTree() {
     });
     const royInc = (leader.otherLeg * royPct) / 100;
 
+    // अपलाइन रॉयल्टी पूल से इस लीडर का हिस्सा
+    const upRoyInc = leader.royLegsAchieved * perRoyShareAmt;
+
     let techPct = 0;
     techSlabs.forEach(t => {
         if (leader.mainLeg >= Number(t.each_leg_bv) && leader.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
@@ -747,13 +795,13 @@ function renderGenerationTree() {
     const techInc = (leader.gbv * techPct) / 100;
     const ctoInc = ctoQuals.includes(leader.member_id) ? ctoPerHead : 0;
 
-    const gross = perfTotal + royInc + techInc + ctoInc;
+    const gross = perfTotal + royInc + upRoyInc + techInc + ctoInc;
     const tds = (gross * tdsPct) / 100;
     const net = gross - tds;
 
     document.getElementById('trPinBadge').innerText = pin;
     document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
-    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} मेंबर्स`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | रॉयल्टी लेग्स: ${leader.royLegsAchieved}`;
     document.getElementById('trSbv').innerText = leader.sbv;
     document.getElementById('trDlbv').innerText = leader.dlbv;
     document.getElementById('trPct').innerText = leader.pct + '%';
@@ -761,6 +809,7 @@ function renderGenerationTree() {
 
     document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
     document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
+    document.getElementById('trUpRoyInc').innerText = '₹' + upRoyInc.toFixed(2);
     document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
     document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
     document.getElementById('trTdsAmt').innerText = '- ₹' + tds.toFixed(2);
@@ -772,8 +821,9 @@ function renderGenerationTree() {
         : kids.map(cid => {
             const c = map[cid];
             if (!c) return '';
+            const royTag = (c.gbv >= upRoySlabBv) ? `<span style="background:#fef3c7; color:#92400e; padding:2px 7px; border-radius:10px; font-size:11px; font-weight:bold;">👑 Royalty Leg</span>` : '';
             return `<div class="dl-card">
-                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small></div>
+                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small> ${royTag}</div>
                 <div style="display:flex; gap:10px; align-items:center;">
                     <span>Self BV: <b>${c.sbv}</b></span>
                     <span>%: <b>${c.pct}%</b></span>
@@ -942,6 +992,9 @@ function saveSettingsToSheet() {
             admin_username: newAdmUser,
             admin_password: newAdmPass,
             shop_name: document.getElementById('setShopName').value,
+            enable_upline_roy_pool: document.getElementById('setUpRoyEn').value,
+            upline_roy_slab_bv: document.getElementById('setUpRoySlabBv').value,
+            upline_roy_company_pct: document.getElementById('setUpRoyCompPct').value,
             tds_pct: document.getElementById('setTdsPct').value,
             gen_min_self_bv: document.getElementById('setMinSelfBv').value,
             enable_cto_pool: document.getElementById('setCtoEn').value,
@@ -954,7 +1007,6 @@ function saveSettingsToSheet() {
     });
 }
 
-// यदि सेशन पहले से सक्रिय है तो पुनः सत्यापित करके खोलें
 if (savedGasUrl && sessionStorage.getItem('vm_admin_user') && sessionStorage.getItem('vm_admin_pass')) {
     document.getElementById('loginUserInp').value = sessionStorage.getItem('vm_admin_user');
     document.getElementById('loginPassInp').value = sessionStorage.getItem('vm_admin_pass');
