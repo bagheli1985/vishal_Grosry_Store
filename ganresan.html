@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>विशाल मार्ट — क्लाउड POS एवं जनरेशन नेटवर्क</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: #f1f5f9; color: #0f172a; }
+
+        .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; }
+        .topbar h2 { font-size: 16px; color: #ff9900; }
+        .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+        .nav-btn { border: none; padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; color: white; background: rgba(255,255,255,0.12); }
+        .nav-btn.active { background: #ff9900; color: #111; }
+
+        .container { max-width: 1360px; margin: 16px auto; padding: 0 14px 40px; }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .panel { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); margin-bottom: 16px; }
+        .panel h3 { font-size: 15.5px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+        @media(max-width: 880px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+
+        .kpi { background: white; padding: 13px; border-radius: 9px; box-shadow: 0 1px 5px rgba(0,0,0,0.06); border-top: 4px solid #2563eb; }
+        .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
+        .kpi b { font-size: 19px; color: #0f172a; }
+
+        label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #334155; }
+        input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        .btn { padding: 7px 13px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: white; }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { background: #1e293b; color: white; padding: 8px; text-align: left; }
+        td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+
+        /* Hero Generation Tree Cards */
+        .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
+        .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+        .h-stat { background: rgba(255,255,255,0.12); padding: 8px; border-radius: 8px; text-align: center; }
+        .h-stat small { display: block; font-size: 10.5px; color: #cbd5e1; }
+        .h-stat b { font-size: 16px; color: #fde047; }
+
+        .inc-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px; }
+        .inc-total { background: #ecfdf5; border: 1.5px solid #34d399; padding: 10px 14px; border-radius: 8px; display: flex; justify-content: space-between; margin-top: 10px; font-weight: 800; color: #047857; font-size: 16px; }
+
+        .dl-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #10b981; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .loader-bar { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #ff9900; display: none; z-index: 9999; }
+    </style>
+</head>
+<body>
+
+<div class="loader-bar" id="loaderBar"></div>
+
+<div class="topbar">
+    <h2 id="navShopTitle">🏢 विशाल मार्ट — Google Sheets Cloud</h2>
+    <div class="nav-tabs">
+        <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
+        <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
+        <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक (Edit/Del)</button>
+        <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
+        <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
+        <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
+        <button class="nav-btn" onclick="showPage('settings', this)">⚙️ सेटिंग्स</button>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- 1. MASTER HUB -->
+    <div id="page_hub" class="page active">
+        <div class="grid-4">
+            <div class="kpi" style="border-top-color:#16a34a;"><small>कुल बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
+            <div class="kpi" style="border-top-color:#2563eb;"><small>मासिक कुल BV</small><b id="kpiBv">0 BV</b></div>
+            <div class="kpi" style="border-top-color:#0d9488;"><small>कुल मेंबर्स</small><b id="kpiMembers">0</b></div>
+            <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
+        </div>
+
+        <div class="panel">
+            <h3>🔗 Google Apps Script कनेक्शन सेटअप</h3>
+            <p style="font-size:12.5px; color:#475569; margin-bottom:8px;">अपना Google Apps Script Web App URL यहाँ पेस्ट करें (एक बार सेव करने पर यह आपके ब्राउज़र में सुरक्षित रहेगा):</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <input type="text" id="gasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;">
+                <button class="btn" style="background:#16a34a;" onclick="saveGasUrl()">💾 कनेक्ट एवं सिंक करें</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. SHOPPING POS -->
+    <div id="page_pos" class="page">
+        <div class="grid-2">
+            <div class="panel">
+                <h3>📦 आइटम्स चुनें (POS Catalog)</h3>
+                <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;"></div>
+            </div>
+            <div class="panel">
+                <h3>🧾 नया बिल बनाएं</h3>
+                <label>मेंबर ID (या WALKIN):</label>
+                <input type="text" id="posMid" value="MLM1001" oninput="lookupPosMember()">
+                <small id="posMemName" style="color:#16a34a; font-weight:bold;"></small>
+
+                <label>ग्राहक नाम / मोबाइल:</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="text" id="posCustName" placeholder="नाम">
+                    <input type="text" id="posCustMob" placeholder="मोबाइल">
+                </div>
+
+                <table style="margin-top:10px;">
+                    <thead><tr><th>आइटम</th><th>Qty</th><th>DP</th><th>BV</th><th>×</th></tr></thead>
+                    <tbody id="posCartBody"></tbody>
+                </table>
+
+                <div style="margin-top:10px; font-weight:bold; display:flex; justify-content:space-between;">
+                    <span>कुल DP: <b id="cartTotDp" style="color:#16a34a;">₹0</b></span>
+                    <span>कुल BV: <b id="cartTotBv" style="color:#2563eb;">0</b></span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                    <div>
+                        <label>जमा राशि (Paid ₹):</label>
+                        <input type="number" id="posPaidAmt" value="0">
+                    </div>
+                    <div>
+                        <label>भुगतान माध्यम:</label>
+                        <select id="posPayMode">
+                            <option value="Cash">Cash</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Credit/Udhar">Credit / Udhar</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" style="background:#ff9900; color:#111; width:100%; padding:11px; margin-top:12px; font-size:14px;" onclick="submitPosOrder()">✅ बिल सेव करें (Google Sheet)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. DAYBOOK (EDIT & DELETE BILLS) -->
+    <div id="page_daybook" class="page">
+        <div class="panel">
+            <h3>📅 बिल रजिस्टर एवं डे-बुक (एडिट व डिलीट सुविधा सहित)</h3>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>ग्राहक / ID</th><th>कुल DP</th><th>जमा</th><th>बकाया</th><th>BV</th><th>माध्यम</th><th>एक्शन</th></tr></thead>
+                    <tbody id="daybookBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. GENERATION TREE & INCOME STATEMENT -->
+    <div id="page_tree" class="page">
+        <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <label style="margin:0;">माह:</label>
+            <input type="month" id="treeMonthInp" style="width:165px; margin:0;" onchange="renderGenerationTree()">
+            <label style="margin:0;">मेंबर ID:</label>
+            <input type="text" id="treeRootInp" value="MLM1001" style="width:150px; margin:0; text-transform:uppercase;">
+            <button class="btn" style="background:#2563eb;" onclick="renderGenerationTree()">🔍 देखें</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+            <div class="hero-box">
+                <span id="trPinBadge" style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">Associate</span>
+                <h2 id="trLeaderName" style="margin-top:6px;">MLM1001</h2>
+                <small id="trTeamMeta" style="color:#cbd5e1;">कुल टीम: 0</small>
+                <div class="hero-stats">
+                    <div class="h-stat"><small>Self BV</small><b id="trSbv">0</b></div>
+                    <div class="h-stat"><small>Downline BV</small><b id="trDlbv">0</b></div>
+                    <div class="h-stat"><small>स्लैब %</small><b id="trPct">0%</b></div>
+                    <div class="h-stat"><small>Total GBV</small><b id="trGbv">0</b></div>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-bottom:0;">
+                <h3>💰 मासिक आय विवरण (Self + 1st Gen Diff + Other Legs Royalty + CTO)</h3>
+                <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
+                <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
+                <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
+                <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (CTO)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
+                <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
+                <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>👥 डाउनलाइन मेंबर्स (First Generation Legs)</h3>
+            <div id="treeDownlineList"></div>
+        </div>
+    </div>
+
+    <!-- 5. MEMBER DATABASE -->
+    <div id="page_members" class="page">
+        <div class="grid-2">
+            <div class="panel">
+                <h3>➕ नया मेंबर जोड़ें / एडिट करें</h3>
+                <label>Member ID (नया बनाने हेतु खाली छोड़ें):</label>
+                <input type="text" id="mEditId" placeholder="उदा. MLM1002">
+                <label>पूरा नाम *:</label>
+                <input type="text" id="mEditName" required>
+                <label>मोबाइल नंबर *:</label>
+                <input type="text" id="mEditMob" required>
+                <label>स्पॉन्सर ID *:</label>
+                <input type="text" id="mEditSponsor" value="MLM1001">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div><label>पासवर्ड:</label><input type="text" id="mEditPass" value="123456"></div>
+                    <div><label>Wallet PIN:</label><input type="text" id="mEditPin" value="1234" maxlength="4"></div>
+                </div>
+                <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:12px;" onclick="saveMemberToSheet()">💾 मेंबर सेव करें</button>
+            </div>
+            <div class="panel">
+                <h3>📋 संपूर्ण मेंबर डेटाबेस</h3>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>एक्शन</th></tr></thead>
+                        <tbody id="membersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. STOCK -->
+    <div id="page_stock" class="page">
+        <div class="grid-2">
+            <div class="panel">
+                <h3>📥 नया प्रोडक्ट / स्टॉक जोड़ें</h3>
+                <input type="hidden" id="pEditId">
+                <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
+                <label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div><label>खरीद रेट (Cost):</label><input type="number" id="pEditCost"></div>
+                    <div><label>बिक्री रेट (DP):</label><input type="number" id="pEditDp"></div>
+                    <div><label>BV:</label><input type="number" id="pEditBv"></div>
+                    <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
+                </div>
+                <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
+            </div>
+            <div class="panel">
+                <h3>📦 लाइव स्टॉक लिस्ट</h3>
+                <table>
+                    <thead><tr><th>ID</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
+                    <tbody id="stockTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. SETTINGS -->
+    <div id="page_settings" class="page">
+        <div class="panel">
+            <h3>⚙️ मास्टर कंट्रोल एवं कंपनी टर्नओवर (CTO) पूल सेटिंग्स</h3>
+            <div class="grid-2">
+                <div>
+                    <label>दुकान का नाम:</label><input type="text" id="setShopName">
+                    <label>TDS कटौती (%):</label><input type="number" id="setTdsPct">
+                    <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label><input type="number" id="setMinSelfBv">
+                </div>
+                <div>
+                    <label>कंपनी टर्नओवर पूल (CTO) चालू रखें (1 = हाँ, 0 = नहीं):</label><input type="number" id="setCtoEn" min="0" max="1">
+                    <label>CTO पूल हेतु न्यूनतम Self BV (उदा. 200 या 300):</label><input type="number" id="setCtoMinBv">
+                    <label>कंपनी टर्नओवर का कितना % बांटना है:</label><input type="number" id="setCtoPct">
+                </div>
+            </div>
+            <button class="btn" style="background:#16a34a; padding:11px 24px; margin-top:14px; font-size:14px;" onclick="saveSettingsToSheet()">💾 सभी सेटिंग्स Google Sheet में सेव करें</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const PERF_SLABS = [
+    { min: 1, pct: 10 }, { min: 5000, pct: 12 }, { min: 10000, pct: 14 },
+    { min: 20000, pct: 16.5 }, { min: 40000, pct: 19 }, { min: 70000, pct: 21.5 },
+    { min: 115000, pct: 24 }, { min: 170000, pct: 26.5 }, { min: 260000, pct: 29 },
+    { min: 350000, pct: 32 }
+];
+const ROYALTY_SLABS = [
+    { pin: 'Gold', main: 350000, other: 115000, pct: 3 },
+    { pin: 'Star Gold', main: 350000, other: 170000, pct: 4.5 },
+    { pin: 'Platinum', main: 350000, other: 260000, pct: 6 },
+    { pin: 'Star Platinum', main: 350000, other: 350000, pct: 8 }
+];
+const TECH_SLABS = [
+    { pin: 'Pearl', each: 500000, pct: 1 }, { pin: 'Star Pearl', each: 1000000, pct: 1.75 },
+    { pin: 'Emerald', each: 2200000, pct: 2.5 }, { pin: 'Star Emerald', each: 4800000, pct: 3.25 },
+    { pin: 'Ruby', each: 10000000, pct: 4 }, { pin: 'Star Ruby', each: 20000000, pct: 5 }
+];
+
+let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
+let CART = [];
+
+document.getElementById('treeMonthInp').value = new Date().toISOString().slice(0, 7);
+document.getElementById('gasUrlInp').value = localStorage.getItem('vm_gas_url') || '';
+
+function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page_' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
+}
+
+function saveGasUrl() {
+    const u = document.getElementById('gasUrlInp').value.trim();
+    if (!u) return alert('कृपया सही Apps Script URL डालें!');
+    localStorage.setItem('vm_gas_url', u);
+    callGasApi({ action: 'get_all_data' });
+}
+
+async function callGasApi(payload) {
+    const url = localStorage.getItem('vm_gas_url');
+    if (!url) return;
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.state) {
+            APP_STATE = data.state;
+            renderAllUI();
+        } else if (data.settings) {
+            APP_STATE = data;
+            renderAllUI();
+        }
+    } catch (e) {
+        alert('Google Sheet कनेक्शन त्रुटि: ' + e.message);
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
+    }
+}
+
+function renderAllUI() {
+    const s = APP_STATE.settings || {};
+    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट');
+    document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट';
+    document.getElementById('setTdsPct').value = s.tds_pct || 5;
+    document.getElementById('setMinSelfBv').value = s.gen_min_self_bv || 0;
+    document.getElementById('setCtoEn').value = s.enable_cto_pool || 1;
+    document.getElementById('setCtoMinBv').value = s.cto_min_self_bv || 200;
+    document.getElementById('setCtoPct').value = s.cto_pool_pct || 5;
+
+    let totSales = 0, totBv = 0, totDue = 0;
+    APP_STATE.orders.forEach(o => { totSales += o.total_dp; totBv += o.total_bv; totDue += o.due_amount; });
+    document.getElementById('kpiSales').innerText = '₹' + totSales.toFixed(0);
+    document.getElementById('kpiBv').innerText = totBv + ' BV';
+    document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
+    document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
+
+    // POS Products
+    document.getElementById('posProductList').innerHTML = APP_STATE.products.map(p => `
+        <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; background:#f8fafc;">
+            <b>${p.name}</b><br>
+            <small>DP: ₹${p.dp} | BV: ${p.bv} | स्टॉक: ${p.stock}</small><br>
+            <button class="btn" style="background:#2563eb; margin-top:6px; width:100%;" onclick="addToCart('${p.id}')">+ कार्ट में जोड़ें</button>
+        </div>
+    `).join('');
+
+    // Daybook Orders (Edit & Delete)
+    document.getElementById('daybookBody').innerHTML = APP_STATE.orders.slice().reverse().map(o => `
+        <tr>
+            <td><b>${o.order_no}</b></td>
+            <td><small>${o.created_at}</small></td>
+            <td>${o.customer_name} (${o.member_id})</td>
+            <td>₹${o.total_dp}</td>
+            <td style="color:#16a34a;">₹${o.paid_amount}</td>
+            <td style="color:#dc2626;">₹${o.due_amount}</td>
+            <td><b>${o.total_bv}</b></td>
+            <td>${o.payment_mode}</td>
+            <td>
+                <button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')">✏️ एडिट</button>
+                <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')">🗑️</button>
+            </td>
+        </tr>
+    `).join('');
+
+    // Members Table
+    document.getElementById('membersTableBody').innerHTML = APP_STATE.members.map(m => `
+        <tr>
+            <td><b>${m.member_id}</b></td>
+            <td>${m.full_name}</td>
+            <td>${m.mobile}</td>
+            <td>${m.sponsor_id}</td>
+            <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️ एडिट</button></td>
+        </tr>
+    `).join('');
+
+    // Stock Table
+    document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => `
+        <tr>
+            <td>${p.id}</td><td><b>${p.name}</b></td><td>₹${p.dp}</td><td>${p.bv}</td><td><b>${p.stock}</b></td>
+            <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditProduct('${p.id}')">✏️</button></td>
+        </tr>
+    `).join('');
+
+    renderGenerationTree();
+}
+
+function getSlabPct(bv) {
+    if (bv <= 0) return 0;
+    let pct = 10;
+    PERF_SLABS.forEach(s => { if (bv >= s.min) pct = s.pct; });
+    return pct;
+}
+
+function renderGenerationTree() {
+    const month = document.getElementById('treeMonthInp').value;
+    const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
+    const s = APP_STATE.settings || {};
+    const tdsPct = Number(s.tds_pct || 5);
+    const minSelfReq = Number(s.gen_min_self_bv || 0);
+    const ctoEn = String(s.enable_cto_pool || '1') === '1';
+    const ctoMinBv = Number(s.cto_min_self_bv || 200);
+    const ctoPct = Number(s.cto_pool_pct || 5);
+
+    const map = {};
+    const children = {};
+    APP_STATE.members.forEach(m => {
+        map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0 };
+        if (m.sponsor_id && m.sponsor_id !== 'ROOT' && map[m.sponsor_id]) {
+            if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
+            children[m.sponsor_id].push(m.member_id);
+        }
+    });
+
+    let totalMonthBv = 0;
+    APP_STATE.orders.forEach(o => {
+        if (String(o.created_at).startsWith(month)) {
+            totalMonthBv += o.total_bv;
+            if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
+        }
+    });
+
+    function calcNode(id) {
+        let dl = 0, cnt = 0, legs = [];
+        (children[id] || []).forEach(cid => {
+            const res = calcNode(cid);
+            dl += res.gbv;
+            cnt += (1 + res.cnt);
+            legs.push(res.gbv);
+        });
+        legs.sort((a, b) => b - a);
+        const m = map[id];
+        m.dlbv = dl;
+        m.gbv = m.sbv + dl;
+        m.team = cnt;
+        m.pct = getSlabPct(m.gbv);
+        m.mainLeg = legs[0] || 0;
+        m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
+        return { gbv: m.gbv, cnt };
+    }
+    Object.keys(map).forEach(id => { if (map[id].sponsor_id === 'ROOT') calcNode(id); });
+    Object.keys(map).forEach(id => { if (map[id].gbv === 0 && map[id].sbv > 0) calcNode(id); });
+
+    const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
+    const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
+
+    const leader = map[rootId] || Object.values(map)[0];
+    if (!leader) return;
+
+    const selfInc = (leader.sbv * leader.pct) / 100;
+    let diffInc = 0;
+    (children[leader.member_id] || []).forEach(cid => {
+        const c = map[cid];
+        const dp = Math.max(0, leader.pct - c.pct);
+        if (leader.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
+    });
+    const perfTotal = selfInc + diffInc;
+
+    let royPct = 0, pin = leader.pct + '% Slab';
+    ROYALTY_SLABS.forEach(r => {
+        if (leader.mainLeg >= r.main && leader.otherLeg >= r.other) { royPct = r.pct; pin = r.pin; }
+    });
+    const royInc = (leader.otherLeg * royPct) / 100;
+
+    let techPct = 0;
+    TECH_SLABS.forEach(t => {
+        if (leader.mainLeg >= t.each && leader.otherLeg >= t.each) { techPct = t.pct; pin = t.pin; }
+    });
+    const techInc = (leader.gbv * techPct) / 100;
+    const ctoInc = ctoQuals.includes(leader.member_id) ? ctoPerHead : 0;
+
+    const gross = perfTotal + royInc + techInc + ctoInc;
+    const tds = (gross * tdsPct) / 100;
+    const net = gross - tds;
+
+    document.getElementById('trPinBadge').innerText = pin;
+    document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} मेंबर्स`;
+    document.getElementById('trSbv').innerText = leader.sbv;
+    document.getElementById('trDlbv').innerText = leader.dlbv;
+    document.getElementById('trPct').innerText = leader.pct + '%';
+    document.getElementById('trGbv').innerText = leader.gbv;
+
+    document.getElementById('trDiffInc').innerText = '₹' + perfTotal.toFixed(2);
+    document.getElementById('trRoyInc').innerText = '₹' + royInc.toFixed(2);
+    document.getElementById('trTechInc').innerText = '₹' + techInc.toFixed(2);
+    document.getElementById('trCtoInc').innerText = '₹' + ctoInc.toFixed(2);
+    document.getElementById('trTdsAmt').innerText = '- ₹' + tds.toFixed(2);
+    document.getElementById('trNetInc').innerText = '₹' + net.toFixed(2);
+
+    const kids = children[leader.member_id] || [];
+    document.getElementById('treeDownlineList').innerHTML = kids.length === 0
+        ? '<p style="color:#64748b;">कोई डाउनलाइन नहीं जुड़ी है।</p>'
+        : kids.map(cid => {
+            const c = map[cid];
+            return `<div class="dl-card">
+                <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small></div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <span>SBV: <b>${c.sbv}</b></span>
+                    <span>%: <b>${c.pct}%</b></span>
+                    <span>GBV: <b>${c.gbv}</b></span>
+                    <button class="btn" style="background:#2563eb;" onclick="document.getElementById('treeRootInp').value='${c.member_id}';renderGenerationTree();">आय देखें →</button>
+                </div>
+            </div>`;
+        }).join('');
+}
+
+function addToCart(pid) {
+    const p = APP_STATE.products.find(x => x.id === pid);
+    if (!p || p.stock <= 0) return alert('स्टॉक उपलब्ध नहीं है!');
+    const ex = CART.find(x => x.id === pid);
+    if (ex) ex.qty++; else CART.push({ id: p.id, name: p.name, dp: p.dp, bv: p.bv, qty: 1 });
+    renderCart();
+}
+
+function renderCart() {
+    let dp = 0, bv = 0;
+    document.getElementById('posCartBody').innerHTML = CART.map((c, idx) => {
+        dp += c.dp * c.qty; bv += c.bv * c.qty;
+        return `<tr><td>${c.name}</td><td>${c.qty}</td><td>₹${c.dp * c.qty}</td><td>${c.bv * c.qty}</td><td><button onclick="CART.splice(${idx},1);renderCart();">×</button></td></tr>`;
+    }).join('');
+    document.getElementById('cartTotDp').innerText = '₹' + dp;
+    document.getElementById('cartTotBv').innerText = bv;
+    document.getElementById('posPaidAmt').value = dp;
+}
+
+function lookupPosMember() {
+    const id = document.getElementById('posMid').value.toUpperCase().trim();
+    const m = APP_STATE.members.find(x => x.member_id === id);
+    document.getElementById('posMemName').innerText = m ? ('✅ ' + m.full_name) : '';
+    if (m) { document.getElementById('posCustName').value = m.full_name; document.getElementById('posCustMob').value = m.mobile; }
+}
+
+function submitPosOrder() {
+    if (CART.length === 0) return alert('कृपया पहले आइटम जोड़ें!');
+    let dp = 0, bv = 0;
+    const sum = CART.map(c => { dp += c.dp * c.qty; bv += c.bv * c.qty; return `${c.name}(x${c.qty})`; }).join(', ');
+    callGasApi({
+        action: 'place_order',
+        order: {
+            member_id: document.getElementById('posMid').value || 'WALKIN',
+            customer_name: document.getElementById('posCustName').value || 'Walk-in',
+            customer_mobile: document.getElementById('posCustMob').value || '',
+            total_dp: dp,
+            paid_amount: Number(document.getElementById('posPaidAmt').value || 0),
+            total_bv: bv,
+            payment_mode: document.getElementById('posPayMode').value,
+            items_summary: sum,
+            items: CART
+        }
+    });
+    CART = []; renderCart();
+}
+
+function editOrderPrompt(orderNo) {
+    const o = APP_STATE.orders.find(x => x.order_no === orderNo);
+    if (!o) return;
+    const newPaid = prompt(`बिल ${orderNo} (कुल ₹${o.total_dp}) में जमा राशि (Paid ₹) लिखें:`, o.paid_amount);
+    if (newPaid === null) return;
+    callGasApi({
+        action: 'update_order',
+        order: { order_no: orderNo, customer_name: o.customer_name, customer_mobile: o.customer_mobile, paid_amount: Number(newPaid), payment_mode: o.payment_mode }
+    });
+}
+
+function deleteOrder(orderNo) {
+    if (!confirm(`क्या आप वाकई बिल ${orderNo} को डिलीट करना चाहते हैं? (स्टॉक वापस जुड़ जाएगा)`)) return;
+    callGasApi({ action: 'delete_order', order_no: orderNo });
+}
+
+function fillEditMember(mid) {
+    const m = APP_STATE.members.find(x => x.member_id === mid);
+    if (!m) return;
+    document.getElementById('mEditId').value = m.member_id;
+    document.getElementById('mEditName').value = m.full_name;
+    document.getElementById('mEditMob').value = m.mobile;
+    document.getElementById('mEditSponsor').value = m.sponsor_id;
+    document.getElementById('mEditPass').value = m.password;
+    document.getElementById('mEditPin').value = m.wallet_pin;
+}
+
+function saveMemberToSheet() {
+    callGasApi({
+        action: 'save_member',
+        member: {
+            member_id: document.getElementById('mEditId').value,
+            full_name: document.getElementById('mEditName').value,
+            mobile: document.getElementById('mEditMob').value,
+            sponsor_id: document.getElementById('mEditSponsor').value,
+            password: document.getElementById('mEditPass').value,
+            wallet_pin: document.getElementById('mEditPin').value
+        }
+    });
+}
+
+function fillEditProduct(pid) {
+    const p = APP_STATE.products.find(x => x.id === pid);
+    if (!p) return;
+    document.getElementById('pEditId').value = p.id;
+    document.getElementById('pEditName').value = p.name;
+    document.getElementById('pEditCat').value = p.category;
+    document.getElementById('pEditCost').value = p.cost;
+    document.getElementById('pEditDp').value = p.dp;
+    document.getElementById('pEditBv').value = p.bv;
+    document.getElementById('pEditStk').value = p.stock;
+}
+
+function saveProductToSheet() {
+    callGasApi({
+        action: 'save_product',
+        product: {
+            id: document.getElementById('pEditId').value,
+            name: document.getElementById('pEditName').value,
+            category: document.getElementById('pEditCat').value,
+            cost: document.getElementById('pEditCost').value,
+            dp: document.getElementById('pEditDp').value,
+            bv: document.getElementById('pEditBv').value,
+            stock: document.getElementById('pEditStk').value
+        }
+    });
+}
+
+function saveSettingsToSheet() {
+    callGasApi({
+        action: 'save_settings',
+        settings: {
+            shop_name: document.getElementById('setShopName').value,
+            tds_pct: document.getElementById('setTdsPct').value,
+            gen_min_self_bv: document.getElementById('setMinSelfBv').value,
+            enable_cto_pool: document.getElementById('setCtoEn').value,
+            cto_min_self_bv: document.getElementById('setCtoMinBv').value,
+            cto_pool_pct: document.getElementById('setCtoPct').value
+        }
+    });
+}
+
+if (localStorage.getItem('vm_gas_url')) {
+    callGasApi({ action: 'get_all_data' });
+}
+</script>
+
+</body>
+</html>
