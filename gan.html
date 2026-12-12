@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — सुरक्षित एडमिन पोर्टल एवं RCM प्लान</title>
+    <title>विशाल मार्ट — POS, बारकोड, बल्क स्टॉक एवं RCM प्लान</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
@@ -39,7 +39,7 @@
         .nav-btn.active { background: #ff9900; color: #111; }
         .nav-btn.logout { background: #dc2626; }
 
-        .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
+        .container { max-width: 1400px; margin: 16px auto; padding: 0 14px; }
         .page { display: none; }
         .page.active { display: block; }
 
@@ -48,7 +48,7 @@
 
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
         .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
         .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media(max-width: 880px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
 
@@ -56,14 +56,56 @@
         .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
         .kpi b { font-size: 19px; color: #0f172a; }
 
-        label { display: block; font-size: 12px; font-weight: bold; margin-top: 9px; color: #334155; }
-        input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
-        .btn { padding: 7px 13px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: white; }
+        label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #334155; }
+        input, select, textarea { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        .btn { padding: 7px 12px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; color: white; }
 
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th { background: #1e293b; color: white; padding: 8px; text-align: left; }
-        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #1e293b; color: white; padding: 8px; text-align: left; position: sticky; top: 0; z-index: 5; }
+        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
         td input { margin-top: 0; padding: 5px 7px; font-weight: bold; }
+
+        /* स्क्रॉलेबल लिस्ट बॉक्स (Member Database & Stock) */
+        .scroll-list-box {
+            max-height: 410px;
+            overflow-y: auto;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+        }
+
+        /* POS Product Card with Image */
+        .pos-prod-card {
+            border: 1.5px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 9px;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.15s;
+        }
+        .pos-prod-card:hover { border-color: #2563eb; background: #fff; }
+        .pos-prod-img {
+            width: 100%;
+            height: 95px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 7px;
+            background: #e2e8f0;
+        }
+        .pos-prod-placeholder {
+            width: 100%;
+            height: 95px;
+            border-radius: 6px;
+            margin-bottom: 7px;
+            background: linear-gradient(135deg, #e0e7ff, #dbeafe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #1e40af;
+        }
 
         .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
         .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
@@ -112,14 +154,14 @@
 <!-- मुख्य ऐप -->
 <div id="mainAppShell">
     <div class="topbar">
-        <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
+        <h2 id="navShopTitle">🏢 विशाल मार्ट — POS एवं RCM प्लान</h2>
         <div class="nav-tabs">
             <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
-            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
-            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक (Edit/Del)</button>
+            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS व बारकोड</button>
+            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक व रिटर्न</button>
             <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
             <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
-            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
+            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक व बल्क अपलोड</button>
             <button class="nav-btn" onclick="showPage('settings', this)">⚙️ एडमिन व RCM सेटिंग्स</button>
             <button class="nav-btn logout" onclick="logoutAdmin()">🚪 लॉगआउट</button>
         </div>
@@ -129,7 +171,7 @@
         <!-- 1. MASTER HUB -->
         <div id="page_hub" class="page active">
             <div class="grid-4">
-                <div class="kpi" style="border-top-color:#16a34a;"><small>कुल बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
+                <div class="kpi" style="border-top-color:#16a34a;"><small>कुल शुद्ध बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
                 <div class="kpi" style="border-top-color:#2563eb;"><small>मासिक कुल BV</small><b id="kpiBv">0 BV</b></div>
                 <div class="kpi" style="border-top-color:#0d9488;"><small>कुल मेंबर्स</small><b id="kpiMembers">0</b></div>
                 <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
@@ -144,13 +186,31 @@
             </div>
         </div>
 
-        <!-- 2. SHOPPING POS -->
+        <!-- 2. SHOPPING POS + BARCODE SCANNER + PRODUCT IMAGES -->
         <div id="page_pos" class="page">
             <div class="grid-2">
                 <div class="panel">
-                    <h3>📦 आइटम्स चुनें (POS Catalog)</h3>
-                    <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;"></div>
+                    <h3>
+                        <span>📦 आइटम्स चुनें (POS Catalog)</span>
+                        <input type="text" id="posProdFilter" onkeyup="renderPosProducts()" placeholder="🔍 नाम या कोड से खोजें..." style="width:190px; margin:0; padding:5px 9px;">
+                    </h3>
+
+                    <!-- बारकोड स्कैनर बार (USB Scanner + Mobile Camera) -->
+                    <div style="background:#eff6ff; border:1.5px solid #93c5fd; padding:9px 11px; border-radius:8px; margin-bottom:12px;">
+                        <div style="display:flex; gap:7px; align-items:center;">
+                            <input type="text" id="barcodeScanInp" placeholder="🔫 बारकोड स्कैन करें या कोड लिखकर Enter दबाएं..." style="margin:0; font-weight:bold;" onkeydown="if(event.key==='Enter'){event.preventDefault(); scanBarcodeAdd();}">
+                            <button type="button" class="btn" style="background:#2563eb; white-space:nowrap;" onclick="scanBarcodeAdd()">➕ जोड़ें</button>
+                            <button type="button" class="btn" style="background:#0f172a; white-space:nowrap;" onclick="toggleCameraScanner()">📷 कैमरा स्कैन</button>
+                        </div>
+                        <div id="cameraScannerBox" style="display:none; margin-top:10px; text-align:center;">
+                            <video id="barcodeVideo" style="width:100%; max-height:200px; border-radius:6px; background:#000;" autoplay playsinline></video>
+                            <small style="color:#1e40af; font-weight:bold;">कैमरे के सामने बारकोड दिखाएं...</small>
+                        </div>
+                    </div>
+
+                    <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(175px,1fr)); gap:10px; max-height:480px; overflow-y:auto;"></div>
                 </div>
+
                 <div class="panel">
                     <h3>🧾 नया बिल बनाएं</h3>
                     <label>मेंबर ID (या WALKIN):</label>
@@ -192,13 +252,43 @@
             </div>
         </div>
 
-        <!-- 3. DAYBOOK (EDIT & DELETE BILLS) -->
+        <!-- 3. DAYBOOK WITH DATE-RANGE FILTER & RETURN ORDER -->
         <div id="page_daybook" class="page">
             <div class="panel">
-                <h3>📅 बिल रजिस्टर एवं डे-बुक (एडिट व डिलीट सुविधा सहित)</h3>
-                <div style="overflow-x:auto;">
+                <h3>
+                    <span>📅 डे-बुक, दिनांक फ़िल्टर एवं रिटर्न ऑर्डर (Daybook & Returns)</span>
+                    <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+                        <small style="font-size:12px;">दिनांक से:</small>
+                        <input type="date" id="dbFromDate" style="width:145px; margin:0; padding:5px 8px;" onchange="renderDaybook()">
+                        <small style="font-size:12px;">दिनांक तक:</small>
+                        <input type="date" id="dbToDate" style="width:145px; margin:0; padding:5px 8px;" onchange="renderDaybook()">
+                        <button type="button" class="btn" style="background:#475569;" onclick="resetDaybookDates()">सभी दिन</button>
+                    </div>
+                </h3>
+
+                <!-- अवधि सारांश पट्टी -->
+                <div class="grid-4" style="margin-bottom:12px;">
+                    <div class="kpi" style="border-top-color:#16a34a; padding:9px;"><small>अवधि की कुल बिक्री</small><b id="dbRangeSales" style="font-size:16px;">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#2563eb; padding:9px;"><small>अवधि में जमा राशि</small><b id="dbRangePaid" style="font-size:16px;">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#dc2626; padding:9px;"><small>अवधि का बकाया</small><b id="dbRangeDue" style="font-size:16px; color:#dc2626;">₹0</b></div>
+                    <div class="kpi" style="border-top-color:#7c3aed; padding:9px;"><small>अवधि का कुल BV</small><b id="dbRangeBv" style="font-size:16px;">0 BV</b></div>
+                </div>
+
+                <div class="scroll-list-box">
                     <table>
-                        <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>ग्राहक / ID</th><th>कुल DP</th><th>जमा</th><th>बकाया</th><th>BV</th><th>माध्यम</th><th>एक्शन</th></tr></thead>
+                        <thead>
+                            <tr>
+                                <th>बिल नं.</th>
+                                <th>दिनांक व समय</th>
+                                <th>ग्राहक / ID</th>
+                                <th>कुल DP</th>
+                                <th>जमा</th>
+                                <th>बकाया</th>
+                                <th>BV</th>
+                                <th>स्टेटस / माध्यम</th>
+                                <th style="min-width:190px;">एक्शन (एडिट / रिटर्न / डिलीट)</th>
+                            </tr>
+                        </thead>
                         <tbody id="daybookBody"></tbody>
                     </table>
                 </div>
@@ -246,7 +336,7 @@
             </div>
         </div>
 
-        <!-- 5. MEMBER DATABASE -->
+        <!-- 5. MEMBER DATABASE (WITH PURCHASE BV & SCROLLABLE LIST BOX) -->
         <div id="page_members" class="page">
             <div class="grid-2">
                 <div class="panel">
@@ -265,11 +355,25 @@
                     </div>
                     <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:12px;" onclick="saveMemberToSheet()">💾 मेंबर सेव करें</button>
                 </div>
+
                 <div class="panel">
-                    <h3>📋 संपूर्ण मेंबर डेटाबेस</h3>
-                    <div style="overflow-x:auto;">
+                    <h3>
+                        <span>📋 संपूर्ण मेंबर डेटाबेस व खरीदारी BV</span>
+                        <input type="text" id="memListSearchInp" onkeyup="renderMembersListBox()" placeholder="🔍 नाम, ID या मोबाइल खोजें..." style="width:210px; margin:0; padding:5px 9px;">
+                    </h3>
+                    <!-- फिक्स्ड-हाइट स्क्रॉलेबल लिस्ट बॉक्स -->
+                    <div class="scroll-list-box">
                         <table>
-                            <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>एक्शन</th></tr></thead>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>नाम व मोबाइल</th>
+                                    <th>स्पॉन्सर</th>
+                                    <th>मासिक Self BV</th>
+                                    <th>कुल खरीदारी BV</th>
+                                    <th>एक्शन</th>
+                                </tr>
+                            </thead>
                             <tbody id="membersTableBody"></tbody>
                         </table>
                     </div>
@@ -277,35 +381,52 @@
             </div>
         </div>
 
-        <!-- 6. STOCK -->
+        <!-- 6. STOCK + PRODUCT IMAGE URL + BULK UPLOAD -->
         <div id="page_stock" class="page">
             <div class="grid-2">
-                <div class="panel">
-                    <h3>📥 नया प्रोडक्ट / स्टॉक जोड़ें</h3>
-                    <input type="hidden" id="pEditId">
-                    <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
-                    <label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda">
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <div><label>खरीद रेट (Cost):</label><input type="number" id="pEditCost"></div>
-                        <div><label>बिक्री रेट (DP):</label><input type="number" id="pEditDp"></div>
-                        <div><label>BV:</label><input type="number" id="pEditBv"></div>
-                        <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
+                <div>
+                    <div class="panel" style="border-top:4px solid #0284c7;">
+                        <h3>📥 सिंगल प्रोडक्ट जोड़ें / एडिट करें (इमेज व बारकोड सहित)</h3>
+                        <input type="hidden" id="pEditId">
+                        <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                            <div><label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda"></div>
+                            <div><label>बारकोड नंबर (Barcode):</label><input type="text" id="pEditBarcode" placeholder="उदा. 890105"></div>
+                            <div><label>खरीद रेट (Cost ₹):</label><input type="number" id="pEditCost"></div>
+                            <div><label>बिक्री रेट (DP ₹):</label><input type="number" id="pEditDp"></div>
+                            <div><label>बिज़नेस वॉल्यूम (BV):</label><input type="number" id="pEditBv"></div>
+                            <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
+                        </div>
+                        <label>प्रोडक्ट फोटो लिंक (Image URL - वैकल्पिक):</label>
+                        <input type="text" id="pEditImg" placeholder="https://example.com/product.jpg">
+                        <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
                     </div>
-                    <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
+
+                    <!-- बल्क प्रोडक्ट लोड बॉक्स -->
+                    <div class="panel" style="border-top:4px solid #16a34a; background:#f0fdf4;">
+                        <h3>📤 बल्क प्रोडक्ट अपलोड (Bulk Load — एक साथ 100+ आइटम)</h3>
+                        <p style="font-size:11.5px; color:#334155; margin-bottom:6px;">
+                            हर लाइन में कॉमा (<code>,</code>) से अलग करके लिखें: <b>नाम, श्रेणी, Cost, DP, BV, Stock, Barcode, ImageURL</b>
+                        </p>
+                        <textarea id="bulkProductsText" rows="5" placeholder="गिलोय घनवटी, Ayurveda, 120, 180, 90, 40, 890201, &#10;त्रिफला चूर्ण, Ayurveda, 70, 110, 55, 60, 890202, "></textarea>
+                        <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:8px;" onclick="submitBulkProducts()">🚀 सभी आइटम्स एक साथ लोड करें</button>
+                    </div>
                 </div>
+
                 <div class="panel">
                     <h3>📦 लाइव स्टॉक लिस्ट</h3>
-                    <table>
-                        <thead><tr><th>ID</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
-                        <tbody id="stockTableBody"></tbody>
-                    </table>
+                    <div class="scroll-list-box" style="max-height:580px;">
+                        <table>
+                            <thead><tr><th>फोटो</th><th>ID / बारकोड</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
+                            <tbody id="stockTableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- 7. ADMIN SECURITY & RCM-STYLE SETTINGS PANEL -->
         <div id="page_settings" class="page">
-            <!-- एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
             <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
                 <h3>🔐 एडमिन सुरक्षा एवं लॉगिन सेटिंग्स (Admin Credentials Control)</h3>
                 <div class="grid-3">
@@ -324,7 +445,6 @@
                 </div>
             </div>
 
-            <!-- नया बॉक्स: डाउनलाइन रॉयल्टी स्लैब पार करने पर अपलाइन को कंपनी के कुल BV का % -->
             <div class="panel" style="border-top: 4px solid #d97706; background: #fffbeb;">
                 <h3>👑 डाउनलाइन रॉयल्टी पार करने पर अपलाइन बोनस (Upline Royalty Override — Company Total BV Pool)</h3>
                 <div class="grid-3">
@@ -338,17 +458,14 @@
                     <div>
                         <label>डाउनलाइन रॉयल्टी स्लैब सीमा (उदा. 350000 BV) *:</label>
                         <input type="number" step="1000" id="setUpRoySlabBv">
-                        <small style="color:#78350f;">जिस भी मेंबर की डाउनलाइन इतना BV पार करेगी, उसके अपलाइन को यह रॉयल्टी मिलेगी।</small>
                     </div>
                     <div>
                         <label>कंपनी के कुल बिज़नेस वॉल्यूम (Total BV) का कितना % देना है *:</label>
                         <input type="number" step="0.25" id="setUpRoyCompPct">
-                        <small style="color:#78350f;">कंपनी के कुल मासिक BV का इतना % सभी पात्र अपलाइन्स में बंटेगा।</small>
                     </div>
                 </div>
             </div>
 
-            <!-- कंपनी टर्नओवर पूल (200/300+ Self BV) एवं कटौती नियम -->
             <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
                 <h3>🎁 ग्राहक कंसिस्टेंसी पूल (200/300+ Self BV) एवं कटौती नियम</h3>
                 <div class="grid-3">
@@ -378,7 +495,6 @@
                 </div>
             </div>
 
-            <!-- RCM-Style Slabs Editor -->
             <div class="grid-2-eq">
                 <div class="panel" style="border-top: 4px solid #16a34a;">
                     <h3>
@@ -444,8 +560,14 @@ const DEFAULT_TECH_SLABS = [
 
 let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
 let CART = [];
+let cameraStream = null;
+let barcodeTimer = null;
 
-document.getElementById('treeMonthInp').value = new Date().toISOString().slice(0, 7);
+const todayStr = new Date().toISOString().slice(0, 10);
+document.getElementById('treeMonthInp').value = todayStr.slice(0, 7);
+document.getElementById('dbFromDate').value = todayStr;
+document.getElementById('dbToDate').value = todayStr;
+
 const savedGasUrl = localStorage.getItem('vm_gas_url') || '';
 document.getElementById('loginGasUrlInp').value = savedGasUrl;
 document.getElementById('gasUrlInp').value = savedGasUrl;
@@ -497,6 +619,7 @@ async function handleAdminLogin(e) {
 }
 
 function logoutAdmin() {
+    stopCameraScanner();
     sessionStorage.removeItem('vm_admin_user');
     sessionStorage.removeItem('vm_admin_pass');
     document.getElementById('mainAppShell').style.display = 'none';
@@ -539,6 +662,10 @@ async function callGasApi(payload) {
                 sessionStorage.setItem('vm_admin_pass', payload.settings.admin_password);
                 alert('✅ एडमिन लॉगिन एवं सभी RCM प्लान सेटिंग्स सेव हो गई हैं!');
             }
+            if (payload.action === 'bulk_import_products') {
+                alert(`✅ ${data.imported || 0} प्रोडक्ट्स सफलतापूर्वक बल्क में लोड हो गए हैं!`);
+                document.getElementById('bulkProductsText').value = '';
+            }
             renderAllUI();
         }
     } catch (e) {
@@ -549,10 +676,12 @@ async function callGasApi(payload) {
 }
 
 function showPage(id, btn) {
+    if (id !== 'pos') stopCameraScanner();
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('page_' + id).classList.add('active');
     if (btn) btn.classList.add('active');
+    if (id === 'pos') setTimeout(() => document.getElementById('barcodeScanInp').focus(), 100);
 }
 
 function parseJsonSafe(str, fallback) {
@@ -614,55 +743,251 @@ function renderAllUI() {
     `).join('');
 
     let totSales = 0, totBv = 0, totDue = 0;
-    APP_STATE.orders.forEach(o => { totSales += o.total_dp; totBv += o.total_bv; totDue += o.due_amount; });
+    APP_STATE.orders.forEach(o => {
+        if (o.status !== 'Returned') {
+            totSales += o.total_dp;
+            totBv += o.total_bv;
+            totDue += o.due_amount;
+        }
+    });
     document.getElementById('kpiSales').innerText = '₹' + totSales.toFixed(0);
     document.getElementById('kpiBv').innerText = totBv + ' BV';
     document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
     document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
 
-    document.getElementById('posProductList').innerHTML = APP_STATE.products.map(p => `
-        <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; background:#f8fafc;">
-            <b>${p.name}</b><br>
-            <small>DP: ₹${p.dp} | BV: ${p.bv} | स्टॉक: ${p.stock}</small><br>
-            <button class="btn" style="background:#2563eb; margin-top:6px; width:100%;" onclick="addToCart('${p.id}')">+ कार्ट में जोड़ें</button>
-        </div>
-    `).join('');
+    renderPosProducts();
+    renderDaybook();
+    renderMembersListBox();
+    renderStockList();
+    renderGenerationTree();
+}
 
-    document.getElementById('daybookBody').innerHTML = APP_STATE.orders.slice().reverse().map(o => `
-        <tr>
-            <td><b>${o.order_no}</b></td>
-            <td><small>${o.created_at}</small></td>
-            <td>${o.customer_name} (${o.member_id})</td>
-            <td>₹${o.total_dp}</td>
-            <td style="color:#16a34a;">₹${o.paid_amount}</td>
-            <td style="color:#dc2626;">₹${o.due_amount}</td>
-            <td><b>${o.total_bv}</b></td>
-            <td>${o.payment_mode}</td>
-            <td>
-                <button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')">✏️ एडिट</button>
-                <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')">🗑️</button>
-            </td>
-        </tr>
-    `).join('');
+// POS प्रोडक्ट कार्ड्स (इमेज व बारकोड सहित)
+function renderPosProducts() {
+    const q = (document.getElementById('posProdFilter').value || '').toLowerCase().trim();
+    const filtered = APP_STATE.products.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        String(p.barcode || '').toLowerCase().includes(q)
+    );
+    document.getElementById('posProductList').innerHTML = filtered.map(p => {
+        const imgHtml = p.image_url
+            ? `<img src="${p.image_url}" class="pos-prod-img" onerror="this.style.display='none'">`
+            : `<div class="pos-prod-placeholder">📦</div>`;
+        return `
+        <div class="pos-prod-card">
+            <div>
+                ${imgHtml}
+                <b style="font-size:13px;">${p.name}</b><br>
+                <small style="color:#475569;">कोड: ${p.barcode || p.id} | स्टॉक: <b>${p.stock}</b></small><br>
+                <span style="font-size:12.5px; font-weight:bold; color:#16a34a;">DP: ₹${p.dp}</span> |
+                <span style="font-size:12px; font-weight:bold; color:#2563eb;">BV: ${p.bv}</span>
+            </div>
+            <button class="btn" style="background:#2563eb; margin-top:7px; width:100%;" onclick="addToCart('${p.id}')">+ कार्ट में जोड़ें</button>
+        </div>`;
+    }).join('');
+}
 
-    document.getElementById('membersTableBody').innerHTML = APP_STATE.members.map(m => `
+// बारकोड स्कैन से तुरंत कार्ट में जोड़ना
+function scanBarcodeAdd() {
+    const inp = document.getElementById('barcodeScanInp');
+    const code = inp.value.trim().toLowerCase();
+    if (!code) return;
+    const prod = APP_STATE.products.find(p =>
+        String(p.barcode || '').toLowerCase() === code ||
+        String(p.id).toLowerCase() === code
+    );
+    if (prod) {
+        addToCart(prod.id);
+        inp.value = '';
+        inp.focus();
+    } else {
+        alert('❌ बारकोड "' + code + '" का कोई आइटम स्टॉक में नहीं मिला!');
+        inp.select();
+    }
+}
+
+// मोबाइल कैमरा बारकोड स्कैनर
+async function toggleCameraScanner() {
+    const box = document.getElementById('cameraScannerBox');
+    if (box.style.display === 'block') {
+        stopCameraScanner();
+        return;
+    }
+    if (!('BarcodeDetector' in window)) {
+        alert('ℹ️ आपका ब्राउज़र लाइव कैमरा BarcodeDetector सपोर्ट नहीं करता। आप USB बारकोड स्कैनर से सीधे ऊपर वाले बॉक्स में स्कैन कर सकते हैं।');
+        return;
+    }
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('barcodeVideo');
+        video.srcObject = cameraStream;
+        box.style.display = 'block';
+        const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'qr_code', 'upc_a'] });
+        barcodeTimer = setInterval(async () => {
+            try {
+                const codes = await detector.detect(video);
+                if (codes.length > 0) {
+                    document.getElementById('barcodeScanInp').value = codes[0].rawValue;
+                    scanBarcodeAdd();
+                    stopCameraScanner();
+                }
+            } catch (e) {}
+        }, 500);
+    } catch (err) {
+        alert('कैमरा अनुमति नहीं मिली: ' + err.message);
+    }
+}
+
+function stopCameraScanner() {
+    if (barcodeTimer) { clearInterval(barcodeTimer); barcodeTimer = null; }
+    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+    document.getElementById('cameraScannerBox').style.display = 'none';
+}
+
+// डे-बुक (दिनांक से दिनांक तक फ़िल्टर + रिटर्न ऑर्डर + एडिट/डिलीट)
+function resetDaybookDates() {
+    document.getElementById('dbFromDate').value = '';
+    document.getElementById('dbToDate').value = '';
+    renderDaybook();
+}
+
+function renderDaybook() {
+    const fromD = document.getElementById('dbFromDate').value;
+    const toD   = document.getElementById('dbToDate').value;
+
+    let rSales = 0, rPaid = 0, rDue = 0, rBv = 0;
+
+    const filtered = APP_STATE.orders.slice().reverse().filter(o => {
+        const dt = String(o.created_at || '').slice(0, 10);
+        if (fromD && dt < fromD) return false;
+        if (toD && dt > toD) return false;
+        if (o.status !== 'Returned') {
+            rSales += o.total_dp;
+            rPaid  += o.paid_amount;
+            rDue   += o.due_amount;
+            rBv    += o.total_bv;
+        }
+        return true;
+    });
+
+    document.getElementById('dbRangeSales').innerText = '₹' + rSales.toFixed(0);
+    document.getElementById('dbRangePaid').innerText  = '₹' + rPaid.toFixed(0);
+    document.getElementById('dbRangeDue').innerText   = '₹' + rDue.toFixed(0);
+    document.getElementById('dbRangeBv').innerText    = rBv + ' BV';
+
+    document.getElementById('daybookBody').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="9" align="center" style="padding:20px; color:#64748b;">चयनित दिनांक में कोई बिल नहीं मिला।</td></tr>`
+        : filtered.map(o => {
+            const isRet = (o.status === 'Returned');
+            const stBadge = isRet
+                ? `<span style="background:#fee2e2; color:#991b1b; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">↩️ Returned</span>`
+                : `<span style="background:#dcfce7; color:#166534; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">${o.payment_mode}</span>`;
+            return `
+            <tr style="${isRet ? 'opacity:0.65; background:#fef2f2;' : ''}">
+                <td><b>${o.order_no}</b></td>
+                <td><small>${o.created_at}</small></td>
+                <td>${o.customer_name} <small>(${o.member_id})</small></td>
+                <td>₹${o.total_dp}</td>
+                <td style="color:#16a34a;">₹${o.paid_amount}</td>
+                <td style="color:#dc2626;">₹${o.due_amount}</td>
+                <td><b>${o.total_bv}</b></td>
+                <td>${stBadge}</td>
+                <td style="white-space:nowrap;">
+                    ${!isRet ? `<button class="btn" style="background:#eab308; color:#111;" onclick="editOrderPrompt('${o.order_no}')" title="बिल एडिट">✏️</button>` : ''}
+                    ${!isRet ? `<button class="btn" style="background:#7c3aed;" onclick="returnOrderAction('${o.order_no}')" title="रिटर्न परचेज">↩️ रिटर्न</button>` : ''}
+                    <button class="btn" style="background:#dc2626;" onclick="deleteOrder('${o.order_no}')" title="डिलीट">🗑️</button>
+                </td>
+            </tr>`;
+        }).join('');
+}
+
+function returnOrderAction(orderNo) {
+    if (!confirm(`क्या आप वाकई बिल ${orderNo} को रिटर्न (Return) करना चाहते हैं?\n\nइससे सभी आइटम्स का स्टॉक वापस जुड़ जाएगा और इस बिल का BV शून्य हो जाएगा।`)) return;
+    callGasApi({ action: 'return_order', order_no: orderNo });
+}
+
+// मेंबर डेटाबेस (मासिक Self BV व कुल खरीदारी BV के साथ स्क्रॉलेबल लिस्ट बॉक्स में)
+function renderMembersListBox() {
+    const q = (document.getElementById('memListSearchInp').value || '').toLowerCase().trim();
+    const curMonth = new Date().toISOString().slice(0, 7);
+
+    const monthBvMap = {};
+    const totalBvMap = {};
+    APP_STATE.orders.forEach(o => {
+        if (o.status === 'Returned') return;
+        const mid = o.member_id;
+        totalBvMap[mid] = (totalBvMap[mid] || 0) + o.total_bv;
+        if (String(o.created_at).startsWith(curMonth)) {
+            monthBvMap[mid] = (monthBvMap[mid] || 0) + o.total_bv;
+        }
+    });
+
+    const filtered = APP_STATE.members.filter(m =>
+        m.member_id.toLowerCase().includes(q) ||
+        m.full_name.toLowerCase().includes(q) ||
+        m.mobile.includes(q) ||
+        m.sponsor_id.toLowerCase().includes(q)
+    );
+
+    document.getElementById('membersTableBody').innerHTML = filtered.map(m => {
+        const mBv = monthBvMap[m.member_id] || 0;
+        const tBv = totalBvMap[m.member_id] || 0;
+        return `
         <tr>
             <td><b>${m.member_id}</b></td>
-            <td>${m.full_name}</td>
-            <td>${m.mobile}</td>
+            <td><b>${m.full_name}</b><br><small style="color:#64748b;">📞 ${m.mobile}</small></td>
             <td>${m.sponsor_id}</td>
-            <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️ एडिट</button></td>
-        </tr>
-    `).join('');
+            <td style="color:#2563eb; font-weight:bold;">${mBv} BV</td>
+            <td style="color:#16a34a; font-weight:bold;">${tBv} BV</td>
+            <td style="white-space:nowrap;">
+                <button class="btn" style="background:#eab308; color:#111;" onclick="fillEditMember('${m.member_id}')">✏️ एडिट</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
 
-    document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => `
+// स्टॉक लिस्ट (फोटो थंबनेल सहित)
+function renderStockList() {
+    document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => {
+        const thumb = p.image_url
+            ? `<img src="${p.image_url}" style="width:36px; height:36px; object-fit:cover; border-radius:5px;">`
+            : `📦`;
+        return `
         <tr>
-            <td>${p.id}</td><td><b>${p.name}</b></td><td>₹${p.dp}</td><td>${p.bv}</td><td><b>${p.stock}</b></td>
+            <td>${thumb}</td>
+            <td><b>${p.id}</b><br><small style="color:#64748b;">${p.barcode || '-'}</small></td>
+            <td><b>${p.name}</b></td>
+            <td>₹${p.dp}</td>
+            <td>${p.bv}</td>
+            <td><b>${p.stock}</b></td>
             <td><button class="btn" style="background:#eab308; color:#111;" onclick="fillEditProduct('${p.id}')">✏️</button></td>
-        </tr>
-    `).join('');
+        </tr>`;
+    }).join('');
+}
 
-    renderGenerationTree();
+function submitBulkProducts() {
+    const raw = document.getElementById('bulkProductsText').value.trim();
+    if (!raw) return alert('कृपया पहले प्रोडक्ट्स की सूची पेस्ट करें!');
+    const lines = raw.split('\n');
+    const items = [];
+    lines.forEach(line => {
+        const cols = line.split(',').map(x => x.trim());
+        if (cols[0]) {
+            items.push({
+                name: cols[0],
+                category: cols[1] || 'General',
+                cost: Number(cols[2]) || 0,
+                dp: Number(cols[3]) || 0,
+                bv: Number(cols[4]) || 0,
+                stock: Number(cols[5]) || 0,
+                barcode: cols[6] || '',
+                image_url: cols[7] || ''
+            });
+        }
+    });
+    if (items.length === 0) return alert('कोई वैध प्रोडक्ट लाइन नहीं मिली!');
+    callGasApi({ action: 'bulk_import_products', products: items });
 }
 
 function addPerfSlabRow() {
@@ -703,7 +1028,6 @@ function renderGenerationTree() {
     const ctoMinBv   = Number(s.cto_min_self_bv ?? 200);
     const ctoPct     = Number(s.cto_pool_pct ?? 5);
 
-    // डाउनलाइन रॉयल्टी स्लैब पार करने पर अपलाइन को कंपनी के कुल BV का % देने के नियम
     const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
     const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
     const upRoyPct    = Number(s.upline_roy_company_pct ?? 3);
@@ -720,7 +1044,7 @@ function renderGenerationTree() {
 
     let totalMonthBv = 0;
     APP_STATE.orders.forEach(o => {
-        if (String(o.created_at).startsWith(month)) {
+        if (o.status !== 'Returned' && String(o.created_at).startsWith(month)) {
             totalMonthBv += o.total_bv;
             if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
         }
@@ -737,7 +1061,6 @@ function renderGenerationTree() {
                 dl += res.gbv;
                 cnt += (1 + res.cnt);
                 legs.push(res.gbv);
-                // जांचें कि क्या इस डायरेक्ट डाउनलाइन लेग ने रॉयल्टी स्लैब (जैसे 3,50,000 BV) पार किया है
                 if (res.gbv >= upRoySlabBv) royLegs++;
             }
         });
@@ -754,11 +1077,9 @@ function renderGenerationTree() {
     }
     Object.keys(map).forEach(id => calcNode(id));
 
-    // 1. कंपनी टर्नओवर पूल (200/300+ Self BV खरीदारों के लिए)
     const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
     const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
 
-    // 2. अपलाइन रॉयल्टी पूल (कुल शेयरों के आधार पर कंपनी के कुल BV का वितरण)
     let totalUplineRoyShares = 0;
     if (upRoyEn && upRoyPct > 0) {
         Object.values(map).forEach(m => { totalUplineRoyShares += m.royLegsAchieved; });
@@ -784,8 +1105,6 @@ function renderGenerationTree() {
         if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
     });
     const royInc = (leader.otherLeg * royPct) / 100;
-
-    // अपलाइन रॉयल्टी पूल से इस लीडर का हिस्सा
     const upRoyInc = leader.royLegsAchieved * perRoyShareAmt;
 
     let techPct = 0;
@@ -928,10 +1247,12 @@ function fillEditProduct(pid) {
     document.getElementById('pEditId').value = p.id;
     document.getElementById('pEditName').value = p.name;
     document.getElementById('pEditCat').value = p.category;
+    document.getElementById('pEditBarcode').value = p.barcode || '';
     document.getElementById('pEditCost').value = p.cost;
     document.getElementById('pEditDp').value = p.dp;
     document.getElementById('pEditBv').value = p.bv;
     document.getElementById('pEditStk').value = p.stock;
+    document.getElementById('pEditImg').value = p.image_url || '';
 }
 
 function saveProductToSheet() {
@@ -941,10 +1262,12 @@ function saveProductToSheet() {
             id: document.getElementById('pEditId').value,
             name: document.getElementById('pEditName').value,
             category: document.getElementById('pEditCat').value,
+            barcode: document.getElementById('pEditBarcode').value,
             cost: document.getElementById('pEditCost').value,
             dp: document.getElementById('pEditDp').value,
             bv: document.getElementById('pEditBv').value,
-            stock: document.getElementById('pEditStk').value
+            stock: document.getElementById('pEditStk').value,
+            image_url: document.getElementById('pEditImg').value
         }
     });
 }
