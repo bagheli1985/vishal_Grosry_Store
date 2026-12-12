@@ -3,16 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — RCM-स्टाइल जनरेशन प्लान एवं क्लाउड POS</title>
+    <title>विशाल मार्ट — सुरक्षित एडमिन पोर्टल एवं RCM प्लान</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
+
+        /* अनिवार्य एडमिन लॉगिन स्क्रीन */
+        .login-screen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 14px;
+            padding: 26px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+            border-top: 5px solid #ff9900;
+        }
+        .login-card h2 { text-align: center; color: #0f172a; font-size: 20px; margin-bottom: 4px; }
+        .login-card p.sub { text-align: center; color: #64748b; font-size: 12.5px; margin-bottom: 16px; }
+        .login-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 8px 11px; border-radius: 6px; font-size: 12.5px; font-weight: bold; margin-bottom: 10px; display: none; }
+
+        /* मुख्य ऐप कंटेनर (लॉगिन के बाद ही दिखेगा) */
+        #mainAppShell { display: none; }
 
         .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
         .topbar h2 { font-size: 16px; color: #ff9900; }
         .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
         .nav-btn { border: none; padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; color: white; background: rgba(255,255,255,0.12); }
         .nav-btn.active { background: #ff9900; color: #111; }
+        .nav-btn.logout { background: #dc2626; }
 
         .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
         .page { display: none; }
@@ -31,8 +57,8 @@
         .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
         .kpi b { font-size: 19px; color: #0f172a; }
 
-        label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #334155; }
-        input, select { width: 100%; padding: 7.5px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        label { display: block; font-size: 12px; font-weight: bold; margin-top: 9px; color: #334155; }
+        input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
         .btn { padding: 7px 13px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: white; }
 
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -40,7 +66,6 @@
         td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
         td input { margin-top: 0; padding: 5px 7px; font-weight: bold; }
 
-        /* Hero Generation Tree Cards */
         .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
         .hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
         .h-stat { background: rgba(255,255,255,0.12); padding: 8px; border-radius: 8px; text-align: center; }
@@ -58,298 +83,320 @@
 
 <div class="loader-bar" id="loaderBar"></div>
 
-<div class="topbar">
-    <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
-    <div class="nav-tabs">
-        <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
-        <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
-        <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक (Edit/Del)</button>
-        <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
-        <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
-        <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
-        <button class="nav-btn" onclick="showPage('settings', this)">⚙️ RCM प्लान सेटिंग्स</button>
+<!-- 0. अनिवार्य एडमिन लॉगिन स्क्रीन (बिना इसके सिस्टम नहीं खुलेगा) -->
+<div class="login-screen" id="adminLoginScreen">
+    <div class="login-card">
+        <div style="text-align:center; font-size:36px; margin-bottom:6px;">🔐</div>
+        <h2>विशाल मार्ट — एडमिन लॉगिन</h2>
+        <p class="sub">सिस्टम खोलने के लिए एडमिन यूज़रनेम और पासवर्ड डालें</p>
+
+        <div class="login-err" id="loginErrBox"></div>
+
+        <form onsubmit="handleAdminLogin(event)">
+            <label>एडमिन यूज़रनेम (Admin Username) *:</label>
+            <input type="text" id="loginUserInp" required placeholder="उदा. admin" autocomplete="username">
+
+            <label>एडमिन पासवर्ड (Admin Password) *:</label>
+            <input type="password" id="loginPassInp" required placeholder="••••••••" autocomplete="current-password">
+
+            <details style="margin-top:12px; background:#f8fafc; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;" id="gasSetupDetails">
+                <summary style="font-size:12px; font-weight:bold; color:#2563eb; cursor:pointer;">🔗 Google Apps Script URL सेटअप</summary>
+                <input type="text" id="loginGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:12px;">
+            </details>
+
+            <button type="submit" class="btn" style="background:#0f172a; color:#ff9900; width:100%; padding:11px; margin-top:15px; font-size:14.5px;">🔓 सुरक्षित लॉगिन करें</button>
+        </form>
+        <p style="text-align:center; font-size:11px; color:#94a3b8; margin-top:12px;">डिफ़ॉल्ट: admin / admin123 (लॉगिन के बाद सेटिंग्स से बदलें)</p>
     </div>
 </div>
 
-<div class="container">
-
-    <!-- 1. MASTER HUB -->
-    <div id="page_hub" class="page active">
-        <div class="grid-4">
-            <div class="kpi" style="border-top-color:#16a34a;"><small>कुल बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
-            <div class="kpi" style="border-top-color:#2563eb;"><small>मासिक कुल BV</small><b id="kpiBv">0 BV</b></div>
-            <div class="kpi" style="border-top-color:#0d9488;"><small>कुल मेंबर्स</small><b id="kpiMembers">0</b></div>
-            <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
-        </div>
-
-        <div class="panel">
-            <h3>🔗 Google Apps Script कनेक्शन सेटअप</h3>
-            <p style="font-size:12.5px; color:#475569; margin-bottom:8px;">अपना Google Apps Script Web App URL यहाँ पेस्ट करें (एक बार सेव करने पर यह आपके ब्राउज़र में सुरक्षित रहेगा):</p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <input type="text" id="gasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;">
-                <button class="btn" style="background:#16a34a;" onclick="saveGasUrl()">💾 कनेक्ट एवं सिंक करें</button>
-            </div>
+<!-- मुख्य ऐप (केवल सफल एडमिन लॉगिन के बाद दिखेगा) -->
+<div id="mainAppShell">
+    <div class="topbar">
+        <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
+            <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
+            <button class="nav-btn" onclick="showPage('daybook', this)">📅 डे-बुक (Edit/Del)</button>
+            <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
+            <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
+            <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
+            <button class="nav-btn" onclick="showPage('settings', this)">⚙️ एडमिन व RCM सेटिंग्स</button>
+            <button class="nav-btn logout" onclick="logoutAdmin()">🚪 लॉगआउट</button>
         </div>
     </div>
 
-    <!-- 2. SHOPPING POS -->
-    <div id="page_pos" class="page">
-        <div class="grid-2">
-            <div class="panel">
-                <h3>📦 आइटम्स चुनें (POS Catalog)</h3>
-                <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;"></div>
+    <div class="container">
+        <!-- 1. MASTER HUB -->
+        <div id="page_hub" class="page active">
+            <div class="grid-4">
+                <div class="kpi" style="border-top-color:#16a34a;"><small>कुल बिक्री (DP)</small><b id="kpiSales">₹0</b></div>
+                <div class="kpi" style="border-top-color:#2563eb;"><small>मासिक कुल BV</small><b id="kpiBv">0 BV</b></div>
+                <div class="kpi" style="border-top-color:#0d9488;"><small>कुल मेंबर्स</small><b id="kpiMembers">0</b></div>
+                <div class="kpi" style="border-top-color:#dc2626;"><small>कुल बकाया उधार</small><b id="kpiDue" style="color:#dc2626;">₹0</b></div>
             </div>
+
             <div class="panel">
-                <h3>🧾 नया बिल बनाएं</h3>
-                <label>मेंबर ID (या WALKIN):</label>
-                <input type="text" id="posMid" value="MLM1001" oninput="lookupPosMember()">
-                <small id="posMemName" style="color:#16a34a; font-weight:bold;"></small>
-
-                <label>ग्राहक नाम / मोबाइल:</label>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <input type="text" id="posCustName" placeholder="नाम">
-                    <input type="text" id="posCustMob" placeholder="मोबाइल">
+                <h3>🔗 Google Apps Script कनेक्शन स्थिति</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <input type="text" id="gasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; min-width:260px;">
+                    <button class="btn" style="background:#16a34a;" onclick="updateGasUrlFromHub()">🔄 री-सिंक करें</button>
                 </div>
+            </div>
+        </div>
 
-                <table style="margin-top:10px;">
-                    <thead><tr><th>आइटम</th><th>Qty</th><th>DP</th><th>BV</th><th>×</th></tr></thead>
-                    <tbody id="posCartBody"></tbody>
-                </table>
-
-                <div style="margin-top:10px; font-weight:bold; display:flex; justify-content:space-between;">
-                    <span>कुल DP: <b id="cartTotDp" style="color:#16a34a;">₹0</b></span>
-                    <span>कुल BV: <b id="cartTotBv" style="color:#2563eb;">0</b></span>
+        <!-- 2. SHOPPING POS -->
+        <div id="page_pos" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>📦 आइटम्स चुनें (POS Catalog)</h3>
+                    <div id="posProductList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px;"></div>
                 </div>
+                <div class="panel">
+                    <h3>🧾 नया बिल बनाएं</h3>
+                    <label>मेंबर ID (या WALKIN):</label>
+                    <input type="text" id="posMid" value="MLM1001" oninput="lookupPosMember()">
+                    <small id="posMemName" style="color:#16a34a; font-weight:bold;"></small>
 
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
-                    <div>
-                        <label>जमा राशि (Paid ₹):</label>
-                        <input type="number" id="posPaidAmt" value="0">
+                    <label>ग्राहक नाम / मोबाइल:</label>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <input type="text" id="posCustName" placeholder="नाम">
+                        <input type="text" id="posCustMob" placeholder="मोबाइल">
                     </div>
-                    <div>
-                        <label>भुगतान माध्यम:</label>
-                        <select id="posPayMode">
-                            <option value="Cash">Cash</option>
-                            <option value="UPI">UPI</option>
-                            <option value="Credit/Udhar">Credit / Udhar</option>
-                        </select>
+
+                    <table style="margin-top:10px;">
+                        <thead><tr><th>आइटम</th><th>Qty</th><th>DP</th><th>BV</th><th>×</th></tr></thead>
+                        <tbody id="posCartBody"></tbody>
+                    </table>
+
+                    <div style="margin-top:10px; font-weight:bold; display:flex; justify-content:space-between;">
+                        <span>कुल DP: <b id="cartTotDp" style="color:#16a34a;">₹0</b></span>
+                        <span>कुल BV: <b id="cartTotBv" style="color:#2563eb;">0</b></span>
                     </div>
-                </div>
-                <button class="btn" style="background:#ff9900; color:#111; width:100%; padding:11px; margin-top:12px; font-size:14px;" onclick="submitPosOrder()">✅ बिल सेव करें (Google Sheet)</button>
-            </div>
-        </div>
-    </div>
 
-    <!-- 3. DAYBOOK (EDIT & DELETE BILLS) -->
-    <div id="page_daybook" class="page">
-        <div class="panel">
-            <h3>📅 बिल रजिस्टर एवं डे-बुक (एडिट व डिलीट सुविधा सहित)</h3>
-            <div style="overflow-x:auto;">
-                <table>
-                    <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>ग्राहक / ID</th><th>कुल DP</th><th>जमा</th><th>बकाया</th><th>BV</th><th>माध्यम</th><th>एक्शन</th></tr></thead>
-                    <tbody id="daybookBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- 4. GENERATION TREE & INCOME STATEMENT -->
-    <div id="page_tree" class="page">
-        <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-            <label style="margin:0;">माह:</label>
-            <input type="month" id="treeMonthInp" style="width:165px; margin:0;" onchange="renderGenerationTree()">
-            <label style="margin:0;">मेंबर ID:</label>
-            <input type="text" id="treeRootInp" value="MLM1001" style="width:150px; margin:0; text-transform:uppercase;">
-            <button class="btn" style="background:#2563eb;" onclick="renderGenerationTree()">🔍 देखें</button>
-        </div>
-
-        <div class="grid-2" style="margin-bottom:16px;">
-            <div class="hero-box">
-                <span id="trPinBadge" style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">Associate</span>
-                <h2 id="trLeaderName" style="margin-top:6px;">MLM1001</h2>
-                <small id="trTeamMeta" style="color:#cbd5e1;">कुल टीम: 0</small>
-                <div class="hero-stats">
-                    <div class="h-stat"><small>Self BV</small><b id="trSbv">0</b></div>
-                    <div class="h-stat"><small>Downline BV</small><b id="trDlbv">0</b></div>
-                    <div class="h-stat"><small>स्लैब %</small><b id="trPct">0%</b></div>
-                    <div class="h-stat"><small>Total GBV</small><b id="trGbv">0</b></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+                        <div>
+                            <label>जमा राशि (Paid ₹):</label>
+                            <input type="number" id="posPaidAmt" value="0">
+                        </div>
+                        <div>
+                            <label>भुगतान माध्यम:</label>
+                            <select id="posPayMode">
+                                <option value="Cash">Cash</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Credit/Udhar">Credit / Udhar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn" style="background:#ff9900; color:#111; width:100%; padding:11px; margin-top:12px; font-size:14px;" onclick="submitPosOrder()">✅ बिल सेव करें (Google Sheet)</button>
                 </div>
             </div>
-
-            <div class="panel" style="margin-bottom:0;">
-                <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
-                <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
-                <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
-                <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
-                <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (CTO)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
-                <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
-                <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
-            </div>
         </div>
 
-        <div class="panel">
-            <h3>👥 डाउनलाइन मेंबर्स (First Generation Legs)</h3>
-            <div id="treeDownlineList"></div>
-        </div>
-    </div>
-
-    <!-- 5. MEMBER DATABASE -->
-    <div id="page_members" class="page">
-        <div class="grid-2">
+        <!-- 3. DAYBOOK (EDIT & DELETE BILLS) -->
+        <div id="page_daybook" class="page">
             <div class="panel">
-                <h3>➕ नया मेंबर जोड़ें / एडिट करें</h3>
-                <label>Member ID (नया बनाने हेतु खाली छोड़ें):</label>
-                <input type="text" id="mEditId" placeholder="उदा. MLM1002">
-                <label>पूरा नाम *:</label>
-                <input type="text" id="mEditName" required>
-                <label>मोबाइल नंबर *:</label>
-                <input type="text" id="mEditMob" required>
-                <label>स्पॉन्सर ID *:</label>
-                <input type="text" id="mEditSponsor" value="MLM1001">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <div><label>पासवर्ड:</label><input type="text" id="mEditPass" value="123456"></div>
-                    <div><label>Wallet PIN:</label><input type="text" id="mEditPin" value="1234" maxlength="4"></div>
-                </div>
-                <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:12px;" onclick="saveMemberToSheet()">💾 मेंबर सेव करें</button>
-            </div>
-            <div class="panel">
-                <h3>📋 संपूर्ण मेंबर डेटाबेस</h3>
+                <h3>📅 बिल रजिस्टर एवं डे-बुक (एडिट व डिलीट सुविधा सहित)</h3>
                 <div style="overflow-x:auto;">
                     <table>
-                        <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>एक्शन</th></tr></thead>
-                        <tbody id="membersTableBody"></tbody>
+                        <thead><tr><th>बिल नं.</th><th>दिनांक</th><th>ग्राहक / ID</th><th>कुल DP</th><th>जमा</th><th>बकाया</th><th>BV</th><th>माध्यम</th><th>एक्शन</th></tr></thead>
+                        <tbody id="daybookBody"></tbody>
                     </table>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- 6. STOCK -->
-    <div id="page_stock" class="page">
-        <div class="grid-2">
+        <!-- 4. GENERATION TREE & INCOME STATEMENT -->
+        <div id="page_tree" class="page">
+            <div class="panel" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <label style="margin:0;">माह:</label>
+                <input type="month" id="treeMonthInp" style="width:165px; margin:0;" onchange="renderGenerationTree()">
+                <label style="margin:0;">मेंबर ID:</label>
+                <input type="text" id="treeRootInp" value="MLM1001" style="width:150px; margin:0; text-transform:uppercase;">
+                <button class="btn" style="background:#2563eb;" onclick="renderGenerationTree()">🔍 देखें</button>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:16px;">
+                <div class="hero-box">
+                    <span id="trPinBadge" style="background:#10b981; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:bold;">Associate</span>
+                    <h2 id="trLeaderName" style="margin-top:6px;">MLM1001</h2>
+                    <small id="trTeamMeta" style="color:#cbd5e1;">कुल टीम: 0</small>
+                    <div class="hero-stats">
+                        <div class="h-stat"><small>Self BV</small><b id="trSbv">0</b></div>
+                        <div class="h-stat"><small>Downline BV</small><b id="trDlbv">0</b></div>
+                        <div class="h-stat"><small>स्लैब %</small><b id="trPct">0%</b></div>
+                        <div class="h-stat"><small>Total GBV</small><b id="trGbv">0</b></div>
+                    </div>
+                </div>
+
+                <div class="panel" style="margin-bottom:0;">
+                    <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
+                    <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
+                    <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
+                    <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#0f766e;">🎁 COMPANY TURNOVER POOL (CTO)</span><b id="trCtoInc" style="color:#0f766e;">₹0.00</b></div>
+                    <div class="inc-row"><span style="color:#dc2626;">TDS कटौती</span><b id="trTdsAmt" style="color:#dc2626;">- ₹0.00</b></div>
+                    <div class="inc-total"><span>TOTAL INCOME (शुद्ध आय)</span><span id="trNetInc">₹0.00</span></div>
+                </div>
+            </div>
+
             <div class="panel">
-                <h3>📥 नया प्रोडक्ट / स्टॉक जोड़ें</h3>
-                <input type="hidden" id="pEditId">
-                <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
-                <label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <div><label>खरीद रेट (Cost):</label><input type="number" id="pEditCost"></div>
-                    <div><label>बिक्री रेट (DP):</label><input type="number" id="pEditDp"></div>
-                    <div><label>BV:</label><input type="number" id="pEditBv"></div>
-                    <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
-                </div>
-                <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
-            </div>
-            <div class="panel">
-                <h3>📦 लाइव स्टॉक लिस्ट</h3>
-                <table>
-                    <thead><tr><th>ID</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
-                    <tbody id="stockTableBody"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- 7. FULL RCM-STYLE SETTINGS PANEL -->
-    <div id="page_settings" class="page">
-        <!-- A) दुकान व सामान्य नियम -->
-        <div class="panel" style="border-top: 4px solid #2563eb;">
-            <h3>🏪 सामान्य दुकान एवं TDS नियम</h3>
-            <div class="grid-3">
-                <div><label>दुकान / कंपनी का नाम:</label><input type="text" id="setShopName"></div>
-                <div><label>TDS कटौती (%):</label><input type="number" step="0.1" id="setTdsPct"></div>
-                <div><label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label><input type="number" step="1" id="setMinSelfBv"></div>
+                <h3>👥 डाउनलाइन मेंबर्स (First Generation Legs)</h3>
+                <div id="treeDownlineList"></div>
             </div>
         </div>
 
-        <!-- B) कंपनी टर्नओवर बोनस पूल (CTO Pool for 200/300+ Self BV Buyers) -->
-        <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
-            <h3>🎁 कंपनी टर्नओवर बोनस पूल (200 / 300+ Self BV ग्राहकों हेतु)</h3>
-            <div class="grid-3">
-                <div>
-                    <label>CTO पूल स्टेटस:</label>
-                    <select id="setCtoEn">
-                        <option value="1">✅ चालू (Enabled)</option>
-                        <option value="0">❌ बंद (Disabled)</option>
-                    </select>
+        <!-- 5. MEMBER DATABASE -->
+        <div id="page_members" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>➕ नया मेंबर जोड़ें / एडिट करें</h3>
+                    <label>Member ID (नया बनाने हेतु खाली छोड़ें):</label>
+                    <input type="text" id="mEditId" placeholder="उदा. MLM1002">
+                    <label>पूरा नाम *:</label>
+                    <input type="text" id="mEditName" required>
+                    <label>मोबाइल नंबर *:</label>
+                    <input type="text" id="mEditMob" required>
+                    <label>स्पॉन्सर ID *:</label>
+                    <input type="text" id="mEditSponsor" value="MLM1001">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div><label>पासवर्ड:</label><input type="text" id="mEditPass" value="123456"></div>
+                        <div><label>Wallet PIN:</label><input type="text" id="mEditPin" value="1234" maxlength="4"></div>
+                    </div>
+                    <button class="btn" style="background:#16a34a; width:100%; padding:10px; margin-top:12px;" onclick="saveMemberToSheet()">💾 मेंबर सेव करें</button>
                 </div>
-                <div>
-                    <label>न्यूनतम मासिक Self BV (उदा. 200 या 300):</label>
-                    <input type="number" step="1" id="setCtoMinBv">
-                </div>
-                <div>
-                    <label>कंपनी टर्नओवर का कितना % बांटना है:</label>
-                    <input type="number" step="0.25" id="setCtoPct">
+                <div class="panel">
+                    <h3>📋 संपूर्ण मेंबर डेटाबेस</h3>
+                    <div style="overflow-x:auto;">
+                        <table>
+                            <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>स्पॉन्सर</th><th>एक्शन</th></tr></thead>
+                            <tbody id="membersTableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- C) 32% Performance + 8% Royalty + 5% Technical Slabs Editor -->
-        <div class="grid-2-eq">
-            <!-- 1. Performance Slabs (10% to 32%) -->
-            <div class="panel" style="border-top: 4px solid #16a34a;">
-                <h3>
-                    <span>📊 1. परफॉरमेंस बोनस स्लैब (10% से 32%)</span>
-                    <button type="button" class="btn" style="background:#16a34a; padding:4px 9px;" onclick="addPerfSlabRow()">+ स्लैब जोड़ें</button>
-                </h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>न्यूनतम ग्रुप BV (Min GBV)</th>
-                            <th>कमीशन प्रतिशत (%)</th>
-                            <th style="width:45px;">×</th>
-                        </tr>
-                    </thead>
-                    <tbody id="perfSlabsBody"></tbody>
-                </table>
+        <!-- 6. STOCK -->
+        <div id="page_stock" class="page">
+            <div class="grid-2">
+                <div class="panel">
+                    <h3>📥 नया प्रोडक्ट / स्टॉक जोड़ें</h3>
+                    <input type="hidden" id="pEditId">
+                    <label>प्रोडक्ट का नाम *:</label><input type="text" id="pEditName">
+                    <label>श्रेणी (Category):</label><input type="text" id="pEditCat" value="Ayurveda">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div><label>खरीद रेट (Cost):</label><input type="number" id="pEditCost"></div>
+                        <div><label>बिक्री रेट (DP):</label><input type="number" id="pEditDp"></div>
+                        <div><label>BV:</label><input type="number" id="pEditBv"></div>
+                        <div><label>स्टॉक (Qty):</label><input type="number" id="pEditStk"></div>
+                    </div>
+                    <button class="btn" style="background:#0284c7; width:100%; padding:10px; margin-top:12px;" onclick="saveProductToSheet()">💾 प्रोडक्ट सेव करें</button>
+                </div>
+                <div class="panel">
+                    <h3>📦 लाइव स्टॉक लिस्ट</h3>
+                    <table>
+                        <thead><tr><th>ID</th><th>नाम</th><th>DP</th><th>BV</th><th>स्टॉक</th><th>एडिट</th></tr></thead>
+                        <tbody id="stockTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. ADMIN SECURITY & RCM-STYLE SETTINGS PANEL -->
+        <div id="page_settings" class="page">
+            <!-- नया सेक्शन: एडमिन सुरक्षा एवं लॉगिन सेटिंग्स -->
+            <div class="panel" style="border-top: 4px solid #dc2626; background: #fef2f2;">
+                <h3>🔐 एडमिन सुरक्षा एवं लॉगिन सेटिंग्स (Admin Credentials Control)</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>नया एडमिन यूज़रनेम (Admin Username) *:</label>
+                        <input type="text" id="setAdminUser" required>
+                    </div>
+                    <div>
+                        <label>नया एडमिन पासवर्ड (Admin Password) *:</label>
+                        <input type="text" id="setAdminPass" required>
+                    </div>
+                    <div>
+                        <label>दुकान / कंपनी का नाम:</label>
+                        <input type="text" id="setShopName">
+                    </div>
+                </div>
             </div>
 
-            <!-- 2. Royalty (3%–8%) & 3. Technical (1%–5%) -->
-            <div>
-                <div class="panel" style="border-top: 4px solid #eab308;">
+            <!-- सामान्य नियम एवं CTO पूल -->
+            <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
+                <h3>🎁 कंपनी टर्नओवर पूल (200/300+ Self BV) एवं कटौती नियम</h3>
+                <div class="grid-3">
+                    <div>
+                        <label>CTO पूल स्टेटस:</label>
+                        <select id="setCtoEn">
+                            <option value="1">✅ चालू (Enabled)</option>
+                            <option value="0">❌ बंद (Disabled)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>न्यूनतम मासिक Self BV (उदा. 200 या 300):</label>
+                        <input type="number" step="1" id="setCtoMinBv">
+                    </div>
+                    <div>
+                        <label>कंपनी टर्नओवर का कितना % बांटना है:</label>
+                        <input type="number" step="0.25" id="setCtoPct">
+                    </div>
+                    <div>
+                        <label>TDS कटौती (%):</label>
+                        <input type="number" step="0.1" id="setTdsPct">
+                    </div>
+                    <div>
+                        <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label>
+                        <input type="number" step="1" id="setMinSelfBv">
+                    </div>
+                </div>
+            </div>
+
+            <!-- RCM-Style Slabs Editor -->
+            <div class="grid-2-eq">
+                <div class="panel" style="border-top: 4px solid #16a34a;">
                     <h3>
-                        <span>👑 2. रॉयल्टी स्लैब (Other Legs + Self BV पर 3%–8%)</span>
-                        <button type="button" class="btn" style="background:#ca8a04; padding:4px 9px;" onclick="addRoyaltySlabRow()">+ रैंक जोड़ें</button>
+                        <span>📊 1. परफॉरमेंस बोनस स्लैब (10% से 32%)</span>
+                        <button type="button" class="btn" style="background:#16a34a; padding:4px 9px;" onclick="addPerfSlabRow()">+ स्लैब जोड़ें</button>
                     </h3>
                     <table>
-                        <thead>
-                            <tr>
-                                <th>पिन नाम</th>
-                                <th>Main Leg BV</th>
-                                <th>Other Legs BV</th>
-                                <th style="width:75px;">रॉयल्टी %</th>
-                                <th style="width:40px;">×</th>
-                            </tr>
-                        </thead>
-                        <tbody id="roySlabsBody"></tbody>
+                        <thead><tr><th>न्यूनतम ग्रुप BV (Min GBV)</th><th>कमीशन प्रतिशत (%)</th><th style="width:45px;">×</th></tr></thead>
+                        <tbody id="perfSlabsBody"></tbody>
                     </table>
                 </div>
 
-                <div class="panel" style="border-top: 4px solid #7c3aed;">
-                    <h3>
-                        <span>🚀 3. टेक्निकल बोनस स्लैब (1% से 5%)</span>
-                        <button type="button" class="btn" style="background:#7c3aed; padding:4px 9px;" onclick="addTechSlabRow()">+ रैंक जोड़ें</button>
-                    </h3>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>पिन नाम</th>
-                                <th>दोनों लेग में BV (Each Leg)</th>
-                                <th style="width:80px;">टेक्निकल %</th>
-                                <th style="width:40px;">×</th>
-                            </tr>
-                        </thead>
-                        <tbody id="techSlabsBody"></tbody>
-                    </table>
+                <div>
+                    <div class="panel" style="border-top: 4px solid #eab308;">
+                        <h3>
+                            <span>👑 2. रॉयल्टी स्लैब (Other Legs + Self BV पर 3%–8%)</span>
+                            <button type="button" class="btn" style="background:#ca8a04; padding:4px 9px;" onclick="addRoyaltySlabRow()">+ रैंक जोड़ें</button>
+                        </h3>
+                        <table>
+                            <thead><tr><th>पिन नाम</th><th>Main Leg BV</th><th>Other Legs BV</th><th style="width:75px;">रॉयल्टी %</th><th style="width:40px;">×</th></tr></thead>
+                            <tbody id="roySlabsBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="panel" style="border-top: 4px solid #7c3aed;">
+                        <h3>
+                            <span>🚀 3. टेक्निकल बोनस स्लैब (1% से 5%)</span>
+                            <button type="button" class="btn" style="background:#7c3aed; padding:4px 9px;" onclick="addTechSlabRow()">+ रैंक जोड़ें</button>
+                        </h3>
+                        <table>
+                            <thead><tr><th>पिन नाम</th><th>दोनों लेग में BV (Each Leg)</th><th style="width:80px;">टेक्निकल %</th><th style="width:40px;">×</th></tr></thead>
+                            <tbody id="techSlabsBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <div style="text-align:center; margin-top:10px;">
-            <button class="btn" style="background:#16a34a; padding:13px 32px; font-size:15px;" onclick="saveSettingsToSheet()">💾 सभी RCM प्लान सेटिंग्स Google Sheet में सेव करें</button>
+            <div style="text-align:center; margin-top:10px;">
+                <button class="btn" style="background:#16a34a; padding:13px 32px; font-size:15px;" onclick="saveSettingsToSheet()">💾 सभी एडमिन व RCM प्लान सेटिंग्स सेव करें</button>
+            </div>
         </div>
     </div>
-
 </div>
 
 <script>
@@ -375,45 +422,114 @@ let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
 let CART = [];
 
 document.getElementById('treeMonthInp').value = new Date().toISOString().slice(0, 7);
-document.getElementById('gasUrlInp').value = localStorage.getItem('vm_gas_url') || '';
+const savedGasUrl = localStorage.getItem('vm_gas_url') || '';
+document.getElementById('loginGasUrlInp').value = savedGasUrl;
+document.getElementById('gasUrlInp').value = savedGasUrl;
+if (!savedGasUrl) document.getElementById('gasSetupDetails').open = true;
 
-function showPage(id, btn) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('page_' + id).classList.add('active');
-    if (btn) btn.classList.add('active');
+// लॉगिन प्रक्रिया (बिना सत्यापन के ऐप नहीं खुलेगा)
+async function handleAdminLogin(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('loginErrBox');
+    errBox.style.display = 'none';
+
+    const user = document.getElementById('loginUserInp').value.trim();
+    const pass = document.getElementById('loginPassInp').value.trim();
+    const urlInput = document.getElementById('loginGasUrlInp').value.trim();
+
+    if (!urlInput) {
+        errBox.innerText = '⚠️ कृपया पहले Google Apps Script Web App URL डालें!';
+        errBox.style.display = 'block';
+        document.getElementById('gasSetupDetails').open = true;
+        return;
+    }
+
+    localStorage.setItem('vm_gas_url', urlInput);
+    document.getElementById('gasUrlInp').value = urlInput;
+    document.getElementById('loaderBar').style.display = 'block';
+
+    try {
+        const res = await fetch(urlInput, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'admin_login', username: user, password: pass })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            sessionStorage.setItem('vm_admin_user', user);
+            sessionStorage.setItem('vm_admin_pass', pass);
+            APP_STATE = data.state;
+            document.getElementById('adminLoginScreen').style.display = 'none';
+            document.getElementById('mainAppShell').style.display = 'block';
+            renderAllUI();
+        } else {
+            errBox.innerText = data.error || '❌ गलत एडमिन यूज़रनेम या पासवर्ड!';
+            errBox.style.display = 'block';
+        }
+    } catch (err) {
+        errBox.innerText = '❌ सर्वर कनेक्शन विफल: ' + err.message;
+        errBox.style.display = 'block';
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
+    }
 }
 
-function saveGasUrl() {
+function logoutAdmin() {
+    sessionStorage.removeItem('vm_admin_user');
+    sessionStorage.removeItem('vm_admin_pass');
+    document.getElementById('mainAppShell').style.display = 'none';
+    document.getElementById('adminLoginScreen').style.display = 'flex';
+    document.getElementById('loginPassInp').value = '';
+}
+
+function updateGasUrlFromHub() {
     const u = document.getElementById('gasUrlInp').value.trim();
-    if (!u) return alert('कृपया सही Apps Script URL डालें!');
+    if (!u) return alert('कृपया सही URL डालें!');
     localStorage.setItem('vm_gas_url', u);
     callGasApi({ action: 'get_all_data' });
 }
 
 async function callGasApi(payload) {
     const url = localStorage.getItem('vm_gas_url');
-    if (!url) return;
+    const authUser = sessionStorage.getItem('vm_admin_user');
+    const authPass = sessionStorage.getItem('vm_admin_pass');
+    if (!url || !authUser || !authPass) {
+        logoutAdmin();
+        return;
+    }
+
     document.getElementById('loaderBar').style.display = 'block';
     try {
         const res = await fetch(url, {
             method: 'POST',
-            body: JSON.stringify(payload)
+            body: JSON.stringify({ ...payload, auth_user: authUser, auth_pass: authPass })
         });
         const data = await res.json();
+        if (data.auth_error) {
+            alert(data.error);
+            logoutAdmin();
+            return;
+        }
         if (data.state) {
             APP_STATE = data.state;
-            renderAllUI();
-            if (payload.action === 'save_settings') alert('✅ सभी RCM प्लान सेटिंग्स Google Sheet में सेव हो गई हैं!');
-        } else if (data.settings) {
-            APP_STATE = data;
+            if (payload.action === 'save_settings' && payload.settings) {
+                sessionStorage.setItem('vm_admin_user', payload.settings.admin_username);
+                sessionStorage.setItem('vm_admin_pass', payload.settings.admin_password);
+                alert('✅ एडमिन लॉगिन एवं सभी RCM प्लान सेटिंग्स सेव हो गई हैं!');
+            }
             renderAllUI();
         }
     } catch (e) {
-        alert('Google Sheet कनेक्शन त्रुटि: ' + e.message);
+        alert('Google Sheet सिंक त्रुटि: ' + e.message);
     } finally {
         document.getElementById('loaderBar').style.display = 'none';
     }
+}
+
+function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page_' + id).classList.add('active');
+    if (btn) btn.classList.add('active');
 }
 
 function parseJsonSafe(str, fallback) {
@@ -428,7 +544,9 @@ function parseJsonSafe(str, fallback) {
 
 function renderAllUI() {
     const s = APP_STATE.settings || {};
-    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट') + ' — RCM प्लान';
+    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट') + ' — Admin';
+    document.getElementById('setAdminUser').value = s.admin_username || 'admin';
+    document.getElementById('setAdminPass').value = s.admin_password || 'admin123';
     document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट एवं वेलनेस सेंटर';
     document.getElementById('setTdsPct').value = s.tds_pct ?? 5;
     document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
@@ -436,7 +554,6 @@ function renderAllUI() {
     document.getElementById('setCtoMinBv').value = s.cto_min_self_bv ?? 200;
     document.getElementById('setCtoPct').value = s.cto_pool_pct ?? 5;
 
-    // स्लैब टेबल्स रेंडर करें
     const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
     const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
     const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
@@ -783,6 +900,10 @@ function saveProductToSheet() {
 }
 
 function saveSettingsToSheet() {
+    const newAdmUser = document.getElementById('setAdminUser').value.trim();
+    const newAdmPass = document.getElementById('setAdminPass').value.trim();
+    if (!newAdmUser || !newAdmPass) return alert('⚠️ एडमिन यूज़रनेम और पासवर्ड खाली नहीं छोड़े जा सकते!');
+
     const perfArr = [];
     document.querySelectorAll('#perfSlabsBody tr').forEach(tr => {
         const bv = Number(tr.querySelector('.p-min').value);
@@ -818,6 +939,8 @@ function saveSettingsToSheet() {
     callGasApi({
         action: 'save_settings',
         settings: {
+            admin_username: newAdmUser,
+            admin_password: newAdmPass,
             shop_name: document.getElementById('setShopName').value,
             tds_pct: document.getElementById('setTdsPct').value,
             gen_min_self_bv: document.getElementById('setMinSelfBv').value,
@@ -831,8 +954,11 @@ function saveSettingsToSheet() {
     });
 }
 
-if (localStorage.getItem('vm_gas_url')) {
-    callGasApi({ action: 'get_all_data' });
+// यदि सेशन पहले से सक्रिय है तो पुनः सत्यापित करके खोलें
+if (savedGasUrl && sessionStorage.getItem('vm_admin_user') && sessionStorage.getItem('vm_admin_pass')) {
+    document.getElementById('loginUserInp').value = sessionStorage.getItem('vm_admin_user');
+    document.getElementById('loginPassInp').value = sessionStorage.getItem('vm_admin_pass');
+    handleAdminLogin(new Event('submit'));
 }
 </script>
 
