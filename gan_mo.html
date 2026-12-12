@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>विशाल मार्ट — स्मार्ट वॉलेट (मासिक आय व पासबुक अलग बटन)</title>
+    <title>विशाल मार्ट — स्मार्ट वॉलेट (Sidebar & Easy URL Config)</title>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <style>
@@ -427,9 +427,11 @@
                 <label>पासवर्ड (Password) *:</label>
                 <input type="password" id="wPassInp" required placeholder="••••••••">
 
+                <!-- URL सेटअप बॉक्स (कभी भी यहीं से बदलें और सेव करें) -->
                 <details style="margin-top:12px; background:#0f172a; padding:8px 10px; border-radius:8px; border:1px solid #334155;" id="wGasDetails">
-                    <summary style="font-size:11.5px; color:#38bdf8; font-weight:bold; cursor:pointer;">🔗 Google Sheet API URL सेटअप</summary>
-                    <input type="text" id="wGasUrlInp" ="https://script.google.com/macros/s/AKfycbxP9dI7f721PSBu_M7X0j8kCbCw6iOkDZeUbeaRCgjhZm5a6pAdXcu1QooC-nH5SGiq/exec" style="margin-top:6px; font-size:11.5px;">
+                    <summary style="font-size:11.5px; color:#38bdf8; font-weight:bold; cursor:pointer;">🔗 Google Apps Script URL सेटअप / बदलें</summary>
+                    <input type="text" id="wGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:11.5px;">
+                    <button type="button" class="btn" style="background:#0d9488; width:100%; margin-top:6px; padding:7px; font-size:11.5px;" onclick="saveCustomGasUrl('wGasUrlInp')">💾 यह URL सेव करें</button>
                 </details>
 
                 <button type="submit" class="btn btn-gold">🔓 वॉलेट खोलें</button>
@@ -484,8 +486,8 @@
                 <button type="button" class="wsb-btn" id="sbBtnBills" onclick="openWalletTab('bills', this, '🧾 मेरी खरीदारी के बिल्स')">
                     <span class="ico">🧾</span><span>मेरी खरीदारी बिल्स</span>
                 </button>
-                <button type="button" class="wsb-btn" id="sbBtnSettings" onclick="openWalletTab('settings', this, '⚙️ प्रोफ़ाइल व पासवर्ड सेटिंग्स')">
-                    <span class="ico">⚙️</span><span>प्रोफ़ाइल व सेटिंग्स</span>
+                <button type="button" class="wsb-btn" id="sbBtnSettings" onclick="openWalletTab('settings', this, '⚙️ प्रोफ़ाइल, URL व पासवर्ड')">
+                    <span class="ico">⚙️</span><span>सेटिंग्स व API URL</span>
                 </button>
             </div>
 
@@ -511,7 +513,7 @@
 
         <!-- Scrollable Middle Area -->
         <div class="scrollable-content" id="mainScrollBody">
-            <!-- TAB 1: HOME (DUAL WALLETS + INSTANT TRANSFER + 2 SEPARATE BUTTONS FOR INCOME & PASSBOOK) -->
+            <!-- TAB 1: HOME -->
             <div id="tab_home" class="tab-view active">
                 <div class="dual-wallet-grid" id="dualWalletsBox"></div>
 
@@ -561,7 +563,7 @@
                     </div>
                 </div>
 
-                <!-- भाग B: वॉलेट पासबुक (Scrollable List Box) -->
+                <!-- भाग B: वॉलेट पासबुक -->
                 <div id="homeSubView_passbook" style="display:none;">
                     <div class="card-panel">
                         <h4>📒 वॉलेट पासबुक (Commission & Shopping Ledger)</h4>
@@ -657,7 +659,7 @@
                 </div>
             </div>
 
-            <!-- TAB 4: BANK WITHDRAWAL & TOP-UP REQUEST (2 SEPARATE SUB-BUTTONS) -->
+            <!-- TAB 4: BANK WITHDRAWAL & TOP-UP REQUEST -->
             <div id="tab_topup" class="tab-view">
                 <div class="sub-tab-switcher">
                     <button type="button" class="sub-tab-btn active-blue" id="subBtnWithdraw" onclick="switchFinanceSubTab('withdraw')">
@@ -741,8 +743,19 @@
                 </div>
             </div>
 
-            <!-- TAB 7: PROFILE SETTINGS -->
+            <!-- TAB 7: PROFILE SETTINGS + API URL MANAGER -->
             <div id="tab_settings" class="tab-view">
+                <!-- नया सेक्शन: अंदर से Google Apps Script URL बदलने और सेव करने का फंक्शन -->
+                <div class="card-panel" style="border-top:3px solid #ff9900;">
+                    <h4>🔗 Google Apps Script / Sheet API URL बदलें</h4>
+                    <small style="display:block; color:#94a3b8; font-size:10.5px; margin-bottom:4px;">यदि नया Web App URL डिप्लॉय किया है तो यहाँ पेस्ट करके सेव करें:</small>
+                    <input type="text" id="inAppGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:11.5px;">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px;">
+                        <button type="button" class="btn" style="background:#0d9488;" onclick="saveCustomGasUrl('inAppGasUrlInp')">💾 नया URL सेव करें</button>
+                        <button type="button" class="btn" style="background:#334155;" onclick="copyShareLinkWithUrl()">📋 URL सहित लिंक कॉपी</button>
+                    </div>
+                </div>
+
                 <div class="card-panel">
                     <h4>⚙️ प्रोफ़ाइल फोटो, पासवर्ड एवं सुरक्षा सेटिंग्स</h4>
                     <div style="text-align:center; margin:6px 0 10px;">
@@ -786,6 +799,11 @@
 </div>
 
 <script>
+// ============================================================
+// अपना डिफ़ॉल्ट Google Apps Script Web App URL यहाँ पेस्ट कर सकते हैं
+// ============================================================
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxmNUpLz-0Xn4-6M5ijPx4YQFoP3NVPv98yurLj-I4yg9PQAWAyvT7rb2bSgcVYR8X4/exec';
+
 const DEFAULT_PERF_SLABS = [
     { min_bv: 1, pct: 10 }, { min_bv: 5000, pct: 12 }, { min_bv: 10000, pct: 14 },
     { min_bv: 20000, pct: 16.5 }, { min_bv: 40000, pct: 19 }, { min_bv: 70000, pct: 21.5 },
@@ -823,9 +841,43 @@ let qrCamStream = null;
 let qrScanTimer = null;
 
 document.getElementById('wMonthInp').value = new Date().toISOString().slice(0, 7);
-const savedUrl = localStorage.getItem('vm_gas_url') || '';
+
+// यदि लिंक में ?url=... भेजा गया है तो उसे अपने आप सेव करें
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('url')) {
+    localStorage.setItem('vm_gas_url', urlParams.get('url').trim());
+}
+
+const savedUrl = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
 document.getElementById('wGasUrlInp').value = savedUrl;
+document.getElementById('inAppGasUrlInp').value = savedUrl;
 if (!savedUrl) document.getElementById('wGasDetails').open = true;
+
+// ऐप के अंदर से ही URL बदलने और सेव करने का फंक्शन
+function saveCustomGasUrl(inputId) {
+    const newUrl = (document.getElementById(inputId).value || '').trim();
+    if (!newUrl || !newUrl.startsWith('http')) {
+        return alert('⚠️ कृपया सही Google Apps Script Web App URL (https://script.google.com/...) डालें!');
+    }
+    localStorage.setItem('vm_gas_url', newUrl);
+    document.getElementById('wGasUrlInp').value = newUrl;
+    document.getElementById('inAppGasUrlInp').value = newUrl;
+    alert('✅ नया Google Apps Script URL सफलतापूर्वक सेव हो गया है!');
+    if (LOGGED_ID) refreshWalletData();
+}
+
+// नया URL लगा हुआ शेयर करने योग्य GitHub लिंक कॉपी करना
+function copyShareLinkWithUrl() {
+    const curUrl = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
+    if (!curUrl) return alert('⚠️ पहले URL सेव करें!');
+    const basePage = window.location.origin + window.location.pathname;
+    const shareLink = `${basePage}?url=${encodeURIComponent(curUrl)}`;
+    navigator.clipboard.writeText(shareLink).then(() => {
+        alert('📋 शेयर लिंक कॉपी हो गया! इसे जिसे भी भेजेंगे उसके फोन में यह नया URL अपने आप सेट हो जाएगा।');
+    }).catch(() => {
+        prompt('इस लिंक को कॉपी करें:', shareLink);
+    });
+}
 
 function toggleWalletSidebar(open) {
     const drawer = document.getElementById('walletSidebarDrawer');
@@ -850,7 +902,6 @@ function openWalletTab(tab, btn, headerTitle) {
     document.getElementById('mainScrollBody').scrollTop = 0;
 }
 
-// होम स्क्रीन पर मासिक आय और वॉलेट पासबुक के 2 अलग-अलग सब-बटन
 function switchHomeSubTab(sub) {
     const isInc = (sub === 'income');
     document.getElementById('homeSubView_income').style.display   = isInc ? 'block' : 'none';
@@ -860,7 +911,6 @@ function switchHomeSubTab(sub) {
     document.getElementById('homeSubBtnPassbook').className = 'sub-tab-btn' + (!isInc ? ' active-teal' : '');
 }
 
-// बैंक निकासी और शॉपिंग वॉलेट Add Money के 2 अलग-अलग सब-बटन
 function switchFinanceSubTab(sub) {
     const isWd = (sub === 'withdraw');
     document.getElementById('subView_withdraw').style.display = isWd ? 'block' : 'none';
@@ -878,16 +928,17 @@ async function loginMemberWallet(e) {
 
     const mid  = document.getElementById('wMidInp').value.toUpperCase().trim();
     const pass = document.getElementById('wPassInp').value.trim();
-    const url  = document.getElementById('wGasUrlInp').value.trim();
+    const url  = document.getElementById('wGasUrlInp').value.trim() || localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
 
     if (!url) {
-        errBox.innerText = '⚠️ कृपया पहले Google Sheet API URL डालें!';
+        errBox.innerText = '⚠️ कृपया पहले Google Apps Script Web App URL डालें!';
         errBox.style.display = 'block';
         document.getElementById('wGasDetails').open = true;
         return;
     }
 
     localStorage.setItem('vm_gas_url', url);
+    document.getElementById('inAppGasUrlInp').value = url;
     document.getElementById('loaderBar').style.display = 'block';
 
     try {
@@ -1089,7 +1140,6 @@ function renderWalletDashboard() {
     const me = rep.map[LOGGED_ID];
     if (!me) return;
 
-    // 1. Update Top Header & Sidebar Profile Info
     document.getElementById('headerMemberMeta').innerText = `${me.full_name} (${me.member_id}) • ${me.pin}`;
     document.getElementById('sbMemberName').innerText = me.full_name;
     document.getElementById('sbMemberMeta').innerText = `${me.member_id} • ${me.pin}`;
@@ -1097,14 +1147,12 @@ function renderWalletDashboard() {
     document.getElementById('sbAvatarBox').innerHTML = avatarHtml;
     document.getElementById('setProfilePreview').innerHTML = avatarHtml;
 
-    // Pre-fill Forms
     document.getElementById('newMemSponsorDisp').value = `${me.member_id} (${me.full_name})`;
     document.getElementById('setMemIdDisp').value = `${me.member_id} (${me.full_name})`;
     document.getElementById('setUpiInp').value = me.upi_id || '';
     document.getElementById('setNewPinInp').value = me.wallet_pin || '';
     document.getElementById('setPhotoUrlHidden').value = me.photo_url || '';
 
-    // 2. Dual Wallets
     const commStr = HIDE_BAL ? '₹ ••••' : ('₹' + (me.wallet_balance || 0).toFixed(2));
     const shopStr = HIDE_BAL ? '₹ ••••' : ('₹' + (me.shopping_wallet || 0).toFixed(2));
     document.getElementById('qrAvailShopBal').innerText = '₹' + (me.shopping_wallet || 0).toFixed(2);
@@ -1133,13 +1181,11 @@ function renderWalletDashboard() {
         </div>
     `;
 
-    // 3. Direct Downlines List Box
     const myDirects = APP_STATE.members.filter(x => x.sponsor_id === me.member_id).slice().reverse();
     document.getElementById('myDirectMembersBody').innerHTML = myDirects.length === 0
         ? '<tr><td colspan="3" align="center" style="padding:12px; color:#94a3b8;">अभी तक आपने कोई डायरेक्ट मेंबर नहीं जोड़ा है।</td></tr>'
         : myDirects.map(d => `<tr><td><b style="color:#ff9900;">${d.member_id}</b></td><td><b>${d.full_name}</b></td><td><small>${d.mobile}</small></td></tr>`).join('');
 
-    // 4. 3,50,000 GBV Royalty Goal Progress Bar
     const targetBv = 350000;
     const pctDone = Math.min(100, Math.round((me.gbv / targetBv) * 100));
     const remBv = Math.max(0, targetBv - me.gbv);
@@ -1149,7 +1195,6 @@ function renderWalletDashboard() {
         ? `रॉयल्टी स्लैब (32% / Royalty) तक पहुंचने के लिए ${remBv.toLocaleString('en-IN')} GBV और आवश्यक`
         : '🎉 बधाई हो! आपने 3,50,000 GBV का रॉयल्टी स्लैब लक्ष्य पार कर लिया है!';
 
-    // 5. BV & Income Breakdown
     document.getElementById('wMonthClosedBanner').innerHTML = rep.isMonthClosed
         ? `<div class="closed-status-pill">✅ माह ${month} की क्लोजिंग पूर्ण — आय कमीशन वॉलेट में जमा हो चुकी है</div>`
         : '';
@@ -1171,7 +1216,6 @@ function renderWalletDashboard() {
         <div class="inc-net-box"><span>${netLabel}</span><span>₹${me.net.toFixed(2)}</span></div>
     `;
 
-    // 6. Passbook
     const myLedger = (APP_STATE.wallet_ledger || []).filter(x => x.member_id === me.member_id).slice().reverse();
     document.getElementById('wPassbookBody').innerHTML = myLedger.length === 0
         ? '<tr><td colspan="4" align="center" style="padding:14px; color:#94a3b8;">कोई ट्रांजैक्शन नहीं मिला</td></tr>'
@@ -1186,7 +1230,6 @@ function renderWalletDashboard() {
             </tr>`;
         }).join('');
 
-    // 7. Withdrawals & Balance Requests
     document.getElementById('wdAvailBal').innerText = '₹' + (me.wallet_balance || 0).toFixed(2);
     if (me.upi_id && !document.getElementById('wdUpiInp').value) document.getElementById('wdUpiInp').value = me.upi_id;
 
@@ -1210,7 +1253,6 @@ function renderWalletDashboard() {
             <td style="color:${r.status==='Approved'?'#4ade80':(r.status==='Rejected'?'#f87171':'#fbbf24')}; font-weight:bold;">${r.status}</td>
         </tr>`).join('');
 
-    // 8. Interactive Generation Tree
     const node = rep.map[TREE_VIEW_ID] || me;
     const kids = rep.children[node.member_id] || [];
     document.getElementById('wTreeContainer').innerHTML = `
@@ -1248,7 +1290,6 @@ function renderWalletDashboard() {
         </div>
     `;
 
-    // 9. Purchase Bills
     const myBills = (APP_STATE.orders || []).filter(o => o.member_id === me.member_id).slice().reverse();
     document.getElementById('wMyBillsBody').innerHTML = myBills.length === 0
         ? '<tr><td colspan="4" align="center" style="padding:12px; color:#94a3b8;">कोई खरीदारी बिल नहीं मिला</td></tr>'
@@ -1260,11 +1301,8 @@ function renderWalletDashboard() {
         </tr>`).join('');
 }
 
-// ============================================================
-// ADD NEW DOWNLINE MEMBER FROM WALLET
-// ============================================================
 async function registerNewDownlineMember() {
-    const url  = localStorage.getItem('vm_gas_url');
+    const url  = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const name = document.getElementById('newMemNameInp').value.trim();
     const mob  = document.getElementById('newMemMobInp').value.trim();
     const pass = document.getElementById('newMemPassInp').value.trim();
@@ -1311,9 +1349,6 @@ async function registerNewDownlineMember() {
     finally { document.getElementById('loaderBar').style.display = 'none'; }
 }
 
-// ============================================================
-// DIGITAL ID CARD & QR SCANNER + P2P SHOPPING WALLET PAY
-// ============================================================
 function openDigitalIdModal() {
     const me = APP_STATE.members.find(m => m.member_id === LOGGED_ID);
     if (!me) return;
@@ -1392,7 +1427,7 @@ function decodeQrFromGallery(input) {
 }
 
 async function submitQrWalletPayment() {
-    const url  = localStorage.getItem('vm_gas_url');
+    const url  = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const toId = document.getElementById('qrToIdInp').value.toUpperCase().trim();
     const amt  = Number(document.getElementById('qrPayAmtInp').value) || 0;
     const note = document.getElementById('qrPayNoteInp').value.trim();
@@ -1419,7 +1454,7 @@ async function submitQrWalletPayment() {
 }
 
 async function submitBalanceRequest() {
-    const url  = localStorage.getItem('vm_gas_url');
+    const url  = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const amt  = Number(document.getElementById('reqBalAmtInp').value) || 0;
     const mode = document.getElementById('reqBalModeInp').value;
     const utr  = document.getElementById('reqBalUtrInp').value.trim();
@@ -1444,7 +1479,7 @@ async function submitBalanceRequest() {
 }
 
 async function transferToShoppingWallet() {
-    const url = localStorage.getItem('vm_gas_url');
+    const url = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const amt = Number(document.getElementById('trShopAmtInp').value) || 0;
     const pin = document.getElementById('trShopPinInp').value.trim();
     if (amt <= 0 || !pin) return alert('⚠️ कृपया ट्रांसफर राशि और 4-अंकीय Wallet PIN डालें!');
@@ -1468,7 +1503,7 @@ async function transferToShoppingWallet() {
 }
 
 async function submitWithdrawal() {
-    const url = localStorage.getItem('vm_gas_url');
+    const url = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const amt = Number(document.getElementById('wdAmtInp').value) || 0;
     const upi = document.getElementById('wdUpiInp').value.trim();
     const pin = document.getElementById('wdPinInp').value.trim();
@@ -1495,7 +1530,7 @@ async function submitWithdrawal() {
 function uploadMemberPhoto(input) {
     const file = input.files[0];
     if (!file) return;
-    const url = localStorage.getItem('vm_gas_url');
+    const url = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const msgEl = document.getElementById('photoUploadMsg');
     msgEl.innerText = '⏳ फोटो अपलोड हो रही है...';
 
@@ -1522,7 +1557,7 @@ function uploadMemberPhoto(input) {
 }
 
 async function saveMemberSettings() {
-    const url = localStorage.getItem('vm_gas_url');
+    const url = localStorage.getItem('vm_gas_url') || DEFAULT_GAS_URL;
     const oldPass = document.getElementById('setOldPassInp').value.trim();
     const newPass = document.getElementById('setNewPassInp').value.trim();
     const newPin  = document.getElementById('setNewPinInp').value.trim();
