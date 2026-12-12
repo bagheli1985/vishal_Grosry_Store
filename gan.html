@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>विशाल मार्ट — क्लाउड POS एवं जनरेशन नेटवर्क</title>
+    <title>विशाल मार्ट — RCM-स्टाइल जनरेशन प्लान एवं क्लाउड POS</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: #f1f5f9; color: #0f172a; }
+        body { background: #f1f5f9; color: #0f172a; padding-bottom: 50px; }
 
-        .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; }
+        .topbar { background: linear-gradient(90deg, #0f172a, #1e293b); color: white; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
         .topbar h2 { font-size: 16px; color: #ff9900; }
         .nav-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
         .nav-btn { border: none; padding: 6px 11px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; color: white; background: rgba(255,255,255,0.12); }
         .nav-btn.active { background: #ff9900; color: #111; }
 
-        .container { max-width: 1360px; margin: 16px auto; padding: 0 14px 40px; }
+        .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
         .page { display: none; }
         .page.active { display: block; }
 
@@ -22,20 +22,23 @@
         .panel h3 { font-size: 15.5px; border-bottom: 2px solid #f1f5f9; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
 
         .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
-        @media(max-width: 880px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+        .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media(max-width: 880px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; } }
 
         .kpi { background: white; padding: 13px; border-radius: 9px; box-shadow: 0 1px 5px rgba(0,0,0,0.06); border-top: 4px solid #2563eb; }
         .kpi small { font-size: 11px; color: #64748b; font-weight: bold; display: block; }
         .kpi b { font-size: 19px; color: #0f172a; }
 
         label { display: block; font-size: 12px; font-weight: bold; margin-top: 8px; color: #334155; }
-        input, select { width: 100%; padding: 8px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
+        input, select { width: 100%; padding: 7.5px 10px; margin-top: 4px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 13.5px; }
         .btn { padding: 7px 13px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: white; }
 
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         th { background: #1e293b; color: white; padding: 8px; text-align: left; }
-        td { padding: 8px; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; }
+        td input { margin-top: 0; padding: 5px 7px; font-weight: bold; }
 
         /* Hero Generation Tree Cards */
         .hero-box { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 18px; border-radius: 12px; }
@@ -56,7 +59,7 @@
 <div class="loader-bar" id="loaderBar"></div>
 
 <div class="topbar">
-    <h2 id="navShopTitle">🏢 विशाल मार्ट — Google Sheets Cloud</h2>
+    <h2 id="navShopTitle">🏢 विशाल मार्ट — RCM-स्टाइल जनरेशन व POS</h2>
     <div class="nav-tabs">
         <button class="nav-btn active" onclick="showPage('hub', this)">🏠 हब</button>
         <button class="nav-btn" onclick="showPage('pos', this)">🛒 POS बिलिंग</button>
@@ -64,7 +67,7 @@
         <button class="nav-btn" onclick="showPage('tree', this)">🌳 जनरेशन ट्री व आय</button>
         <button class="nav-btn" onclick="showPage('members', this)">👥 मेंबर डेटाबेस</button>
         <button class="nav-btn" onclick="showPage('stock', this)">📦 स्टॉक</button>
-        <button class="nav-btn" onclick="showPage('settings', this)">⚙️ सेटिंग्स</button>
+        <button class="nav-btn" onclick="showPage('settings', this)">⚙️ RCM प्लान सेटिंग्स</button>
     </div>
 </div>
 
@@ -174,7 +177,7 @@
             </div>
 
             <div class="panel" style="margin-bottom:0;">
-                <h3>💰 मासिक आय विवरण (Self + 1st Gen Diff + Other Legs Royalty + CTO)</h3>
+                <h3>💰 मासिक आय विवरण (RCM-स्टाइल जनरेशन)</h3>
                 <div class="inc-row"><span>PERFORMANCE (Self + 1st Gen Diff)</span><b id="trDiffInc">₹0.00</b></div>
                 <div class="inc-row"><span>ROYALTY (Other Legs + Self BV पर)</span><b id="trRoyInc">₹0.00</b></div>
                 <div class="inc-row"><span>TECHNICAL BONUS</span><b id="trTechInc">₹0.00</b></div>
@@ -247,45 +250,125 @@
         </div>
     </div>
 
-    <!-- 7. SETTINGS -->
+    <!-- 7. FULL RCM-STYLE SETTINGS PANEL -->
     <div id="page_settings" class="page">
-        <div class="panel">
-            <h3>⚙️ मास्टर कंट्रोल एवं कंपनी टर्नओवर (CTO) पूल सेटिंग्स</h3>
-            <div class="grid-2">
+        <!-- A) दुकान व सामान्य नियम -->
+        <div class="panel" style="border-top: 4px solid #2563eb;">
+            <h3>🏪 सामान्य दुकान एवं TDS नियम</h3>
+            <div class="grid-3">
+                <div><label>दुकान / कंपनी का नाम:</label><input type="text" id="setShopName"></div>
+                <div><label>TDS कटौती (%):</label><input type="number" step="0.1" id="setTdsPct"></div>
+                <div><label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label><input type="number" step="1" id="setMinSelfBv"></div>
+            </div>
+        </div>
+
+        <!-- B) कंपनी टर्नओवर बोनस पूल (CTO Pool for 200/300+ Self BV Buyers) -->
+        <div class="panel" style="border-top: 4px solid #0d9488; background: #f0fdfa;">
+            <h3>🎁 कंपनी टर्नओवर बोनस पूल (200 / 300+ Self BV ग्राहकों हेतु)</h3>
+            <div class="grid-3">
                 <div>
-                    <label>दुकान का नाम:</label><input type="text" id="setShopName">
-                    <label>TDS कटौती (%):</label><input type="number" id="setTdsPct">
-                    <label>टीम डिफरेंस हेतु न्यूनतम Self BV (0 = सबके लिए):</label><input type="number" id="setMinSelfBv">
+                    <label>CTO पूल स्टेटस:</label>
+                    <select id="setCtoEn">
+                        <option value="1">✅ चालू (Enabled)</option>
+                        <option value="0">❌ बंद (Disabled)</option>
+                    </select>
                 </div>
                 <div>
-                    <label>कंपनी टर्नओवर पूल (CTO) चालू रखें (1 = हाँ, 0 = नहीं):</label><input type="number" id="setCtoEn" min="0" max="1">
-                    <label>CTO पूल हेतु न्यूनतम Self BV (उदा. 200 या 300):</label><input type="number" id="setCtoMinBv">
-                    <label>कंपनी टर्नओवर का कितना % बांटना है:</label><input type="number" id="setCtoPct">
+                    <label>न्यूनतम मासिक Self BV (उदा. 200 या 300):</label>
+                    <input type="number" step="1" id="setCtoMinBv">
+                </div>
+                <div>
+                    <label>कंपनी टर्नओवर का कितना % बांटना है:</label>
+                    <input type="number" step="0.25" id="setCtoPct">
                 </div>
             </div>
-            <button class="btn" style="background:#16a34a; padding:11px 24px; margin-top:14px; font-size:14px;" onclick="saveSettingsToSheet()">💾 सभी सेटिंग्स Google Sheet में सेव करें</button>
+        </div>
+
+        <!-- C) 32% Performance + 8% Royalty + 5% Technical Slabs Editor -->
+        <div class="grid-2-eq">
+            <!-- 1. Performance Slabs (10% to 32%) -->
+            <div class="panel" style="border-top: 4px solid #16a34a;">
+                <h3>
+                    <span>📊 1. परफॉरमेंस बोनस स्लैब (10% से 32%)</span>
+                    <button type="button" class="btn" style="background:#16a34a; padding:4px 9px;" onclick="addPerfSlabRow()">+ स्लैब जोड़ें</button>
+                </h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>न्यूनतम ग्रुप BV (Min GBV)</th>
+                            <th>कमीशन प्रतिशत (%)</th>
+                            <th style="width:45px;">×</th>
+                        </tr>
+                    </thead>
+                    <tbody id="perfSlabsBody"></tbody>
+                </table>
+            </div>
+
+            <!-- 2. Royalty (3%–8%) & 3. Technical (1%–5%) -->
+            <div>
+                <div class="panel" style="border-top: 4px solid #eab308;">
+                    <h3>
+                        <span>👑 2. रॉयल्टी स्लैब (Other Legs + Self BV पर 3%–8%)</span>
+                        <button type="button" class="btn" style="background:#ca8a04; padding:4px 9px;" onclick="addRoyaltySlabRow()">+ रैंक जोड़ें</button>
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>पिन नाम</th>
+                                <th>Main Leg BV</th>
+                                <th>Other Legs BV</th>
+                                <th style="width:75px;">रॉयल्टी %</th>
+                                <th style="width:40px;">×</th>
+                            </tr>
+                        </thead>
+                        <tbody id="roySlabsBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="panel" style="border-top: 4px solid #7c3aed;">
+                    <h3>
+                        <span>🚀 3. टेक्निकल बोनस स्लैब (1% से 5%)</span>
+                        <button type="button" class="btn" style="background:#7c3aed; padding:4px 9px;" onclick="addTechSlabRow()">+ रैंक जोड़ें</button>
+                    </h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>पिन नाम</th>
+                                <th>दोनों लेग में BV (Each Leg)</th>
+                                <th style="width:80px;">टेक्निकल %</th>
+                                <th style="width:40px;">×</th>
+                            </tr>
+                        </thead>
+                        <tbody id="techSlabsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:10px;">
+            <button class="btn" style="background:#16a34a; padding:13px 32px; font-size:15px;" onclick="saveSettingsToSheet()">💾 सभी RCM प्लान सेटिंग्स Google Sheet में सेव करें</button>
         </div>
     </div>
 
 </div>
 
 <script>
-const PERF_SLABS = [
-    { min: 1, pct: 10 }, { min: 5000, pct: 12 }, { min: 10000, pct: 14 },
-    { min: 20000, pct: 16.5 }, { min: 40000, pct: 19 }, { min: 70000, pct: 21.5 },
-    { min: 115000, pct: 24 }, { min: 170000, pct: 26.5 }, { min: 260000, pct: 29 },
-    { min: 350000, pct: 32 }
+const DEFAULT_PERF_SLABS = [
+    { min_bv: 1, pct: 10 }, { min_bv: 5000, pct: 12 }, { min_bv: 10000, pct: 14 },
+    { min_bv: 20000, pct: 16.5 }, { min_bv: 40000, pct: 19 }, { min_bv: 70000, pct: 21.5 },
+    { min_bv: 115000, pct: 24 }, { min_bv: 170000, pct: 26.5 }, { min_bv: 260000, pct: 29 },
+    { min_bv: 350000, pct: 32 }
 ];
-const ROYALTY_SLABS = [
-    { pin: 'Gold', main: 350000, other: 115000, pct: 3 },
-    { pin: 'Star Gold', main: 350000, other: 170000, pct: 4.5 },
-    { pin: 'Platinum', main: 350000, other: 260000, pct: 6 },
-    { pin: 'Star Platinum', main: 350000, other: 350000, pct: 8 }
+const DEFAULT_ROYALTY_SLABS = [
+    { pin: 'Gold', main_bv: 350000, other_bv: 115000, pct: 3 },
+    { pin: 'Star Gold', main_bv: 350000, other_bv: 170000, pct: 4.5 },
+    { pin: 'Platinum', main_bv: 350000, other_bv: 260000, pct: 6 },
+    { pin: 'Star Platinum', main_bv: 350000, other_bv: 350000, pct: 8 }
 ];
-const TECH_SLABS = [
-    { pin: 'Pearl', each: 500000, pct: 1 }, { pin: 'Star Pearl', each: 1000000, pct: 1.75 },
-    { pin: 'Emerald', each: 2200000, pct: 2.5 }, { pin: 'Star Emerald', each: 4800000, pct: 3.25 },
-    { pin: 'Ruby', each: 10000000, pct: 4 }, { pin: 'Star Ruby', each: 20000000, pct: 5 }
+const DEFAULT_TECH_SLABS = [
+    { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
+    { pin: 'Emerald', each_leg_bv: 2200000, pct: 2.5 }, { pin: 'Star Emerald', each_leg_bv: 4800000, pct: 3.25 },
+    { pin: 'Ruby', each_leg_bv: 10000000, pct: 4 }, { pin: 'Star Ruby', each_leg_bv: 20000000, pct: 5 }
 ];
 
 let APP_STATE = { settings: {}, members: [], products: [], orders: [] };
@@ -321,6 +404,7 @@ async function callGasApi(payload) {
         if (data.state) {
             APP_STATE = data.state;
             renderAllUI();
+            if (payload.action === 'save_settings') alert('✅ सभी RCM प्लान सेटिंग्स Google Sheet में सेव हो गई हैं!');
         } else if (data.settings) {
             APP_STATE = data;
             renderAllUI();
@@ -332,15 +416,57 @@ async function callGasApi(payload) {
     }
 }
 
+function parseJsonSafe(str, fallback) {
+    if (!str) return fallback;
+    try {
+        const p = (typeof str === 'string') ? JSON.parse(str) : str;
+        return Array.isArray(p) && p.length > 0 ? p : fallback;
+    } catch (e) {
+        return fallback;
+    }
+}
+
 function renderAllUI() {
     const s = APP_STATE.settings || {};
-    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट');
-    document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट';
-    document.getElementById('setTdsPct').value = s.tds_pct || 5;
-    document.getElementById('setMinSelfBv').value = s.gen_min_self_bv || 0;
-    document.getElementById('setCtoEn').value = s.enable_cto_pool || 1;
-    document.getElementById('setCtoMinBv').value = s.cto_min_self_bv || 200;
-    document.getElementById('setCtoPct').value = s.cto_pool_pct || 5;
+    document.getElementById('navShopTitle').innerText = '🏢 ' + (s.shop_name || 'विशाल मार्ट') + ' — RCM प्लान';
+    document.getElementById('setShopName').value = s.shop_name || 'विशाल मार्ट एवं वेलनेस सेंटर';
+    document.getElementById('setTdsPct').value = s.tds_pct ?? 5;
+    document.getElementById('setMinSelfBv').value = s.gen_min_self_bv ?? 0;
+    document.getElementById('setCtoEn').value = String(s.enable_cto_pool ?? '1');
+    document.getElementById('setCtoMinBv').value = s.cto_min_self_bv ?? 200;
+    document.getElementById('setCtoPct').value = s.cto_pool_pct ?? 5;
+
+    // स्लैब टेबल्स रेंडर करें
+    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS);
+    const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    document.getElementById('perfSlabsBody').innerHTML = perfSlabs.map(r => `
+        <tr>
+            <td><input type="number" class="p-min" value="${r.min_bv}"></td>
+            <td><input type="number" step="0.25" class="p-pct" value="${r.pct}"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+    `).join('');
+
+    document.getElementById('roySlabsBody').innerHTML = roySlabs.map(r => `
+        <tr>
+            <td><input type="text" class="r-pin" value="${r.pin}"></td>
+            <td><input type="number" class="r-main" value="${r.main_bv}"></td>
+            <td><input type="number" class="r-other" value="${r.other_bv}"></td>
+            <td><input type="number" step="0.25" class="r-pct" value="${r.pct}"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+    `).join('');
+
+    document.getElementById('techSlabsBody').innerHTML = techSlabs.map(r => `
+        <tr>
+            <td><input type="text" class="t-pin" value="${r.pin}"></td>
+            <td><input type="number" class="t-each" value="${r.each_leg_bv}"></td>
+            <td><input type="number" step="0.25" class="t-pct" value="${r.pct}"></td>
+            <td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td>
+        </tr>
+    `).join('');
 
     let totSales = 0, totBv = 0, totDue = 0;
     APP_STATE.orders.forEach(o => { totSales += o.total_dp; totBv += o.total_bv; totDue += o.due_amount; });
@@ -349,7 +475,6 @@ function renderAllUI() {
     document.getElementById('kpiMembers').innerText = APP_STATE.members.length;
     document.getElementById('kpiDue').innerText = '₹' + totDue.toFixed(0);
 
-    // POS Products
     document.getElementById('posProductList').innerHTML = APP_STATE.products.map(p => `
         <div style="border:1px solid #cbd5e1; padding:10px; border-radius:8px; background:#f8fafc;">
             <b>${p.name}</b><br>
@@ -358,7 +483,6 @@ function renderAllUI() {
         </div>
     `).join('');
 
-    // Daybook Orders (Edit & Delete)
     document.getElementById('daybookBody').innerHTML = APP_STATE.orders.slice().reverse().map(o => `
         <tr>
             <td><b>${o.order_no}</b></td>
@@ -376,7 +500,6 @@ function renderAllUI() {
         </tr>
     `).join('');
 
-    // Members Table
     document.getElementById('membersTableBody').innerHTML = APP_STATE.members.map(m => `
         <tr>
             <td><b>${m.member_id}</b></td>
@@ -387,7 +510,6 @@ function renderAllUI() {
         </tr>
     `).join('');
 
-    // Stock Table
     document.getElementById('stockTableBody').innerHTML = APP_STATE.products.map(p => `
         <tr>
             <td>${p.id}</td><td><b>${p.name}</b></td><td>₹${p.dp}</td><td>${p.bv}</td><td><b>${p.stock}</b></td>
@@ -398,10 +520,26 @@ function renderAllUI() {
     renderGenerationTree();
 }
 
-function getSlabPct(bv) {
+function addPerfSlabRow() {
+    document.getElementById('perfSlabsBody').insertAdjacentHTML('beforeend', `
+        <tr><td><input type="number" class="p-min" value="500000"></td><td><input type="number" step="0.25" class="p-pct" value="32"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
+    `);
+}
+function addRoyaltySlabRow() {
+    document.getElementById('roySlabsBody').insertAdjacentHTML('beforeend', `
+        <tr><td><input type="text" class="r-pin" value="Diamond"></td><td><input type="number" class="r-main" value="350000"></td><td><input type="number" class="r-other" value="350000"></td><td><input type="number" step="0.25" class="r-pct" value="8"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
+    `);
+}
+function addTechSlabRow() {
+    document.getElementById('techSlabsBody').insertAdjacentHTML('beforeend', `
+        <tr><td><input type="text" class="t-pin" value="Diamond"></td><td><input type="number" class="t-each" value="50000000"></td><td><input type="number" step="0.25" class="t-pct" value="5"></td><td><button type="button" class="btn" style="background:#dc2626; padding:4px 8px;" onclick="this.closest('tr').remove()">×</button></td></tr>
+    `);
+}
+
+function getSlabPct(bv, slabs) {
     if (bv <= 0) return 0;
     let pct = 10;
-    PERF_SLABS.forEach(s => { if (bv >= s.min) pct = s.pct; });
+    slabs.forEach(s => { if (bv >= Number(s.min_bv)) pct = Number(s.pct); });
     return pct;
 }
 
@@ -409,17 +547,22 @@ function renderGenerationTree() {
     const month = document.getElementById('treeMonthInp').value;
     const rootId = (document.getElementById('treeRootInp').value || 'MLM1001').toUpperCase().trim();
     const s = APP_STATE.settings || {};
-    const tdsPct = Number(s.tds_pct || 5);
-    const minSelfReq = Number(s.gen_min_self_bv || 0);
-    const ctoEn = String(s.enable_cto_pool || '1') === '1';
-    const ctoMinBv = Number(s.cto_min_self_bv || 200);
-    const ctoPct = Number(s.cto_pool_pct || 5);
+
+    const perfSlabs = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
+    const roySlabs  = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const techSlabs = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    const tdsPct = Number(s.tds_pct ?? 5);
+    const minSelfReq = Number(s.gen_min_self_bv ?? 0);
+    const ctoEn = String(s.enable_cto_pool ?? '1') === '1';
+    const ctoMinBv = Number(s.cto_min_self_bv ?? 200);
+    const ctoPct = Number(s.cto_pool_pct ?? 5);
 
     const map = {};
     const children = {};
     APP_STATE.members.forEach(m => {
         map[m.member_id] = { ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0 };
-        if (m.sponsor_id && m.sponsor_id !== 'ROOT' && map[m.sponsor_id]) {
+        if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
             if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
             children[m.sponsor_id].push(m.member_id);
         }
@@ -433,26 +576,30 @@ function renderGenerationTree() {
         }
     });
 
+    const visited = {};
     function calcNode(id) {
+        if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
+        visited[id] = true;
         let dl = 0, cnt = 0, legs = [];
         (children[id] || []).forEach(cid => {
-            const res = calcNode(cid);
-            dl += res.gbv;
-            cnt += (1 + res.cnt);
-            legs.push(res.gbv);
+            if (map[cid]) {
+                const res = calcNode(cid);
+                dl += res.gbv;
+                cnt += (1 + res.cnt);
+                legs.push(res.gbv);
+            }
         });
         legs.sort((a, b) => b - a);
         const m = map[id];
         m.dlbv = dl;
         m.gbv = m.sbv + dl;
         m.team = cnt;
-        m.pct = getSlabPct(m.gbv);
+        m.pct = getSlabPct(m.gbv, perfSlabs);
         m.mainLeg = legs[0] || 0;
         m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
         return { gbv: m.gbv, cnt };
     }
-    Object.keys(map).forEach(id => { if (map[id].sponsor_id === 'ROOT') calcNode(id); });
-    Object.keys(map).forEach(id => { if (map[id].gbv === 0 && map[id].sbv > 0) calcNode(id); });
+    Object.keys(map).forEach(id => calcNode(id));
 
     const ctoQuals = ctoEn ? Object.keys(map).filter(id => map[id].sbv >= ctoMinBv) : [];
     const ctoPerHead = (ctoQuals.length > 0 && ctoPct > 0) ? ((totalMonthBv * ctoPct / 100) / ctoQuals.length) : 0;
@@ -464,20 +611,21 @@ function renderGenerationTree() {
     let diffInc = 0;
     (children[leader.member_id] || []).forEach(cid => {
         const c = map[cid];
+        if (!c) return;
         const dp = Math.max(0, leader.pct - c.pct);
         if (leader.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
     });
     const perfTotal = selfInc + diffInc;
 
     let royPct = 0, pin = leader.pct + '% Slab';
-    ROYALTY_SLABS.forEach(r => {
-        if (leader.mainLeg >= r.main && leader.otherLeg >= r.other) { royPct = r.pct; pin = r.pin; }
+    roySlabs.forEach(r => {
+        if (leader.mainLeg >= Number(r.main_bv) && leader.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
     });
     const royInc = (leader.otherLeg * royPct) / 100;
 
     let techPct = 0;
-    TECH_SLABS.forEach(t => {
-        if (leader.mainLeg >= t.each && leader.otherLeg >= t.each) { techPct = t.pct; pin = t.pin; }
+    techSlabs.forEach(t => {
+        if (leader.mainLeg >= Number(t.each_leg_bv) && leader.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
     });
     const techInc = (leader.gbv * techPct) / 100;
     const ctoInc = ctoQuals.includes(leader.member_id) ? ctoPerHead : 0;
@@ -506,12 +654,13 @@ function renderGenerationTree() {
         ? '<p style="color:#64748b;">कोई डाउनलाइन नहीं जुड़ी है।</p>'
         : kids.map(cid => {
             const c = map[cid];
+            if (!c) return '';
             return `<div class="dl-card">
                 <div><b>${c.member_id}</b> - ${c.full_name} <small>(टीम: ${c.team})</small></div>
                 <div style="display:flex; gap:10px; align-items:center;">
-                    <span>SBV: <b>${c.sbv}</b></span>
+                    <span>Self BV: <b>${c.sbv}</b></span>
                     <span>%: <b>${c.pct}%</b></span>
-                    <span>GBV: <b>${c.gbv}</b></span>
+                    <span>Total GBV: <b>${c.gbv}</b></span>
                     <button class="btn" style="background:#2563eb;" onclick="document.getElementById('treeRootInp').value='${c.member_id}';renderGenerationTree();">आय देखें →</button>
                 </div>
             </div>`;
@@ -634,6 +783,38 @@ function saveProductToSheet() {
 }
 
 function saveSettingsToSheet() {
+    const perfArr = [];
+    document.querySelectorAll('#perfSlabsBody tr').forEach(tr => {
+        const bv = Number(tr.querySelector('.p-min').value);
+        const pc = Number(tr.querySelector('.p-pct').value);
+        if (bv > 0 && pc > 0) perfArr.push({ min_bv: bv, pct: pc });
+    });
+
+    const royArr = [];
+    document.querySelectorAll('#roySlabsBody tr').forEach(tr => {
+        const pin = tr.querySelector('.r-pin').value.trim();
+        if (pin) {
+            royArr.push({
+                pin,
+                main_bv: Number(tr.querySelector('.r-main').value),
+                other_bv: Number(tr.querySelector('.r-other').value),
+                pct: Number(tr.querySelector('.r-pct').value)
+            });
+        }
+    });
+
+    const techArr = [];
+    document.querySelectorAll('#techSlabsBody tr').forEach(tr => {
+        const pin = tr.querySelector('.t-pin').value.trim();
+        if (pin) {
+            techArr.push({
+                pin,
+                each_leg_bv: Number(tr.querySelector('.t-each').value),
+                pct: Number(tr.querySelector('.t-pct').value)
+            });
+        }
+    });
+
     callGasApi({
         action: 'save_settings',
         settings: {
@@ -642,7 +823,10 @@ function saveSettingsToSheet() {
             gen_min_self_bv: document.getElementById('setMinSelfBv').value,
             enable_cto_pool: document.getElementById('setCtoEn').value,
             cto_min_self_bv: document.getElementById('setCtoMinBv').value,
-            cto_pool_pct: document.getElementById('setCtoPct').value
+            cto_pool_pct: document.getElementById('setCtoPct').value,
+            gen_perf_slabs_json: JSON.stringify(perfArr),
+            gen_royalty_slabs_json: JSON.stringify(royArr),
+            gen_tech_slabs_json: JSON.stringify(techArr)
         }
     });
 }
