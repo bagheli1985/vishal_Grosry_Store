@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>विशाल मार्ट — स्मार्ट वॉलेट (मासिक आय व पासबुक अलग बटन)</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: #050811;
+            color: #f8fafc;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* 9:16 फिक्स्ड मोबाइल ऐप कंटेनर */
+        .mobile-frame-916 {
+            width: 100%;
+            max-width: 430px;
+            height: 100vh;
+            background: #0b1120;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 0 45px rgba(0, 0, 0, 0.85);
+            border-left: 1px solid #1e293b;
+            border-right: 1px solid #1e293b;
+            overflow: hidden;
+        }
+
+        .loader-bar { position: absolute; top: 0; left: 0; width: 100%; height: 3.5px; background: #ff9900; display: none; z-index: 9999; }
+
+        /* Login Screen */
+        .login-wrap {
+            height: 100%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px 18px;
+            background: radial-gradient(circle at top right, #1e3a8a, #0b1120 68%);
+        }
+        .login-box {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-top: 5px solid #ff9900;
+            border-radius: 18px;
+            padding: 22px 18px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+        }
+        .login-box h2 { text-align: center; color: #ff9900; font-size: 19px; margin-bottom: 4px; }
+        .login-box p.sub { text-align: center; color: #94a3b8; font-size: 12px; margin-bottom: 14px; }
+        .err-msg { background: #7f1d1d; color: #fecaca; border: 1px solid #ef4444; padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; margin-bottom: 10px; display: none; }
+
+        label { display: block; font-size: 11.5px; font-weight: bold; color: #cbd5e1; margin-top: 9px; }
+        input, select {
+            width: 100%;
+            padding: 9px 11px;
+            margin-top: 4px;
+            border-radius: 9px;
+            border: 1.5px solid #475569;
+            background: #0f172a;
+            color: #ffffff;
+            font-size: 13.5px;
+        }
+        input:focus { outline: none; border-color: #ff9900; }
+
+        .btn { padding: 9px 13px; border: none; border-radius: 9px; font-weight: bold; cursor: pointer; font-size: 12.5px; color: #ffffff; transition: 0.15s; }
+        .btn-gold { background: linear-gradient(135deg, #ff9900, #f59e0b); color: #0f172a; width: 100%; padding: 11px; margin-top: 14px; font-size: 14px; border-radius: 11px; }
+        .btn-teal { background: linear-gradient(135deg, #0d9488, #0f766e); color: #ffffff; width: 100%; padding: 11px; margin-top: 12px; font-size: 13.5px; border-radius: 11px; }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #ffffff; width: 100%; padding: 11px; margin-top: 12px; font-size: 13.5px; border-radius: 11px; }
+
+        /* ============================================================ */
+        /* FIXED TOP HEADER + SLIDE-OUT LEFT SIDEBAR */
+        /* ============================================================ */
+        #walletAppShell { display: none; flex-direction: column; height: 100%; overflow: hidden; position: relative; }
+
+        .fixed-header {
+            flex-shrink: 0;
+            background: linear-gradient(90deg, #0f172a, #1e293b);
+            border-bottom: 1.5px solid #334155;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+        }
+        .fh-left { display: flex; align-items: center; gap: 9px; }
+        .menu-ham-btn {
+            background: #ff9900;
+            color: #0f172a;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            font-size: 19px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .fh-title h4 { font-size: 13.5px; color: #ffffff; line-height: 1.2; }
+        .fh-title small { font-size: 10.5px; color: #ff9900; font-weight: bold; }
+        .fh-actions { display: flex; gap: 5px; }
+        .mini-btn { background: #1e293b; border: 1px solid #475569; color: #e2e8f0; padding: 6px 8px; border-radius: 8px; font-size: 11.5px; font-weight: bold; cursor: pointer; }
+
+        /* Slide-Out Mobile Sidebar Drawer */
+        .wallet-sb-backdrop {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.72);
+            z-index: 140;
+            backdrop-filter: blur(2px);
+        }
+        .wallet-sidebar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 265px;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            border-right: 1.5px solid #334155;
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-105%);
+            transition: transform 0.25s ease;
+            box-shadow: 8px 0 30px rgba(0, 0, 0, 0.7);
+        }
+        .wallet-sidebar.open { transform: translateX(0); }
+
+        .wsb-profile-head {
+            padding: 16px 14px;
+            background: #0b1120;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .wsb-user-box { display: flex; align-items: center; gap: 10px; }
+        .wsb-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #ff9900;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #ff9900;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .wsb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .wsb-uinfo h4 { font-size: 13.5px; color: #ffffff; }
+        .wsb-uinfo small { font-size: 11px; color: #4ade80; font-weight: bold; display: block; }
+        .wsb-close-btn { background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
+
+        .wsb-menu-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 10px 14px;
+        }
+        .wsb-cat-lbl {
+            font-size: 9.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #64748b;
+            padding: 8px 8px 4px;
+        }
+        .wsb-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 11px;
+            margin-bottom: 4px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.15s;
+        }
+        .wsb-btn span.ico { font-size: 17px; width: 22px; text-align: center; }
+        .wsb-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .wsb-btn.active {
+            background: linear-gradient(90deg, #ff9900, #f59e0b);
+            color: #0f172a;
+            font-weight: 800;
+        }
+
+        .wsb-footer {
+            padding: 12px;
+            background: #0b1120;
+            border-top: 1px solid #334155;
+        }
+        .wsb-logout {
+            width: 100%;
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 10px;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* Scrollable Middle Area */
+        .scrollable-content { flex: 1; overflow-y: auto; padding: 12px 12px 26px; }
+        .tab-view { display: none; }
+        .tab-view.active { display: block; }
+
+        /* Dual Wallet Cards */
+        .dual-wallet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 11px; }
+        .w-card-comm {
+            background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            border: 1px solid rgba(96, 165, 250, 0.35);
+            border-radius: 16px;
+            padding: 12px 10px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .w-card-shop {
+            background: linear-gradient(145deg, #064e3b 0%, #0f766e 60%, #059669 100%);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            border-radius: 16px;
+            padding: 12px 10px;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .wc-tag { font-size: 10px; font-weight: 800; text-transform: uppercase; opacity: 0.9; display: flex; justify-content: space-between; }
+        .wc-amt { font-size: 20px; font-weight: 900; margin: 6px 0 3px; color: #ffffff; }
+        .wc-sub { font-size: 9.5px; color: #cbd5e1; line-height: 1.25; }
+        .wc-mini-act {
+            margin-top: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            width: 100%;
+            padding: 5px 4px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .wc-dual-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        /* 2-Button Sub-Tab Switcher */
+        .sub-tab-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+            background: #0f172a;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            margin-bottom: 11px;
+        }
+        .sub-tab-btn {
+            border: none;
+            padding: 9px 6px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            background: transparent;
+            color: #94a3b8;
+            transition: 0.15s;
+        }
+        .sub-tab-btn.active-gold { background: #ff9900; color: #0f172a; }
+        .sub-tab-btn.active-blue { background: #2563eb; color: #ffffff; }
+        .sub-tab-btn.active-teal { background: #0d9488; color: #ffffff; }
+
+        /* 3,50,000 GBV Target Progress Bar */
+        .target-progress-card {
+            background: linear-gradient(90deg, #1e293b, #0f172a);
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 11px;
+        }
+        .tp-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: #cbd5e1; margin-bottom: 5px; }
+        .tp-track { width: 100%; height: 8px; background: #334155; border-radius: 10px; overflow: hidden; }
+        .tp-fill { height: 100%; background: linear-gradient(90deg, #ff9900, #4ade80); border-radius: 10px; transition: width 0.4s ease; }
+
+        .card-panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 11px;
+        }
+        .card-panel h4 {
+            font-size: 13.5px;
+            color: #ff9900;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 7px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .list-box-scroll {
+            max-height: 260px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            background: #0f172a;
+        }
+
+        .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 9px; padding: 8px 6px; text-align: center; }
+        .stat-box small { display: block; font-size: 10px; color: #94a3b8; }
+        .stat-box b { font-size: 14.5px; color: #fde047; }
+
+        .inc-line { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #334155; font-size: 12px; }
+        .inc-net-box {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1.5px solid #10b981;
+            padding: 8px 11px;
+            border-radius: 9px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-weight: 900;
+            font-size: 13px;
+            color: #34d399;
+        }
+        .closed-status-pill {
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid #10b981;
+            color: #4ade80;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 11px; }
+        th { background: #111827; color: #ff9900; padding: 7px 6px; text-align: left; position: sticky; top: 0; z-index: 2; }
+        td { padding: 7px 6px; border-bottom: 1px solid #1e293b; color: #e2e8f0; }
+
+        .tree-leg-item { background: #1e293b; border: 1px solid #334155; border-left: 3.5px solid #10b981; border-radius: 8px; padding: 8px 10px; margin: 7px; }
+        .tree-leg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .tree-leg-meta { display: flex; justify-content: space-between; font-size: 11px; color: #cbd5e1; }
+
+        .new-mem-card {
+            display: none;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1.5px solid #10b981;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 12.5px;
+        }
+
+        /* Digital ID Card Modal */
+        .modal-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 8, 17, 0.88);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .digital-id-card {
+            background: linear-gradient(145deg, #0f172a, #1e3a8a);
+            border: 2px solid #ff9900;
+            border-radius: 18px;
+            padding: 18px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        .qr-white-box { background: #ffffff; padding: 10px; border-radius: 12px; display: inline-block; margin: 10px auto; }
+    </style>
+</head>
+<body>
+
+<div class="mobile-frame-916">
+    <div class="loader-bar" id="loaderBar"></div>
+
+    <!-- 1. MEMBER WALLET LOGIN -->
+    <div class="login-wrap" id="walletLoginScreen">
+        <div class="login-box">
+            <div style="text-align:center; font-size:38px; margin-bottom:4px;">💳</div>
+            <h2>विशाल मार्ट स्मार्ट वॉलेट</h2>
+            <p class="sub">कमीशन वॉलेट, शॉपिंग वॉलेट, QR Pay व टीम ट्री</p>
+
+            <div class="err-msg" id="wErrBox"></div>
+
+            <form onsubmit="loginMemberWallet(event)">
+                <label>मेंबर ID (Member ID) *:</label>
+                <input type="text" id="wMidInp" required placeholder="उदा. MLM1001" style="text-transform:uppercase;">
+
+                <label>पासवर्ड (Password) *:</label>
+                <input type="password" id="wPassInp" required placeholder="••••••••">
+
+                <details style="margin-top:12px; background:#0f172a; padding:8px 10px; border-radius:8px; border:1px solid #334155;" id="wGasDetails">
+                    <summary style="font-size:11.5px; color:#38bdf8; font-weight:bold; cursor:pointer;">🔗 Google Sheet API URL सेटअप</summary>
+                    <input type="text" id="wGasUrlInp" placeholder="https://script.google.com/macros/s/.../exec" style="margin-top:6px; font-size:11.5px;">
+                </details>
+
+                <button type="submit" class="btn btn-gold">🔓 वॉलेट खोलें</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. SMART WALLET APP SHELL WITH LEFT SLIDE-OUT SIDEBAR -->
+    <div id="walletAppShell">
+        <div class="wallet-sb-backdrop" id="walletSbBackdrop" onclick="toggleWalletSidebar(false)"></div>
+
+        <!-- Slide-Out Mobile Sidebar -->
+        <aside class="wallet-sidebar" id="walletSidebarDrawer">
+            <div class="wsb-profile-head">
+                <div class="wsb-user-box">
+                    <div class="wsb-avatar" id="sbAvatarBox">👤</div>
+                    <div class="wsb-uinfo">
+                        <h4 id="sbMemberName">मेंबर नाम</h4>
+                        <small id="sbMemberMeta">MLM1001 • Associate</small>
+                    </div>
+                </div>
+                <button type="button" class="wsb-close-btn" onclick="toggleWalletSidebar(false)">✕</button>
+            </div>
+
+            <div class="wsb-menu-list">
+                <div class="wsb-cat-lbl">मुख्य डैशबोर्ड (Main)</div>
+                <button type="button" class="wsb-btn active" id="sbBtnHome" onclick="openWalletTab('home', this, '💳 मेरा स्मार्ट वॉलेट'); switchHomeSubTab('income');">
+                    <span class="ico">💳</span><span>मेरा स्मार्ट वॉलेट</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnPassbook" onclick="openWalletTab('home', this, '📒 वॉलेट पासबुक'); switchHomeSubTab('passbook');">
+                    <span class="ico">📒</span><span>वॉलेट पासबुक</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnQr" onclick="openWalletTab('qrpay', this, '📷 QR स्कैन व पेमेंट')">
+                    <span class="ico">📷</span><span>QR स्कैन पेमेंट</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnId" onclick="toggleWalletSidebar(false); openDigitalIdModal();">
+                    <span class="ico">🆔</span><span>मेरा QR / ID कार्ड</span>
+                </button>
+
+                <div class="wsb-cat-lbl">टीम एवं नेटवर्क (Network)</div>
+                <button type="button" class="wsb-btn" id="sbBtnAddMem" onclick="openWalletTab('addmem', this, '➕ नया मेंबर जोड़ें')">
+                    <span class="ico">➕</span><span>नया मेंबर जोड़ें</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnTree" onclick="openWalletTab('tree', this, '🌳 मेरा टीम ट्री (Tree)')">
+                    <span class="ico">🌳</span><span>मेरा टीम ट्री</span>
+                </button>
+
+                <div class="wsb-cat-lbl">बैंक एवं खाता (Finance)</div>
+                <button type="button" class="wsb-btn" id="sbBtnTopup" onclick="openWalletTab('topup', this, '🏦 बैंक निकासी व टॉप-अप'); switchFinanceSubTab('withdraw');">
+                    <span class="ico">🏦</span><span>बैंक निकासी / टॉप-अप</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnBills" onclick="openWalletTab('bills', this, '🧾 मेरी खरीदारी के बिल्स')">
+                    <span class="ico">🧾</span><span>मेरी खरीदारी बिल्स</span>
+                </button>
+                <button type="button" class="wsb-btn" id="sbBtnSettings" onclick="openWalletTab('settings', this, '⚙️ प्रोफ़ाइल व पासवर्ड सेटिंग्स')">
+                    <span class="ico">⚙️</span><span>प्रोफ़ाइल व सेटिंग्स</span>
+                </button>
+            </div>
+
+            <div class="wsb-footer">
+                <button type="button" class="wsb-logout" onclick="logoutWallet()">🚪 सुरक्षित लॉगआउट</button>
+            </div>
+        </aside>
+
+        <!-- Fixed Top Header -->
+        <div class="fixed-header">
+            <div class="fh-left">
+                <button type="button" class="menu-ham-btn" onclick="toggleWalletSidebar(true)" title="मेनू खोलें">☰</button>
+                <div class="fh-title">
+                    <h4 id="activeWalletPageTitle">💳 मेरा स्मार्ट वॉलेट</h4>
+                    <small id="headerMemberMeta">ID: MLM1001 • Associate</small>
+                </div>
+            </div>
+            <div class="fh-actions">
+                <button type="button" class="mini-btn" onclick="HIDE_BAL=!HIDE_BAL; renderWalletDashboard();" title="बैलेंस छुपाएं/दिखाएं">👁️</button>
+                <button type="button" class="mini-btn" onclick="refreshWalletData()" title="सिंक करें">🔄</button>
+            </div>
+        </div>
+
+        <!-- Scrollable Middle Area -->
+        <div class="scrollable-content" id="mainScrollBody">
+            <!-- TAB 1: HOME (DUAL WALLETS + INSTANT TRANSFER + 2 SEPARATE BUTTONS FOR INCOME & PASSBOOK) -->
+            <div id="tab_home" class="tab-view active">
+                <div class="dual-wallet-grid" id="dualWalletsBox"></div>
+
+                <!-- कमीशन वॉलेट से शॉपिंग वॉलेट में इंस्टेंट ट्रांसफर -->
+                <div class="card-panel" style="padding:11px 12px; border-left:4px solid #0d9488;">
+                    <h4 style="font-size:12.5px; margin-bottom:4px;">⚡ कमीशन → शॉपिंग वॉलेट (तुरंत ट्रांसफर)</h4>
+                    <small style="display:block; color:#94a3b8; font-size:10px; margin-bottom:7px;">बिना एडमिन अप्रूवल के तुरंत शॉपिंग वॉलेट में पैसे भेजें</small>
+                    <div style="display:grid; grid-template-columns:1fr 0.8fr 0.9fr; gap:6px;">
+                        <input type="number" id="trShopAmtInp" placeholder="राशि ₹" style="margin:0; padding:7px; font-size:12px;">
+                        <input type="password" id="trShopPinInp" maxlength="4" placeholder="PIN" style="margin:0; padding:7px; font-size:12px;">
+                        <button type="button" class="btn" style="background:#0d9488; padding:7px; font-size:11.5px;" onclick="transferToShoppingWallet()">भेजें →</button>
+                    </div>
+                </div>
+
+                <!-- 3,50,000 GBV Royalty Goal Progress Bar -->
+                <div class="target-progress-card">
+                    <div class="tp-head">
+                        <span>🎯 3,50,000 GBV रॉयल्टी लक्ष्य प्रगति</span>
+                        <span id="gbvProgressPctText" style="color:#4ade80;">0%</span>
+                    </div>
+                    <div class="tp-track">
+                        <div class="tp-fill" id="gbvProgressFill" style="width:0%;"></div>
+                    </div>
+                    <small id="gbvProgressSub" style="display:block; margin-top:4px; font-size:10px; color:#94a3b8;"></small>
+                </div>
+
+                <!-- दो अलग-अलग बटन: 1) 💰 मासिक आय व BV   2) 📒 वॉलेट पासबुक -->
+                <div class="sub-tab-switcher">
+                    <button type="button" class="sub-tab-btn active-gold" id="homeSubBtnIncome" onclick="switchHomeSubTab('income')">
+                        💰 मासिक आय व BV
+                    </button>
+                    <button type="button" class="sub-tab-btn" id="homeSubBtnPassbook" onclick="switchHomeSubTab('passbook')">
+                        📒 वॉलेट पासबुक
+                    </button>
+                </div>
+
+                <!-- भाग A: मासिक आय व BV विवरण -->
+                <div id="homeSubView_income">
+                    <div class="card-panel">
+                        <h4>
+                            <span>💰 मासिक आय व BV</span>
+                            <input type="month" id="wMonthInp" style="width:130px; margin:0; padding:4px 7px; font-size:11px;" onchange="renderWalletDashboard()">
+                        </h4>
+                        <div id="wMonthClosedBanner"></div>
+                        <div class="grid-2x2" style="margin-bottom:8px;" id="wBvStatsGrid"></div>
+                        <div id="wIncomeRows"></div>
+                    </div>
+                </div>
+
+                <!-- भाग B: वॉलेट पासबुक (Scrollable List Box) -->
+                <div id="homeSubView_passbook" style="display:none;">
+                    <div class="card-panel">
+                        <h4>📒 वॉलेट पासबुक (Commission & Shopping Ledger)</h4>
+                        <div class="list-box-scroll" style="max-height:290px;">
+                            <table>
+                                <thead><tr><th>दिनांक</th><th>वॉलेट</th><th>राशि</th><th>विवरण</th></tr></thead>
+                                <tbody id="wPassbookBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ADD NEW MEMBER -->
+            <div id="tab_addmem" class="tab-view">
+                <div class="card-panel" style="border-top:3px solid #2563eb;">
+                    <h4>➕ नया मेंबर जोड़ें (Direct Team Joining)</h4>
+                    <label>आपकी स्पॉन्सर ID (Sponsor ID):</label>
+                    <input type="text" id="newMemSponsorDisp" readonly style="opacity:0.75; color:#ff9900; font-weight:bold;">
+
+                    <label>नए मेंबर का पूरा नाम *:</label>
+                    <input type="text" id="newMemNameInp" placeholder="उदा. राजेश कुमार साहू">
+
+                    <label>मोबाइल नंबर (10 अंक - डुप्लीकेट नहीं चलेगा) *:</label>
+                    <input type="tel" id="newMemMobInp" maxlength="10" placeholder="उदा. 9826101234">
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label>लॉगिन पासवर्ड:</label>
+                            <input type="text" id="newMemPassInp" value="123456">
+                        </div>
+                        <div>
+                            <label>4-अंकीय Wallet PIN:</label>
+                            <input type="text" id="newMemPinInp" value="1234" maxlength="4">
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-blue" onclick="registerNewDownlineMember()">✅ नया मेंबर रजिस्टर करें</button>
+                    <div class="new-mem-card" id="newMemberSuccessCard"></div>
+                </div>
+
+                <div class="card-panel">
+                    <h4>👥 मेरे द्वारा जोड़े गए डायरेक्ट मेंबर्स (List Box)</h4>
+                    <div class="list-box-scroll" style="max-height:240px;">
+                        <table>
+                            <thead><tr><th>Member ID</th><th>नाम</th><th>मोबाइल</th></tr></thead>
+                            <tbody id="myDirectMembersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: QR SCAN & PAY -->
+            <div id="tab_qrpay" class="tab-view">
+                <div class="card-panel">
+                    <h4>
+                        <span>📷 QR स्कैन पेमेंट (Shopping Wallet)</span>
+                        <button type="button" class="btn" style="background:#2563eb; padding:4px 9px; font-size:11px;" onclick="openDigitalIdModal()">मेरा QR दिखाएं</button>
+                    </h4>
+
+                    <p style="font-size:11.5px; color:#34d399; font-weight:bold; margin-bottom:8px;">
+                        उपलब्ध शॉपिंग वॉलेट बैलेंस: <span id="qrAvailShopBal">₹0.00</span>
+                    </p>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:8px;">
+                        <button type="button" class="btn" style="background:#0f172a; border:1px solid #38bdf8;" onclick="toggleQrCamera()">📷 कैमरा से QR स्कैन</button>
+                        <label style="margin:0; background:#0f172a; border:1px solid #4ade80; border-radius:9px; padding:9px 6px; text-align:center; font-size:12px; cursor:pointer; color:#ffffff;">
+                            🖼️ गैलरी से QR चुनें
+                            <input type="file" accept="image/*" style="display:none;" onchange="decodeQrFromGallery(this)">
+                        </label>
+                    </div>
+
+                    <div id="qrCameraBox" style="display:none; text-align:center; margin-bottom:10px; background:#000; padding:6px; border-radius:10px;">
+                        <video id="qrVideoFeed" style="width:100%; max-height:210px; border-radius:8px;" autoplay playsinline></video>
+                        <canvas id="qrHiddenCanvas" style="display:none;"></canvas>
+                        <small style="color:#fde047; display:block; margin-top:4px;">कैमरे के सामने QR कोड रखें...</small>
+                    </div>
+
+                    <label>प्राप्तकर्ता Member ID (Receiver ID) *:</label>
+                    <input type="text" id="qrToIdInp" placeholder="उदा. MLM1002" style="text-transform:uppercase;" oninput="lookupQrReceiver()">
+                    <small id="qrReceiverNameMsg" style="color:#4ade80; font-weight:bold; font-size:11.5px; display:block; margin-top:2px;"></small>
+
+                    <label>पेमेंट राशि (Amount ₹) *:</label>
+                    <input type="number" id="qrPayAmtInp" min="1" placeholder="उदा. 250">
+
+                    <label>टिप्पणी / विवरण (Note):</label>
+                    <input type="text" id="qrPayNoteInp" placeholder="उदा. सामान खरीदारी / पेमेंट">
+
+                    <label>4-अंकीय Wallet PIN *:</label>
+                    <input type="password" id="qrPayPinInp" maxlength="4" placeholder="••••">
+
+                    <button type="button" class="btn btn-gold" onclick="submitQrWalletPayment()">⚡ अभी सुरक्षित पेमेंट करें</button>
+                </div>
+            </div>
+
+            <!-- TAB 4: BANK WITHDRAWAL & TOP-UP REQUEST (2 SEPARATE SUB-BUTTONS) -->
+            <div id="tab_topup" class="tab-view">
+                <div class="sub-tab-switcher">
+                    <button type="button" class="sub-tab-btn active-blue" id="subBtnWithdraw" onclick="switchFinanceSubTab('withdraw')">
+                        🏦 बैंक / UPI निकासी
+                    </button>
+                    <button type="button" class="sub-tab-btn" id="subBtnReqBal" onclick="switchFinanceSubTab('reqbal')">
+                        ➕ Add Money (टॉप-अप)
+                    </button>
+                </div>
+
+                <!-- भाग 1: बैंक / UPI निकासी -->
+                <div id="subView_withdraw">
+                    <div class="card-panel" style="border-top:3px solid #2563eb;">
+                        <h4>🏦 बैंक / UPI निकासी (कमीशन वॉलेट → एडमिन अप्रूवल)</h4>
+                        <p style="font-size:11.5px; color:#60a5fa; font-weight:bold;">उपलब्ध कमीशन बैलेंस: <span id="wdAvailBal">₹0.00</span></p>
+                        <label>निकासी राशि (न्यूनतम ₹100) *:</label>
+                        <input type="number" id="wdAmtInp" min="100" placeholder="उदा. 500">
+                        <label>UPI ID / बैंक खाता विवरण *:</label>
+                        <input type="text" id="wdUpiInp" placeholder="उदा. 9826101001@ybl">
+                        <label>4-अंकीय Wallet PIN *:</label>
+                        <input type="password" id="wdPinInp" maxlength="4" placeholder="••••">
+                        <button type="button" class="btn btn-gold" onclick="submitWithdrawal()">💸 बैंक निकासी अनुरोध भेजें</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <h4>📜 बैंक निकासी इतिहास (List Box)</h4>
+                        <div class="list-box-scroll" style="max-height:220px;">
+                            <table>
+                                <thead><tr><th>ID / दिनांक</th><th>राशि</th><th>UPI / बैंक</th><th>स्टेटस</th></tr></thead>
+                                <tbody id="wWithdrawHistoryBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- भाग 2: शॉपिंग वॉलेट Add Money -->
+                <div id="subView_reqbal" style="display:none;">
+                    <div class="card-panel" style="border-top:3px solid #0d9488;">
+                        <h4>➕ शॉपिंग वॉलेट Add Money (रिक्वेस्ट बैलेंस → एडमिन अप्रूवल)</h4>
+                        <p style="font-size:11.5px; color:#34d399; font-weight:bold;">वर्तमान शॉपिंग वॉलेट बैलेंस: <span id="topupCurShopBal">₹0.00</span></p>
+                        <label>राशि (Amount ₹ - न्यूनतम ₹50) *:</label>
+                        <input type="number" id="reqBalAmtInp" min="50" placeholder="उदा. 1000">
+                        <label>भुगतान माध्यम:</label>
+                        <select id="reqBalModeInp">
+                            <option value="UPI / PhonePe / GPay">UPI / PhonePe / GPay</option>
+                            <option value="Bank Transfer / NEFT">Bank Transfer / NEFT</option>
+                            <option value="Cash at Counter">Cash at Shop Counter</option>
+                        </select>
+                        <label>UTR / Transaction ID *:</label>
+                        <input type="text" id="reqBalUtrInp" placeholder="12-अंकीय UTR नंबर लिखें">
+                        <button type="button" class="btn btn-teal" onclick="submitBalanceRequest()">📩 Add Money रिक्वेस्ट भेजें</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <h4>📋 Add Money / टॉप-अप रिक्वेस्ट इतिहास (List Box)</h4>
+                        <div class="list-box-scroll" style="max-height:220px;">
+                            <table>
+                                <thead><tr><th>ID / दिनांक</th><th>राशि</th><th>UTR</th><th>स्टेटस</th></tr></thead>
+                                <tbody id="wBalanceReqBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: GENERATION TREE VIEW -->
+            <div id="tab_tree" class="tab-view">
+                <div class="card-panel" id="wTreeContainer"></div>
+            </div>
+
+            <!-- TAB 6: PURCHASE BILLS -->
+            <div id="tab_bills" class="tab-view">
+                <div class="card-panel">
+                    <h4>🧾 मेरी खरीदारी के बिल्स (List Box)</h4>
+                    <div class="list-box-scroll" style="max-height:460px;">
+                        <table>
+                            <thead><tr><th>बिल / दिनांक</th><th>आइटम्स</th><th>DP</th><th>BV</th></tr></thead>
+                            <tbody id="wMyBillsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: PROFILE SETTINGS -->
+            <div id="tab_settings" class="tab-view">
+                <div class="card-panel">
+                    <h4>⚙️ प्रोफ़ाइल फोटो, पासवर्ड एवं सुरक्षा सेटिंग्स</h4>
+                    <div style="text-align:center; margin:6px 0 10px;">
+                        <div id="setProfilePreview" style="width:76px; height:76px; border-radius:50%; margin:0 auto 7px; border:3px solid #ff9900; overflow:hidden; background:#0f172a; display:flex; align-items:center; justify-content:center; font-size:32px;">👤</div>
+                        <label style="display:inline-block; background:#2563eb; color:white; padding:6px 14px; border-radius:20px; cursor:pointer; font-size:11.5px;">
+                            📷 नई प्रोफ़ाइल फोटो चुनें
+                            <input type="file" accept="image/*" style="display:none;" onchange="uploadMemberPhoto(this)">
+                        </label>
+                        <small id="photoUploadMsg" style="display:block; color:#38bdf8; margin-top:4px; font-size:11px;"></small>
+                    </div>
+
+                    <label>मेंबर ID:</label>
+                    <input type="text" id="setMemIdDisp" readonly style="opacity:0.7;">
+                    <label>आपका UPI ID:</label>
+                    <input type="text" id="setUpiInp" placeholder="उदा. name@upi">
+                    <label>नया 4-अंकीय Wallet PIN:</label>
+                    <input type="password" id="setNewPinInp" maxlength="4" placeholder="4 अंक डालें">
+                    <label>नया लॉगिन पासवर्ड (खाली छोड़ें यदि नहीं बदलना):</label>
+                    <input type="password" id="setNewPassInp" placeholder="नया पासवर्ड">
+                    <label>वर्तमान पासवर्ड (पुष्टि हेतु अनिवार्य) *:</label>
+                    <input type="password" id="setOldPassInp" required placeholder="अपना वर्तमान पासवर्ड डालें">
+                    <input type="hidden" id="setPhotoUrlHidden">
+                    <button type="button" class="btn btn-teal" onclick="saveMemberSettings()">💾 प्रोफ़ाइल व पासवर्ड अपडेट करें</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Digital Member ID & Receive QR Modal -->
+        <div class="modal-overlay" id="digitalIdModal" onclick="if(event.target===this) closeDigitalIdModal()">
+            <div class="digital-id-card">
+                <div style="font-size:12px; color:#ff9900; font-weight:900; letter-spacing:0.6px;">VISHAL MART DIGITAL ID & QR</div>
+                <div id="idCardAvatar" style="width:64px; height:64px; border-radius:50%; border:2px solid #ff9900; margin:8px auto 6px; overflow:hidden; background:#1e293b; display:flex; align-items:center; justify-content:center; font-size:28px;">👤</div>
+                <h3 id="idCardName" style="font-size:16px; color:#ffffff;">मेंबर नाम</h3>
+                <div id="idCardSub" style="font-size:12px; color:#93c5fd; font-weight:bold; margin-top:2px;">ID: MLM1001</div>
+                <div class="qr-white-box" id="memberQrCodeBox"></div>
+                <small style="display:block; color:#cbd5e1; font-size:11px;">शॉपिंग वॉलेट पेमेंट प्राप्त करने हेतु इस QR को स्कैन करें</small>
+                <button type="button" class="btn btn-gold" style="margin-top:12px; padding:8px;" onclick="closeDigitalIdModal()">✕ बंद करें</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const DEFAULT_PERF_SLABS = [
+    { min_bv: 1, pct: 10 }, { min_bv: 5000, pct: 12 }, { min_bv: 10000, pct: 14 },
+    { min_bv: 20000, pct: 16.5 }, { min_bv: 40000, pct: 19 }, { min_bv: 70000, pct: 21.5 },
+    { min_bv: 115000, pct: 24 }, { min_bv: 170000, pct: 26.5 }, { min_bv: 260000, pct: 29 },
+    { min_bv: 350000, pct: 32 }
+];
+const DEFAULT_ROYALTY_SLABS = [
+    { pin: 'Gold', main_bv: 350000, other_bv: 115000, pct: 3 },
+    { pin: 'Star Gold', main_bv: 350000, other_bv: 170000, pct: 4.5 },
+    { pin: 'Platinum', main_bv: 350000, other_bv: 260000, pct: 6 },
+    { pin: 'Star Platinum', main_bv: 350000, other_bv: 350000, pct: 8 }
+];
+const DEFAULT_UPLINE_ROY_SLABS = [
+    { legs_count: 1, pct: 1.0, label: '1 Leg 3.5L+' },
+    { legs_count: 2, pct: 2.0, label: '2 Legs 3.5L+' },
+    { legs_count: 3, pct: 3.0, label: '3 Legs 3.5L+' },
+    { legs_count: 4, pct: 4.0, label: '4+ Legs 3.5L+' }
+];
+const DEFAULT_CTO_SLABS = [
+    { min_sbv: 200, pct: 2.0, label: '200+ SBV' },
+    { min_sbv: 500, pct: 2.0, label: '500+ SBV' },
+    { min_sbv: 1000, pct: 1.0, label: '1000+ SBV' }
+];
+const DEFAULT_TECH_SLABS = [
+    { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
+    { pin: 'Emerald', each_leg_bv: 2200000, pct: 2.5 }, { pin: 'Star Emerald', each_leg_bv: 4800000, pct: 3.25 },
+    { pin: 'Ruby', each_leg_bv: 10000000, pct: 4 }, { pin: 'Star Ruby', each_leg_bv: 20000000, pct: 5 }
+];
+
+let APP_STATE = { settings: {}, members: [], products: [], orders: [], payouts: [], wallet_ledger: [], withdrawals: [], balance_requests: [] };
+let LOGGED_ID = null;
+let TREE_VIEW_ID = null;
+let HIDE_BAL = false;
+let qrCamStream = null;
+let qrScanTimer = null;
+
+document.getElementById('wMonthInp').value = new Date().toISOString().slice(0, 7);
+const savedUrl = localStorage.getItem('vm_gas_url') || '';
+document.getElementById('wGasUrlInp').value = savedUrl;
+if (!savedUrl) document.getElementById('wGasDetails').open = true;
+
+function toggleWalletSidebar(open) {
+    const drawer = document.getElementById('walletSidebarDrawer');
+    const back   = document.getElementById('walletSbBackdrop');
+    if (open) {
+        drawer.classList.add('open');
+        back.style.display = 'block';
+    } else {
+        drawer.classList.remove('open');
+        back.style.display = 'none';
+    }
+}
+
+function openWalletTab(tab, btn, headerTitle) {
+    if (tab !== 'qrpay') stopQrCamera();
+    toggleWalletSidebar(false);
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.wsb-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab_' + tab).classList.add('active');
+    if (btn) btn.classList.add('active');
+    if (headerTitle) document.getElementById('activeWalletPageTitle').innerText = headerTitle;
+    document.getElementById('mainScrollBody').scrollTop = 0;
+}
+
+// होम स्क्रीन पर मासिक आय और वॉलेट पासबुक के 2 अलग-अलग सब-बटन
+function switchHomeSubTab(sub) {
+    const isInc = (sub === 'income');
+    document.getElementById('homeSubView_income').style.display   = isInc ? 'block' : 'none';
+    document.getElementById('homeSubView_passbook').style.display = isInc ? 'none' : 'block';
+
+    document.getElementById('homeSubBtnIncome').className   = 'sub-tab-btn' + (isInc ? ' active-gold' : '');
+    document.getElementById('homeSubBtnPassbook').className = 'sub-tab-btn' + (!isInc ? ' active-teal' : '');
+}
+
+// बैंक निकासी और शॉपिंग वॉलेट Add Money के 2 अलग-अलग सब-बटन
+function switchFinanceSubTab(sub) {
+    const isWd = (sub === 'withdraw');
+    document.getElementById('subView_withdraw').style.display = isWd ? 'block' : 'none';
+    document.getElementById('subView_reqbal').style.display   = isWd ? 'none' : 'block';
+
+    document.getElementById('subBtnWithdraw').className = 'sub-tab-btn' + (isWd ? ' active-blue' : '');
+    document.getElementById('subBtnReqBal').className   = 'sub-tab-btn' + (!isWd ? ' active-teal' : '');
+    document.getElementById('mainScrollBody').scrollTop = 0;
+}
+
+async function loginMemberWallet(e) {
+    e.preventDefault();
+    const errBox = document.getElementById('wErrBox');
+    errBox.style.display = 'none';
+
+    const mid  = document.getElementById('wMidInp').value.toUpperCase().trim();
+    const pass = document.getElementById('wPassInp').value.trim();
+    const url  = document.getElementById('wGasUrlInp').value.trim();
+
+    if (!url) {
+        errBox.innerText = '⚠️ कृपया पहले Google Sheet API URL डालें!';
+        errBox.style.display = 'block';
+        document.getElementById('wGasDetails').open = true;
+        return;
+    }
+
+    localStorage.setItem('vm_gas_url', url);
+    document.getElementById('loaderBar').style.display = 'block';
+
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_login', member_id: mid, password: pass })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            sessionStorage.setItem('vm_w_id', mid);
+            sessionStorage.setItem('vm_w_pass', pass);
+            LOGGED_ID = mid;
+            TREE_VIEW_ID = mid;
+            APP_STATE = data.state;
+            document.getElementById('walletLoginScreen').style.display = 'none';
+            document.getElementById('walletAppShell').style.display = 'flex';
+            renderWalletDashboard();
+        } else {
+            errBox.innerText = data.error || '❌ गलत Member ID या पासवर्ड!';
+            errBox.style.display = 'block';
+        }
+    } catch (err) {
+        errBox.innerText = '❌ कनेक्शन त्रुटि: ' + err.message;
+        errBox.style.display = 'block';
+    } finally {
+        document.getElementById('loaderBar').style.display = 'none';
+    }
+}
+
+function refreshWalletData() {
+    const mid = sessionStorage.getItem('vm_w_id');
+    const pass = sessionStorage.getItem('vm_w_pass');
+    if (!mid || !pass) return logoutWallet();
+    document.getElementById('wMidInp').value = mid;
+    document.getElementById('wPassInp').value = pass;
+    loginMemberWallet(new Event('submit'));
+}
+
+function logoutWallet() {
+    stopQrCamera();
+    toggleWalletSidebar(false);
+    sessionStorage.removeItem('vm_w_id');
+    sessionStorage.removeItem('vm_w_pass');
+    LOGGED_ID = null;
+    document.getElementById('walletAppShell').style.display = 'none';
+    document.getElementById('walletLoginScreen').style.display = 'flex';
+    document.getElementById('wPassInp').value = '';
+}
+
+function parseJsonSafe(str, fallback) {
+    if (!str) return fallback;
+    try {
+        const p = (typeof str === 'string') ? JSON.parse(str) : str;
+        return Array.isArray(p) && p.length > 0 ? p : fallback;
+    } catch (e) { return fallback; }
+}
+
+function getSlabPct(bv, slabs) {
+    if (bv <= 0) return 0;
+    let pct = 10;
+    slabs.forEach(s => { if (bv >= Number(s.min_bv)) pct = Number(s.pct); });
+    return pct;
+}
+
+function computeNetworkStats(month) {
+    const s = APP_STATE.settings || {};
+    const ctoSlabs       = parseJsonSafe(s.cto_slabs_json, DEFAULT_CTO_SLABS).sort((a,b) => Number(a.min_sbv) - Number(b.min_sbv));
+    const perfSlabs      = parseJsonSafe(s.gen_perf_slabs_json, DEFAULT_PERF_SLABS).sort((a,b) => Number(a.min_bv) - Number(b.min_bv));
+    const roySlabs       = parseJsonSafe(s.gen_royalty_slabs_json, DEFAULT_ROYALTY_SLABS);
+    const uplineRoySlabs = parseJsonSafe(s.upline_roy_slabs_json, DEFAULT_UPLINE_ROY_SLABS).sort((a,b) => Number(a.legs_count) - Number(b.legs_count));
+    const techSlabs      = parseJsonSafe(s.gen_tech_slabs_json, DEFAULT_TECH_SLABS);
+
+    const tdsPct      = Number(s.tds_pct ?? 5);
+    const minSelfReq  = Number(s.gen_min_self_bv ?? 0);
+    const royCapBv    = Number(s.royalty_cap_bv ?? 350000);
+    const ctoEn       = String(s.enable_cto_pool ?? '1') === '1';
+    const upRoyEn     = String(s.enable_upline_roy_pool ?? '1') === '1';
+    const upRoySlabBv = Number(s.upline_roy_slab_bv ?? 350000);
+
+    const map = {};
+    const children = {};
+    APP_STATE.members.forEach(m => {
+        map[m.member_id] = {
+            ...m, sbv: 0, dlbv: 0, gbv: 0, team: 0, pct: 0, mainLeg: 0, otherLeg: 0,
+            royLegsAchieved: 0, upRoySlabPct: 0, pin: '',
+            perfInc: 0, royInc: 0, royPct: 0, royBaseBv: 0, upRoyInc: 0, techInc: 0, ctoInc: 0,
+            gross: 0, tds: 0, net: 0
+        };
+        if (m.sponsor_id && m.sponsor_id !== 'ROOT') {
+            if (!children[m.sponsor_id]) children[m.sponsor_id] = [];
+            children[m.sponsor_id].push(m.member_id);
+        }
+    });
+
+    let totalMonthBv = 0;
+    APP_STATE.orders.forEach(o => {
+        if (o.status !== 'Returned' && String(o.created_at).startsWith(month)) {
+            totalMonthBv += o.total_bv;
+            if (map[o.member_id]) map[o.member_id].sbv += o.total_bv;
+        }
+    });
+
+    const visited = {};
+    function calcNode(id) {
+        if (visited[id]) return { gbv: map[id].gbv, cnt: map[id].team };
+        visited[id] = true;
+        let dl = 0, cnt = 0, legs = [], royLegs = 0;
+        (children[id] || []).forEach(cid => {
+            if (map[cid]) {
+                const res = calcNode(cid);
+                dl += res.gbv;
+                cnt += (1 + res.cnt);
+                legs.push(res.gbv);
+                if (res.gbv >= upRoySlabBv) royLegs++;
+            }
+        });
+        legs.sort((a, b) => b - a);
+        const m = map[id];
+        m.dlbv = dl;
+        m.gbv = m.sbv + dl;
+        m.team = cnt;
+        m.pct = getSlabPct(m.gbv, perfSlabs);
+        m.mainLeg = legs[0] || 0;
+        m.otherLeg = legs.slice(1).reduce((a, b) => a + b, 0) + m.sbv;
+        m.royLegsAchieved = royLegs;
+
+        if (upRoyEn && royLegs > 0) {
+            uplineRoySlabs.forEach(us => {
+                if (royLegs >= Number(us.legs_count)) m.upRoySlabPct = Number(us.pct);
+            });
+        }
+        return { gbv: m.gbv, cnt };
+    }
+    Object.keys(map).forEach(id => calcNode(id));
+
+    const ctoQualCount = {};
+    if (ctoEn && totalMonthBv > 0) {
+        ctoSlabs.forEach(cs => {
+            const reqSbv = Number(cs.min_sbv) || 0;
+            if (reqSbv > 0) ctoQualCount[reqSbv] = Object.values(map).filter(x => x.sbv >= reqSbv).length;
+        });
+    }
+
+    Object.values(map).forEach(m => {
+        const selfInc = (m.sbv * m.pct) / 100;
+        let diffInc = 0;
+        (children[m.member_id] || []).forEach(cid => {
+            const c = map[cid];
+            if (!c) return;
+            const dp = Math.max(0, m.pct - c.pct);
+            if (m.sbv >= minSelfReq) diffInc += (c.gbv * dp) / 100;
+        });
+        m.perfInc = selfInc + diffInc;
+
+        let royPct = 0, pin = m.pct + '% Slab';
+        roySlabs.forEach(r => {
+            if (m.mainLeg >= Number(r.main_bv) && m.otherLeg >= Number(r.other_bv)) { royPct = Number(r.pct); pin = r.pin; }
+        });
+        m.royPct = royPct;
+        m.royBaseBv = Math.min(m.otherLeg, royCapBv);
+        m.royInc = (royPct > 0) ? ((m.royBaseBv * royPct) / 100) : 0;
+        m.upRoyInc = (upRoyEn && m.upRoySlabPct > 0) ? ((upRoySlabBv * m.upRoySlabPct) / 100) : 0;
+
+        let techPct = 0;
+        techSlabs.forEach(t => {
+            if (m.mainLeg >= Number(t.each_leg_bv) && m.otherLeg >= Number(t.each_leg_bv)) { techPct = Number(t.pct); pin = t.pin; }
+        });
+        m.techInc = (m.gbv * techPct) / 100;
+        m.pin = pin;
+
+        if (ctoEn && totalMonthBv > 0) {
+            ctoSlabs.forEach(cs => {
+                const reqSbv = Number(cs.min_sbv) || 0;
+                const poolPct = Number(cs.pct) || 0;
+                if (reqSbv > 0 && poolPct > 0 && m.sbv >= reqSbv && ctoQualCount[reqSbv] > 0) {
+                    m.ctoInc += ((totalMonthBv * poolPct) / 100) / ctoQualCount[reqSbv];
+                }
+            });
+        }
+
+        m.gross = m.perfInc + m.royInc + m.upRoyInc + m.techInc + m.ctoInc;
+        m.tds   = (m.gross * tdsPct) / 100;
+        m.net   = m.gross - m.tds;
+    });
+
+    const isMonthClosed = (APP_STATE.payouts || []).some(p => String(p.month).trim() === String(month).trim());
+    if (isMonthClosed) {
+        Object.values(map).forEach(m => {
+            m.perfInc = 0; m.royInc = 0; m.upRoyInc = 0; m.techInc = 0; m.ctoInc = 0; m.gross = 0; m.tds = 0; m.net = 0;
+        });
+    }
+
+    return { map, children, royCapBv, upRoySlabBv, isMonthClosed };
+}
+
+function renderWalletDashboard() {
+    const month = document.getElementById('wMonthInp').value;
+    const rep = computeNetworkStats(month);
+    const me = rep.map[LOGGED_ID];
+    if (!me) return;
+
+    // 1. Update Top Header & Sidebar Profile Info
+    document.getElementById('headerMemberMeta').innerText = `${me.full_name} (${me.member_id}) • ${me.pin}`;
+    document.getElementById('sbMemberName').innerText = me.full_name;
+    document.getElementById('sbMemberMeta').innerText = `${me.member_id} • ${me.pin}`;
+    const avatarHtml = me.photo_url ? `<img src="${me.photo_url}" onerror="this.style.display='none'">` : '👤';
+    document.getElementById('sbAvatarBox').innerHTML = avatarHtml;
+    document.getElementById('setProfilePreview').innerHTML = avatarHtml;
+
+    // Pre-fill Forms
+    document.getElementById('newMemSponsorDisp').value = `${me.member_id} (${me.full_name})`;
+    document.getElementById('setMemIdDisp').value = `${me.member_id} (${me.full_name})`;
+    document.getElementById('setUpiInp').value = me.upi_id || '';
+    document.getElementById('setNewPinInp').value = me.wallet_pin || '';
+    document.getElementById('setPhotoUrlHidden').value = me.photo_url || '';
+
+    // 2. Dual Wallets
+    const commStr = HIDE_BAL ? '₹ ••••' : ('₹' + (me.wallet_balance || 0).toFixed(2));
+    const shopStr = HIDE_BAL ? '₹ ••••' : ('₹' + (me.shopping_wallet || 0).toFixed(2));
+    document.getElementById('qrAvailShopBal').innerText = '₹' + (me.shopping_wallet || 0).toFixed(2);
+    document.getElementById('topupCurShopBal').innerText = '₹' + (me.shopping_wallet || 0).toFixed(2);
+
+    document.getElementById('dualWalletsBox').innerHTML = `
+        <div class="w-card-comm">
+            <div>
+                <div class="wc-tag"><span>💰 कमीशन वॉलेट</span><span>BANK</span></div>
+                <div class="wc-amt">${commStr}</div>
+                <div class="wc-sub">बैंक निकासी (एडमिन अप्रूवल)</div>
+            </div>
+            <button type="button" class="wc-mini-act" onclick="openWalletTab('topup', document.getElementById('sbBtnTopup'), '🏦 बैंक निकासी व टॉप-अप'); switchFinanceSubTab('withdraw');">💸 बैंक निकासी →</button>
+        </div>
+
+        <div class="w-card-shop">
+            <div>
+                <div class="wc-tag"><span>🛍️ शॉपिंग वॉलेट</span><span>STORE</span></div>
+                <div class="wc-amt">${shopStr}</div>
+                <div class="wc-sub">केवल विशाल मार्ट खरीदारी हेतु</div>
+            </div>
+            <div class="wc-dual-btns">
+                <button type="button" class="wc-mini-act" style="margin-top:0; background:rgba(255,255,255,0.24);" onclick="openWalletTab('topup', document.getElementById('sbBtnTopup'), '🏦 बैंक निकासी व टॉप-अप'); switchFinanceSubTab('reqbal');">➕ Add Money</button>
+                <button type="button" class="wc-mini-act" style="margin-top:0;" onclick="openWalletTab('qrpay', document.getElementById('sbBtnQr'), '📷 QR स्कैन व पेमेंट');">📷 QR पे</button>
+            </div>
+        </div>
+    `;
+
+    // 3. Direct Downlines List Box
+    const myDirects = APP_STATE.members.filter(x => x.sponsor_id === me.member_id).slice().reverse();
+    document.getElementById('myDirectMembersBody').innerHTML = myDirects.length === 0
+        ? '<tr><td colspan="3" align="center" style="padding:12px; color:#94a3b8;">अभी तक आपने कोई डायरेक्ट मेंबर नहीं जोड़ा है।</td></tr>'
+        : myDirects.map(d => `<tr><td><b style="color:#ff9900;">${d.member_id}</b></td><td><b>${d.full_name}</b></td><td><small>${d.mobile}</small></td></tr>`).join('');
+
+    // 4. 3,50,000 GBV Royalty Goal Progress Bar
+    const targetBv = 350000;
+    const pctDone = Math.min(100, Math.round((me.gbv / targetBv) * 100));
+    const remBv = Math.max(0, targetBv - me.gbv);
+    document.getElementById('gbvProgressPctText').innerText = `${pctDone}% (${me.gbv.toLocaleString('en-IN')} / 3,50,000)`;
+    document.getElementById('gbvProgressFill').style.width = pctDone + '%';
+    document.getElementById('gbvProgressSub').innerText = remBv > 0
+        ? `रॉयल्टी स्लैब (32% / Royalty) तक पहुंचने के लिए ${remBv.toLocaleString('en-IN')} GBV और आवश्यक`
+        : '🎉 बधाई हो! आपने 3,50,000 GBV का रॉयल्टी स्लैब लक्ष्य पार कर लिया है!';
+
+    // 5. BV & Income Breakdown
+    document.getElementById('wMonthClosedBanner').innerHTML = rep.isMonthClosed
+        ? `<div class="closed-status-pill">✅ माह ${month} की क्लोजिंग पूर्ण — आय कमीशन वॉलेट में जमा हो चुकी है</div>`
+        : '';
+
+    document.getElementById('wBvStatsGrid').innerHTML = `
+        <div class="stat-box"><small>Self BV</small><b>${me.sbv}</b></div>
+        <div class="stat-box"><small>Downline BV</small><b>${me.dlbv}</b></div>
+        <div class="stat-box"><small>Slab %</small><b>${me.pct}%</b></div>
+        <div class="stat-box"><small>Total GBV</small><b>${me.gbv}</b></div>
+    `;
+
+    const netLabel = rep.isMonthClosed ? `✅ क्लोजिंग पूर्ण (${month})` : `अनुमानित शुद्ध आय (${month})`;
+    document.getElementById('wIncomeRows').innerHTML = `
+        <div class="inc-line"><span>Performance Bonus</span><b>₹${me.perfInc.toFixed(2)}</b></div>
+        <div class="inc-line"><span>Royalty (${me.royPct}% | Max 3.5L)</span><b>₹${me.royInc.toFixed(2)}</b></div>
+        <div class="inc-line"><span>Upline Royalty (${me.upRoySlabPct}%)</span><b>₹${me.upRoyInc.toFixed(2)}</b></div>
+        <div class="inc-line"><span>Tech + Self BV Pool</span><b>₹${(me.techInc + me.ctoInc).toFixed(2)}</b></div>
+        <div class="inc-line"><span style="color:#f87171;">TDS कटौती</span><b style="color:#f87171;">- ₹${me.tds.toFixed(2)}</b></div>
+        <div class="inc-net-box"><span>${netLabel}</span><span>₹${me.net.toFixed(2)}</span></div>
+    `;
+
+    // 6. Passbook
+    const myLedger = (APP_STATE.wallet_ledger || []).filter(x => x.member_id === me.member_id).slice().reverse();
+    document.getElementById('wPassbookBody').innerHTML = myLedger.length === 0
+        ? '<tr><td colspan="4" align="center" style="padding:14px; color:#94a3b8;">कोई ट्रांजैक्शन नहीं मिला</td></tr>'
+        : myLedger.map(t => {
+            const wBadge = t.wallet_type === 'Shopping' ? '<span style="color:#34d399;">🛍️ Shop</span>' : '<span style="color:#60a5fa;">💰 Comm</span>';
+            const sign = t.type === 'Credit' ? '+' : '-';
+            return `<tr>
+                <td><small>${t.created_at.slice(0,10)}</small></td>
+                <td>${wBadge}</td>
+                <td style="color:${t.type==='Credit'?'#4ade80':'#f87171'}; font-weight:bold;">${sign}₹${t.amount}</td>
+                <td><small>${t.remark}</small></td>
+            </tr>`;
+        }).join('');
+
+    // 7. Withdrawals & Balance Requests
+    document.getElementById('wdAvailBal').innerText = '₹' + (me.wallet_balance || 0).toFixed(2);
+    if (me.upi_id && !document.getElementById('wdUpiInp').value) document.getElementById('wdUpiInp').value = me.upi_id;
+
+    const myWds = (APP_STATE.withdrawals || []).filter(w => w.member_id === me.member_id).slice().reverse();
+    document.getElementById('wWithdrawHistoryBody').innerHTML = myWds.length === 0
+        ? '<tr><td colspan="4" align="center" style="padding:12px; color:#94a3b8;">कोई निकासी रिकॉर्ड नहीं</td></tr>'
+        : myWds.map(w => `<tr>
+            <td><b>${w.wd_id}</b><br><small>${w.created_at.slice(0,10)}</small></td>
+            <td><b>₹${w.amount}</b></td>
+            <td><small>${w.upi_id}</small></td>
+            <td style="color:${w.status==='Paid'?'#4ade80':(w.status==='Rejected'?'#f87171':'#fbbf24')}; font-weight:bold;">${w.status}</td>
+        </tr>`).join('');
+
+    const myReqs = (APP_STATE.balance_requests || []).filter(r => r.member_id === me.member_id).slice().reverse();
+    document.getElementById('wBalanceReqBody').innerHTML = myReqs.length === 0
+        ? '<tr><td colspan="4" align="center" style="padding:12px; color:#94a3b8;">कोई Add Money रिक्वेस्ट नहीं</td></tr>'
+        : myReqs.map(r => `<tr>
+            <td><b>${r.req_id}</b><br><small>${r.created_at.slice(0,10)}</small></td>
+            <td><b>₹${r.amount}</b></td>
+            <td><small>${r.utr_no}</small></td>
+            <td style="color:${r.status==='Approved'?'#4ade80':(r.status==='Rejected'?'#f87171':'#fbbf24')}; font-weight:bold;">${r.status}</td>
+        </tr>`).join('');
+
+    // 8. Interactive Generation Tree
+    const node = rep.map[TREE_VIEW_ID] || me;
+    const kids = rep.children[node.member_id] || [];
+    document.getElementById('wTreeContainer').innerHTML = `
+        <h4>
+            <span>🌳 टीम ट्री: ${node.member_id}</span>
+            ${node.member_id !== me.member_id ? `<button type="button" class="btn" style="background:#334155; padding:4px 8px; font-size:11px;" onclick="TREE_VIEW_ID='${me.member_id}'; renderWalletDashboard();">⬅️ वापस (${me.member_id})</button>` : ''}
+        </h4>
+        <div style="font-size:12px; color:#e2e8f0; margin-bottom:7px; font-weight:bold;">${node.full_name}</div>
+        <div class="grid-2x2" style="margin-bottom:10px;">
+            <div class="stat-box"><small>Self BV</small><b>${node.sbv}</b></div>
+            <div class="stat-box"><small>Downline BV</small><b>${node.dlbv}</b></div>
+            <div class="stat-box"><small>कुल टीम</small><b>${node.team}</b></div>
+            <div class="stat-box"><small>Total GBV (${node.pct}%)</small><b>${node.gbv}</b></div>
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1; font-weight:bold; margin-bottom:6px;">👥 डायरेक्ट लेग्स (${kids.length}) — List Box:</div>
+        <div class="list-box-scroll" style="max-height:360px;">
+            ${kids.length === 0
+                ? '<p style="color:#94a3b8; padding:12px; font-size:12px;">इस मेंबर के नीचे अभी कोई डाउनलाइन नहीं है।</p>'
+                : kids.map(cid => {
+                    const c = rep.map[cid]; if (!c) return '';
+                    const royBadge = c.gbv >= rep.upRoySlabBv ? `<span style="background:#f59e0b; color:#0f172a; padding:1px 5px; border-radius:6px; font-size:9.5px; font-weight:bold;">👑 3.5L+</span>` : '';
+                    return `<div class="tree-leg-item">
+                        <div class="tree-leg-top">
+                            <div><b style="color:#ff9900; font-size:12px;">${c.member_id}</b> — <b style="font-size:12px;">${c.full_name}</b> ${royBadge}</div>
+                            <button type="button" class="btn" style="background:#2563eb; padding:4px 8px; font-size:10.5px;" onclick="TREE_VIEW_ID='${c.member_id}'; renderWalletDashboard();">ट्री →</button>
+                        </div>
+                        <div class="tree-leg-meta">
+                            <span>टीम: <b>${c.team}</b></span>
+                            <span>SBV: <b>${c.sbv}</b></span>
+                            <span>Slab: <b>${c.pct}%</b></span>
+                            <span>GBV: <b style="color:#4ade80;">${c.gbv}</b></span>
+                        </div>
+                    </div>`;
+                }).join('')}
+        </div>
+    `;
+
+    // 9. Purchase Bills
+    const myBills = (APP_STATE.orders || []).filter(o => o.member_id === me.member_id).slice().reverse();
+    document.getElementById('wMyBillsBody').innerHTML = myBills.length === 0
+        ? '<tr><td colspan="4" align="center" style="padding:12px; color:#94a3b8;">कोई खरीदारी बिल नहीं मिला</td></tr>'
+        : myBills.map(b => `<tr>
+            <td><b>${b.order_no}</b><br><small>${b.created_at.slice(0,10)}</small></td>
+            <td><small>${b.items_summary}</small></td>
+            <td>₹${b.total_dp}</td>
+            <td style="color:#4ade80; font-weight:bold;">${b.total_bv}</td>
+        </tr>`).join('');
+}
+
+// ============================================================
+// ADD NEW DOWNLINE MEMBER FROM WALLET
+// ============================================================
+async function registerNewDownlineMember() {
+    const url  = localStorage.getItem('vm_gas_url');
+    const name = document.getElementById('newMemNameInp').value.trim();
+    const mob  = document.getElementById('newMemMobInp').value.trim();
+    const pass = document.getElementById('newMemPassInp').value.trim();
+    const pin  = document.getElementById('newMemPinInp').value.trim();
+
+    if (!name || mob.length < 10) return alert('⚠️ कृपया नए मेंबर का पूरा नाम और 10-अंकीय मोबाइल नंबर डालें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'member_register_downline',
+                sponsor_id: LOGGED_ID,
+                sponsor_password: sessionStorage.getItem('vm_w_pass'),
+                full_name: name,
+                mobile: mob,
+                new_password: pass || '123456',
+                new_pin: pin || '1234'
+            })
+        });
+        const data = await res.json();
+        if (data.ok && data.state && data.created_member) {
+            APP_STATE = data.state;
+            const cm = data.created_member;
+            document.getElementById('newMemNameInp').value = '';
+            document.getElementById('newMemMobInp').value = '';
+
+            const card = document.getElementById('newMemberSuccessCard');
+            const waText = `स्वागत है ${cm.full_name} जी!\nविशाल मार्ट परिवार में आपका रजिस्ट्रेशन सफल हुआ।\n\n🆔 Member ID: ${cm.member_id}\n🔑 Password: ${cm.password}\n👤 Sponsor ID: ${cm.sponsor_id}`;
+            card.innerHTML = `
+                <div style="color:#4ade80; font-weight:900; margin-bottom:4px;">🎉 नया मेंबर सफलतापूर्वक जुड़ गया!</div>
+                <div><b>नाम:</b> ${cm.full_name}</div>
+                <div><b>Member ID:</b> <span style="color:#ff9900; font-weight:bold;">${cm.member_id}</span></div>
+                <div><b>Password:</b> ${cm.password}</div>
+                <a href="https://wa.me/91${cm.mobile}?text=${encodeURIComponent(waText)}" target="_blank" style="display:inline-block; margin-top:8px; background:#22c55e; color:#0f172a; padding:6px 12px; border-radius:8px; font-weight:bold; text-decoration:none; font-size:12px;">📲 WhatsApp पर ID/पासवर्ड भेजें</a>
+            `;
+            card.style.display = 'block';
+            renderWalletDashboard();
+        } else {
+            alert(data.error || 'रजिस्ट्रेशन विफल');
+        }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+// ============================================================
+// DIGITAL ID CARD & QR SCANNER + P2P SHOPPING WALLET PAY
+// ============================================================
+function openDigitalIdModal() {
+    const me = APP_STATE.members.find(m => m.member_id === LOGGED_ID);
+    if (!me) return;
+    document.getElementById('idCardName').innerText = me.full_name;
+    document.getElementById('idCardSub').innerText = `Member ID: ${me.member_id} | 📞 ${me.mobile}`;
+    document.getElementById('idCardAvatar').innerHTML = me.photo_url ? `<img src="${me.photo_url}" style="width:100%;height:100%;object-fit:cover;">` : '👤';
+
+    const qrBox = document.getElementById('memberQrCodeBox');
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, { text: me.member_id, width: 150, height: 150 });
+    document.getElementById('digitalIdModal').style.display = 'flex';
+}
+function closeDigitalIdModal() { document.getElementById('digitalIdModal').style.display = 'none'; }
+
+function lookupQrReceiver() {
+    const tid = document.getElementById('qrToIdInp').value.toUpperCase().trim();
+    const rec = APP_STATE.members.find(m => m.member_id === tid);
+    document.getElementById('qrReceiverNameMsg').innerText = rec ? `✅ प्राप्तकर्ता: ${rec.full_name}` : '';
+}
+
+async function toggleQrCamera() {
+    const box = document.getElementById('qrCameraBox');
+    if (box.style.display === 'block') { stopQrCamera(); return; }
+    try {
+        qrCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qrVideoFeed');
+        video.srcObject = qrCamStream;
+        box.style.display = 'block';
+
+        const canvas = document.getElementById('qrHiddenCanvas');
+        const ctx = canvas.getContext('2d');
+        qrScanTimer = setInterval(() => {
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.height = video.videoHeight;
+                canvas.width = video.videoWidth;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imgData.data, imgData.width, imgData.height);
+                if (code && code.data) {
+                    document.getElementById('qrToIdInp').value = code.data.toUpperCase().trim();
+                    lookupQrReceiver();
+                    stopQrCamera();
+                }
+            }
+        }, 400);
+    } catch (err) { alert('कैमरा एक्सेस नहीं मिला: ' + err.message); }
+}
+
+function stopQrCamera() {
+    if (qrScanTimer) { clearInterval(qrScanTimer); qrScanTimer = null; }
+    if (qrCamStream) { qrCamStream.getTracks().forEach(t => t.stop()); qrCamStream = null; }
+    document.getElementById('qrCameraBox').style.display = 'none';
+}
+
+function decodeQrFromGallery(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.getElementById('qrHiddenCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width; canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height);
+            if (code && code.data) {
+                document.getElementById('qrToIdInp').value = code.data.toUpperCase().trim();
+                lookupQrReceiver();
+            } else { alert('❌ इस इमेज में कोई वैध QR कोड नहीं मिला!'); }
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+async function submitQrWalletPayment() {
+    const url  = localStorage.getItem('vm_gas_url');
+    const toId = document.getElementById('qrToIdInp').value.toUpperCase().trim();
+    const amt  = Number(document.getElementById('qrPayAmtInp').value) || 0;
+    const note = document.getElementById('qrPayNoteInp').value.trim();
+    const pin  = document.getElementById('qrPayPinInp').value.trim();
+
+    if (!toId || amt <= 0 || !pin) return alert('⚠️ कृपया प्राप्तकर्ता ID, राशि और 4-अंकीय Wallet PIN डालें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_qr_pay', from_id: LOGGED_ID, to_id: toId, password: sessionStorage.getItem('vm_w_pass'), wallet_pin: pin, amount: amt, note })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            document.getElementById('qrPayAmtInp').value = '';
+            document.getElementById('qrPayPinInp').value = '';
+            alert(`✅ ₹${amt} का QR पेमेंट ${data.to_name} (${toId}) को सफलतापूर्वक भेज दिया गया!`);
+            renderWalletDashboard();
+        } else { alert(data.error || 'पेमेंट विफल'); }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+async function submitBalanceRequest() {
+    const url  = localStorage.getItem('vm_gas_url');
+    const amt  = Number(document.getElementById('reqBalAmtInp').value) || 0;
+    const mode = document.getElementById('reqBalModeInp').value;
+    const utr  = document.getElementById('reqBalUtrInp').value.trim();
+    if (amt < 50 || !utr) return alert('⚠️ कृपया राशि (₹50+) और UTR / रेफरेंस नंबर डालें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_request_balance', member_id: LOGGED_ID, password: sessionStorage.getItem('vm_w_pass'), amount: amt, pay_mode: mode, utr_no: utr })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            document.getElementById('reqBalAmtInp').value = '';
+            document.getElementById('reqBalUtrInp').value = '';
+            alert(`✅ आपका ₹${amt} का Add Money अनुरोध (ID: ${data.req_id}) भेज दिया गया है! एडमिन स्वीकृति के बाद शॉपिंग वॉलेट में जुड़ जाएगा।`);
+            renderWalletDashboard();
+        } else { alert(data.error || 'त्रुटि हुई'); }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+async function transferToShoppingWallet() {
+    const url = localStorage.getItem('vm_gas_url');
+    const amt = Number(document.getElementById('trShopAmtInp').value) || 0;
+    const pin = document.getElementById('trShopPinInp').value.trim();
+    if (amt <= 0 || !pin) return alert('⚠️ कृपया ट्रांसफर राशि और 4-अंकीय Wallet PIN डालें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_transfer_to_shopping', member_id: LOGGED_ID, password: sessionStorage.getItem('vm_w_pass'), wallet_pin: pin, amount: amt })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            document.getElementById('trShopAmtInp').value = '';
+            document.getElementById('trShopPinInp').value = '';
+            alert(`⚡ ₹${amt} तुरंत आपके शॉपिंग वॉलेट में जुड़ गए हैं!`);
+            renderWalletDashboard();
+        } else { alert(data.error || 'त्रुटि हुई'); }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+async function submitWithdrawal() {
+    const url = localStorage.getItem('vm_gas_url');
+    const amt = Number(document.getElementById('wdAmtInp').value) || 0;
+    const upi = document.getElementById('wdUpiInp').value.trim();
+    const pin = document.getElementById('wdPinInp').value.trim();
+    if (amt < 100 || !upi || !pin) return alert('⚠️ कृपया राशि (₹100+), UPI ID और 4-अंकीय Wallet PIN डालें!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_withdraw_request', member_id: LOGGED_ID, password: sessionStorage.getItem('vm_w_pass'), wallet_pin: pin, amount: amt, upi_id: upi })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            document.getElementById('wdAmtInp').value = '';
+            document.getElementById('wdPinInp').value = '';
+            alert('✅ आपका ₹' + amt + ' का बैंक निकासी अनुरोध एडमिन स्वीकृति हेतु भेज दिया गया है!');
+            renderWalletDashboard();
+        } else { alert(data.error || 'त्रुटि हुई'); }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+function uploadMemberPhoto(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const url = localStorage.getItem('vm_gas_url');
+    const msgEl = document.getElementById('photoUploadMsg');
+    msgEl.innerText = '⏳ फोटो अपलोड हो रही है...';
+
+    const reader = new FileReader();
+    reader.onload = async function(ev) {
+        const dataUrl = ev.target.result;
+        document.getElementById('setProfilePreview').innerHTML = `<img src="${dataUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+        const base64 = dataUrl.split(',')[1];
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                body: JSON.stringify({ action: 'member_upload_photo', member_id: LOGGED_ID, password: sessionStorage.getItem('vm_w_pass'), mime_type: file.type || 'image/jpeg', base64 })
+            });
+            const data = await res.json();
+            if (data.ok && data.state) {
+                APP_STATE = data.state;
+                document.getElementById('setPhotoUrlHidden').value = data.photo_url;
+                msgEl.innerText = '✅ प्रोफ़ाइल फोटो सेव हो गई है!';
+                renderWalletDashboard();
+            } else { msgEl.innerText = data.error || '❌ अपलोड विफल'; }
+        } catch (e) { msgEl.innerText = '❌ त्रुटि: ' + e.message; }
+    };
+    reader.readAsDataURL(file);
+}
+
+async function saveMemberSettings() {
+    const url = localStorage.getItem('vm_gas_url');
+    const oldPass = document.getElementById('setOldPassInp').value.trim();
+    const newPass = document.getElementById('setNewPassInp').value.trim();
+    const newPin  = document.getElementById('setNewPinInp').value.trim();
+    const newUpi  = document.getElementById('setUpiInp').value.trim();
+    const photoUrl = document.getElementById('setPhotoUrlHidden').value.trim();
+
+    if (!oldPass) return alert('⚠️ पुष्टि करने के लिए अपना वर्तमान पासवर्ड डालें!');
+    if (newPin && newPin.length !== 4) return alert('⚠️ Wallet PIN ठीक 4 अंकों का होना चाहिए!');
+
+    document.getElementById('loaderBar').style.display = 'block';
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'member_update_profile', member_id: LOGGED_ID, old_password: oldPass, new_password: newPass || oldPass, wallet_pin: newPin, upi_id: newUpi, photo_url: photoUrl })
+        });
+        const data = await res.json();
+        if (data.ok && data.state) {
+            APP_STATE = data.state;
+            if (data.new_password) sessionStorage.setItem('vm_w_pass', data.new_password);
+            document.getElementById('setOldPassInp').value = '';
+            document.getElementById('setNewPassInp').value = '';
+            alert('✅ आपकी प्रोफ़ाइल और पासवर्ड सेटिंग्स सफलतापूर्वक अपडेट हो गई हैं!');
+            renderWalletDashboard();
+        } else { alert(data.error || 'त्रुटि हुई'); }
+    } catch (e) { alert('त्रुटि: ' + e.message); }
+    finally { document.getElementById('loaderBar').style.display = 'none'; }
+}
+
+if (savedUrl && sessionStorage.getItem('vm_w_id') && sessionStorage.getItem('vm_w_pass')) {
+    document.getElementById('wMidInp').value = sessionStorage.getItem('vm_w_id');
+    document.getElementById('wPassInp').value = sessionStorage.getItem('vm_w_pass');
+    loginMemberWallet(new Event('submit'));
+}
+</script>
+
+</body>
+</html>
