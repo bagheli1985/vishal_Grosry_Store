@@ -44,7 +44,7 @@
         }
 
         .sidebar {
-            width: 245px;
+            width: 255px;
             background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
             color: #f8fafc;
             position: fixed;
@@ -92,14 +92,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 9px;
+            gap: 8px;
             padding: 9px 11px;
             margin-bottom: 3px;
             border: none;
             border-radius: 8px;
             background: transparent;
             color: #cbd5e1;
-            font-size: 13px;
+            font-size: 12.8px;
             font-weight: 600;
             cursor: pointer;
             text-align: left;
@@ -139,7 +139,7 @@
 
         /* Right Content Area */
         .main-workspace {
-            margin-left: 245px;
+            margin-left: 255px;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -443,14 +443,22 @@
                 <span class="sb-btn-left"><span class="ico">📒</span><span>उधार खाता</span></span>
             </button>
 
-            <div class="sb-section-label">नेटवर्क एवं पेआउट</div>
+            <div class="sb-section-label">नेटवर्क, वॉलेट एवं पेआउट</div>
             <button class="sb-btn" onclick="showPage('tree', this, '🌳 जनरेशन ट्री एवं आय विवरण')">
                 <span class="sb-btn-left"><span class="ico">🌳</span><span>जनरेशन ट्री</span></span>
             </button>
-            <button class="sb-btn" onclick="showPage('closing', this, '🏆 मासिक क्लोजिंग व अप्रूवल्स')">
-                <span class="sb-btn-left"><span class="ico">🏆</span><span>मासिक क्लोजिंग</span></span>
+
+            <!-- बटन 1: मेंबर रिक्वेस्ट बैलेंस (Top-up) + मेंबर निकासी अनुरोध (Withdrawal) -->
+            <button class="sb-btn" onclick="showPage('wallet_approvals', this, '💳 मेंबर रिक्वेस्ट बैलेंस व निकासी अप्रूवल')">
+                <span class="sb-btn-left"><span class="ico">💳</span><span>रिक्वेस्ट व निकासी</span></span>
                 <span id="navPendingBadge" style="background:#dc2626; color:white; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; display:none;">0</span>
             </button>
+
+            <!-- बटन 2: मासिक पेआउट क्लोजिंग एवं पूर्ण हो चुकी क्लोजिंग का इतिहास -->
+            <button class="sb-btn" onclick="showPage('closing', this, '🏆 मासिक क्लोजिंग एवं इतिहास')">
+                <span class="sb-btn-left"><span class="ico">🏆</span><span>मासिक क्लोजिंग</span></span>
+            </button>
+
             <button class="sb-btn" onclick="showPage('members', this, '👥 मेंबर डेटाबेस एवं वॉलेट')">
                 <span class="sb-btn-left"><span class="ico">👥</span><span>मेंबर डेटाबेस</span></span>
             </button>
@@ -763,14 +771,15 @@
                 </div>
             </div>
 
-            <!-- 7. MONTHLY CLOSING, BALANCE TOP-UP REQUESTS & WALLET WITHDRAWALS -->
-            <div id="page_closing" class="page">
+            <!-- 7A. अलग बटन 1: मेंबर रिक्वेस्ट बैलेंस (Shopping Wallet Top-up) + मेंबर निकासी अनुरोध (Commission Wallet Withdrawal) -->
+            <div id="page_wallet_approvals" class="page">
+                <!-- डैशबोर्ड 1: मेंबर रिक्वेस्ट बैलेंस और शॉपिंग वॉलेट टॉप-अप -->
                 <div class="panel" style="border-top:4px solid #0d9488; background:#f0fdfa;">
                     <h3>
-                        <span>➕ मेंबर्स के रिक्वेस्ट बैलेंस अनुरोध (Shopping Wallet Top-Up Approvals)</span>
+                        <span>➕ मेंबर रिक्वेस्ट बैलेंस — शॉपिंग वॉलेट टॉप-अप (Shopping Wallet Top-Up)</span>
                         <span class="badge-pending" id="balReqPendingCount">0 Pending</span>
                     </h3>
-                    <div class="scroll-list-box" style="max-height:260px;">
+                    <div class="scroll-list-box" style="max-height:310px;">
                         <table>
                             <thead>
                                 <tr>
@@ -787,6 +796,32 @@
                     </div>
                 </div>
 
+                <!-- डैशबोर्ड 2: मेंबर निकासी अनुरोध - कमीशन वॉलेट विड्रॉल -->
+                <div class="panel" style="border-top:4px solid #d97706; background:#fffbeb;">
+                    <h3>
+                        <span>🏦 मेंबर निकासी अनुरोध — कमीशन वॉलेट विड्रॉल (Commission Wallet Withdrawal)</span>
+                        <span class="badge-pending" id="wdReqPendingCount">0 Pending</span>
+                    </h3>
+                    <div class="scroll-list-box" style="max-height:310px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Withdrawal ID / दिनांक</th>
+                                    <th>मेंबर ID व नाम</th>
+                                    <th>राशि (₹)</th>
+                                    <th>UPI ID / बैंक विवरण</th>
+                                    <th>स्टेटस / एक्शन</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminWithdrawalsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7B. अलग बटन 2: मासिक पेआउट क्लोजिंग एवं पूर्ण हो चुकी क्लोजिंग का इतिहास -->
+            <div id="page_closing" class="page">
+                <!-- डैशबोर्ड 1: मासिक पेआउट क्लोजिंग एवं कमीशन वॉलेट वितरण -->
                 <div class="panel" style="border-top:4px solid #16a34a;">
                     <h3>
                         <span>🏆 मासिक पेआउट क्लोजिंग एवं कमीशन वॉलेट वितरण (Monthly Closing Engine)</span>
@@ -795,7 +830,7 @@
                             <button class="btn" style="background:#16a34a; padding:8px 16px;" onclick="executeMonthlyClosing()">🚀 क्लोजिंग चलाएं व कमीशन वॉलेट में जमा करें</button>
                         </div>
                     </h3>
-                    <div class="scroll-list-box" style="max-height:280px;">
+                    <div class="scroll-list-box" style="max-height:320px;">
                         <table>
                             <thead><tr><th>Member ID</th><th>नाम</th><th>Self BV</th><th>GBV</th><th>सकल आय</th><th>TDS</th><th>शुद्ध आय (Net ₹)</th></tr></thead>
                             <tbody id="closingPreviewBody"></tbody>
@@ -803,25 +838,24 @@
                     </div>
                 </div>
 
-                <div class="grid-2-eq">
-                    <div class="panel" style="border-top:4px solid #d97706;">
-                        <h3>🏦 मेंबर निकासी अनुरोध (Commission Wallet Withdrawals)</h3>
-                        <div class="scroll-list-box" style="max-height:280px;">
-                            <table>
-                                <thead><tr><th>ID / दिनांक</th><th>मेंबर</th><th>राशि</th><th>UPI / बैंक</th><th>स्टेटस / एक्शन</th></tr></thead>
-                                <tbody id="adminWithdrawalsBody"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="panel" style="border-top:4px solid #2563eb;">
-                        <h3>📜 पूर्ण हो चुकी क्लोजिंग का इतिहास (Payout History)</h3>
-                        <div class="scroll-list-box" style="max-height:280px;">
-                            <table>
-                                <thead><tr><th>माह</th><th>मेंबर</th><th>शुद्ध आय</th><th>दिनांक</th></tr></thead>
-                                <tbody id="payoutHistoryBody"></tbody>
-                            </table>
-                        </div>
+                <!-- डैशबोर्ड 2: पूर्ण हो चुकी क्लोजिंग का इतिहास -->
+                <div class="panel" style="border-top:4px solid #2563eb;">
+                    <h3>📜 पूर्ण हो चुकी क्लोजिंग का इतिहास (Payout History)</h3>
+                    <div class="scroll-list-box" style="max-height:320px;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Payout ID</th>
+                                    <th>माह (Month)</th>
+                                    <th>मेंबर ID व नाम</th>
+                                    <th>सकल आय</th>
+                                    <th>TDS</th>
+                                    <th>शुद्ध आय (Net ₹)</th>
+                                    <th>विवरण / दिनांक</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payoutHistoryBody"></tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -1175,15 +1209,15 @@ const DEFAULT_ROYALTY_SLABS = [
     { pin: 'Star Platinum', main_bv: 350000, other_bv: 350000, pct: 8 }
 ];
 const DEFAULT_UPLINE_ROY_SLABS = [
-    { legs_count: 1, pct: 1.0, label: '1 Leg 3.5L+ (Silver Upline)' },
-    { legs_count: 2, pct: 2.0, label: '2 Legs 3.5L+ (Gold Upline)' },
-    { legs_count: 3, pct: 3.0, label: '3 Legs 3.5L+ (Emerald Upline)' },
-    { legs_count: 4, pct: 4.0, label: '4+ Legs 3.5L+ (Diamond Upline)' }
+    { legs_count: 1, pct: 1.0, label: '1 Leg 3.5L+' },
+    { legs_count: 2, pct: 2.0, label: '2 Legs 3.5L+' },
+    { legs_count: 3, pct: 3.0, label: '3 Legs 3.5L+' },
+    { legs_count: 4, pct: 4.0, label: '4+ Legs 3.5L+' }
 ];
 const DEFAULT_CTO_SLABS = [
-    { min_sbv: 200, pct: 2.0, label: '200+ SBV Smart Buyer' },
-    { min_sbv: 500, pct: 2.0, label: '500+ SBV Super Buyer' },
-    { min_sbv: 1000, pct: 1.0, label: '1000+ SBV Star Buyer' }
+    { min_sbv: 200, pct: 2.0, label: '200+ SBV' },
+    { min_sbv: 500, pct: 2.0, label: '500+ SBV' },
+    { min_sbv: 1000, pct: 1.0, label: '1000+ SBV' }
 ];
 const DEFAULT_TECH_SLABS = [
     { pin: 'Pearl', each_leg_bv: 500000, pct: 1 }, { pin: 'Star Pearl', each_leg_bv: 1000000, pct: 1.75 },
@@ -1495,26 +1529,15 @@ function computeMonthlyNetworkReport(month) {
         m.tds   = (m.gross * tdsPct) / 100;
         m.net   = m.gross - m.tds;
     });
-	
-// जांचें कि क्या इस महीने की क्लोजिंग पहले ही हो चुकी है
-    const isMonthClosed = (APP_STATE.payouts || []).some(p => String(p.month).trim() === String(month).trim());
 
+    const isMonthClosed = (APP_STATE.payouts || []).some(p => String(p.month).trim() === String(month).trim());
     if (isMonthClosed) {
         Object.values(map).forEach(m => {
-            m.perfInc = 0;
-            m.royInc = 0;
-            m.upRoyInc = 0;
-            m.techInc = 0;
-            m.ctoInc = 0;
-            m.gross = 0;
-            m.tds = 0;
-            m.net = 0;
+            m.perfInc = 0; m.royInc = 0; m.upRoyInc = 0; m.techInc = 0; m.ctoInc = 0; m.gross = 0; m.tds = 0; m.net = 0;
         });
     }
 
     return { map, children, totalMonthBv, royCapBv, upRoySlabBv, isMonthClosed };
-
-    return { map, children, totalMonthBv, royCapBv, upRoySlabBv };
 }
 
 // ============================================================
@@ -1795,7 +1818,7 @@ function renderAllUI() {
     renderMembersListBox();
     renderStockList();
     renderGenerationTree();
-    renderClosingPreview();
+    renderWalletApprovalsAndClosing();
 }
 
 function recalcLivePctIndicator() {
@@ -2076,10 +2099,10 @@ function renderGenerationTree() {
     const leader = rep.map[rootId] || Object.values(rep.map)[0];
     if (!leader) return;
 
+    const closedTag = rep.isMonthClosed ? ' | ✅ [क्लोजिंग पूर्ण — वॉलेट में जमा]' : '';
     document.getElementById('trPinBadge').innerText = leader.pin;
     document.getElementById('trLeaderName').innerText = `${leader.full_name} (${leader.member_id})`;
-    const closedTag = rep.isMonthClosed ? ' | ✅ [क्लोजिंग पूर्ण — वॉलेट में जमा]' : ' | ⏳ [चालू माह — संभावित आय]';
-    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team}${closedTag}`;
+    document.getElementById('trTeamMeta').innerText = `माह: ${month} | कुल टीम: ${leader.team} | 3.5L+ लेग्स: ${leader.royLegsAchieved}${closedTag}`;
     document.getElementById('trSbv').innerText = leader.sbv;
     document.getElementById('trDlbv').innerText = leader.dlbv;
     document.getElementById('trPct').innerText = leader.pct + '%';
@@ -2114,18 +2137,28 @@ function renderGenerationTree() {
         }).join('');
 }
 
-// Monthly Closing, Balance Top-Up Approvals & Withdrawals
+// ============================================================
+// 2 SEPARATE SECTIONS:
+// SECTION A: WALLET APPROVALS (Request Balance + Withdrawal)
+// SECTION B: MONTHLY CLOSING + PAYOUT HISTORY
+// ============================================================
 let LAST_CLOSING_LIST = [];
-function renderClosingPreview() {
+function renderWalletApprovalsAndClosing() {
     const month = document.getElementById('closingMonthInp').value || todayStr.slice(0, 7);
     const rep = computeMonthlyNetworkReport(month);
     LAST_CLOSING_LIST = Object.values(rep.map).filter(m => m.net > 0);
 
+    // 1. मेंबर रिक्वेस्ट बैलेंस (Shopping Wallet Top-up)
     const allReqs = (APP_STATE.balance_requests || []).slice().reverse();
     const pendingReqs = allReqs.filter(r => r.status === 'Pending');
     document.getElementById('balReqPendingCount').innerText = `${pendingReqs.length} Pending`;
 
-    const pendingWds = (APP_STATE.withdrawals || []).filter(w => w.status === 'Pending');
+    // 2. मेंबर निकासी अनुरोध (Commission Wallet Withdrawal)
+    const allWds = (APP_STATE.withdrawals || []).slice().reverse();
+    const pendingWds = allWds.filter(w => w.status === 'Pending');
+    document.getElementById('wdReqPendingCount').innerText = `${pendingWds.length} Pending`;
+
+    // साइडबार लाल बैज अपडेट
     const totalPendingBadge = pendingReqs.length + pendingWds.length;
     const badgeEl = document.getElementById('navPendingBadge');
     if (totalPendingBadge > 0) {
@@ -2151,31 +2184,53 @@ function renderClosingPreview() {
             </td>
         </tr>`).join('');
 
-    document.getElementById('closingPreviewBody').innerHTML = LAST_CLOSING_LIST.length === 0
-        ? '<tr><td colspan="7" align="center" style="color:#64748b;">इस माह में कोई पात्र पेआउट नहीं है।</td></tr>'
-        : LAST_CLOSING_LIST.map(m => `<tr>
-            <td><b>${m.member_id}</b></td><td>${m.full_name}</td><td>${m.sbv}</td><td>${m.gbv}</td>
-            <td>₹${m.gross.toFixed(2)}</td><td style="color:#dc2626;">₹${m.tds.toFixed(2)}</td><td style="color:#16a34a; font-weight:bold;">₹${m.net.toFixed(2)}</td>
+    document.getElementById('adminWithdrawalsBody').innerHTML = allWds.length === 0
+        ? '<tr><td colspan="5" align="center" style="padding:14px; color:#64748b;">कोई निकासी अनुरोध नहीं है।</td></tr>'
+        : allWds.map(w => `<tr>
+            <td><b>${w.wd_id}</b><br><small>${w.created_at}</small></td>
+            <td><b>${w.full_name}</b> (${w.member_id})</td>
+            <td style="color:#d97706; font-weight:bold; font-size:14px;">₹${w.amount}</td>
+            <td><code>${w.upi_id}</code></td>
+            <td style="white-space:nowrap;">
+                ${w.status === 'Pending'
+                    ? `<button class="btn" style="background:#16a34a;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Paid'})">✅ Paid (Approve)</button>
+                       <button class="btn" style="background:#dc2626;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Rejected'})">✕ Reject</button>`
+                    : `<b style="color:${w.status==='Paid'?'#16a34a':'#dc2626'};">${w.status}</b>`}
+            </td>
         </tr>`).join('');
 
-    document.getElementById('adminWithdrawalsBody').innerHTML = (APP_STATE.withdrawals || []).slice().reverse().map(w => `<tr>
-        <td><b>${w.wd_id}</b><br><small>${w.created_at}</small></td>
-        <td>${w.full_name} (${w.member_id})</td>
-        <td><b>₹${w.amount}</b></td>
-        <td>${w.upi_id}</td>
-        <td>${w.status === 'Pending'
-            ? `<button class="btn" style="background:#16a34a;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Paid'})">✅ Paid</button> <button class="btn" style="background:#dc2626;" onclick="callGasApi({action:'update_withdrawal_status', wd_id:'${w.wd_id}', status:'Rejected'})">✕</button>`
-            : `<b>${w.status}</b>`}</td>
-    </tr>`).join('');
+    // 3. मासिक पेआउट क्लोजिंग प्रीव्यू
+    document.getElementById('closingPreviewBody').innerHTML = rep.isMonthClosed
+        ? `<tr><td colspan="7" align="center" style="padding:18px; color:#16a34a; font-weight:bold;">✅ माह ${month} की क्लोजिंग पहले ही पूर्ण हो चुकी है और कमीशन वॉलेट में राशि जमा की जा चुकी है।</td></tr>`
+        : (LAST_CLOSING_LIST.length === 0
+            ? '<tr><td colspan="7" align="center" style="color:#64748b;">इस माह में कोई पात्र पेआउट नहीं है।</td></tr>'
+            : LAST_CLOSING_LIST.map(m => `<tr>
+                <td><b>${m.member_id}</b></td><td>${m.full_name}</td><td>${m.sbv}</td><td>${m.gbv}</td>
+                <td>₹${m.gross.toFixed(2)}</td><td style="color:#dc2626;">₹${m.tds.toFixed(2)}</td><td style="color:#16a34a; font-weight:bold;">₹${m.net.toFixed(2)}</td>
+            </tr>`).join(''));
 
-    document.getElementById('payoutHistoryBody').innerHTML = (APP_STATE.payouts || []).slice().reverse().map(p => `<tr>
-        <td><b>${p.month}</b></td><td>${p.full_name} (${p.member_id})</td><td style="color:#16a34a; font-weight:bold;">₹${p.net_amount}</td><td><small>${p.created_at}</small></td>
-    </tr>`).join('');
+    // 4. पूर्ण हो चुकी क्लोजिंग का इतिहास
+    const allPayouts = (APP_STATE.payouts || []).slice().reverse();
+    document.getElementById('payoutHistoryBody').innerHTML = allPayouts.length === 0
+        ? '<tr><td colspan="7" align="center" style="padding:14px; color:#64748b;">अभी तक कोई मासिक क्लोजिंग इतिहास दर्ज नहीं है।</td></tr>'
+        : allPayouts.map(p => `<tr>
+            <td><b>${p.payout_id}</b></td>
+            <td><span style="background:#dbeafe; color:#1e40af; padding:2px 7px; border-radius:8px; font-weight:bold;">${p.month}</span></td>
+            <td><b>${p.full_name}</b> (${p.member_id})</td>
+            <td>₹${Number(p.gross_amount || 0).toFixed(2)}</td>
+            <td style="color:#dc2626;">₹${Number(p.tds_amount || 0).toFixed(2)}</td>
+            <td style="color:#16a34a; font-weight:bold;">₹${Number(p.net_amount || 0).toFixed(2)}</td>
+            <td><small>${p.summary || ''} • ${p.created_at}</small></td>
+        </tr>`).join('');
+}
+
+function renderClosingPreview() {
+    renderWalletApprovalsAndClosing();
 }
 
 function executeMonthlyClosing() {
     const month = document.getElementById('closingMonthInp').value;
-    if (LAST_CLOSING_LIST.length === 0) return alert('कोई पात्र मेंबर नहीं है!');
+    if (LAST_CLOSING_LIST.length === 0) return alert('कोई पात्र मेंबर नहीं है या इस माह की क्लोजिंग हो चुकी है!');
     if (!confirm(`क्या आप वाकई माह ${month} की क्लोजिंग चलाकर ${LAST_CLOSING_LIST.length} मेंबर्स के कमीशन वॉलेट में शुद्ध आय जमा करना चाहते हैं?`)) return;
     const payloadList = LAST_CLOSING_LIST.map(m => ({
         member_id: m.member_id, full_name: m.full_name, gross: m.gross.toFixed(2), tds: m.tds.toFixed(2), net: m.net.toFixed(2), summary: `${m.pin} | GBV:${m.gbv}`
