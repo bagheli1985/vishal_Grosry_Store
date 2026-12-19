@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ezykart वेलनेस एडवाइजर एवं मेंबर डैशबोर्ड</title>
+    <style>
+        :root {
+            --primary: #14532d;
+            --primary-mid: #166534;
+            --primary-soft: #dcfce7;
+            --blue: #1d4ed8;
+            --blue-soft: #eff6ff;
+            --amber: #b45309;
+            --amber-soft: #fef3c7;
+            --red: #b91c1c;
+            --red-soft: #fee2e2;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #cbd5e1;
+            --header-h: 68px;
+            --sidebar-w: 265px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            line-height: 1.65;
+            font-size: 16px;
+        }
+
+        /* लॉगिन एवं रेफरल रजिस्ट्रेशन स्क्रीन */
+        .auth-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f3d22 0%, #166534 50%, #1e3a8a 100%);
+            padding: 16px;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 470px;
+            border-radius: 18px;
+            padding: 26px 24px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .auth-tab-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 9px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            background: transparent;
+            color: #475569;
+        }
+
+        .auth-tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(20, 83, 45, 0.25);
+        }
+
+        .auth-header { text-align: center; margin-bottom: 16px; }
+        .auth-header h2 { margin: 4px 0; font-size: 21px; color: var(--primary); }
+        .auth-header p { margin: 0; font-size: 13.5px; color: var(--muted); }
+        .auth-field { margin-bottom: 13px; }
+
+        .auth-msg {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .auth-msg.err { background: var(--red-soft); border: 1px solid #f87171; color: var(--red); }
+        .auth-msg.ok { background: var(--primary-soft); border: 1px solid #22c55e; color: var(--primary); }
+        .ref-verified-badge { font-size: 13px; font-weight: 700; margin-top: 4px; color: #15803d; }
+
+        .btn-auth {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-auth:disabled { background: #94a3b8; cursor: wait; }
+
+        /* मुख्य मेंबर डैशबोर्ड */
+        #appWrapper {
+            display: none;
+            padding-top: calc(var(--header-h) + 14px);
+            padding-left: calc(var(--sidebar-w) + 16px);
+            padding-right: 16px;
+            padding-bottom: 85px;
+            transition: padding-left 0.25s ease;
+        }
+
+        body.sidebar-collapsed #appWrapper { padding-left: 16px; }
+        body.customer-mode .dist-only { display: none !important; }
+
+        .fixed-header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: var(--header-h);
+            background: linear-gradient(135deg, #0f3d22, #166534);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            z-index: 1000;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+            gap: 10px;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 10px; }
+
+        .menu-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            font-size: 14.5px;
+            font-weight: 700;
+            padding: 7px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .header-title-wrap h1 { margin: 0; font-size: 17.5px; line-height: 1.25; }
+        .header-title-wrap p { margin: 0; font-size: 12px; color: #bbf7d0; font-weight: 600; }
+        .header-right { display: flex; align-items: center; gap: 8px; }
+
+        .mode-toggle-btn {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1.5px solid #f59e0b;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        body.customer-mode .mode-toggle-btn {
+            background: #dcfce7;
+            color: #14532d;
+            border-color: #22c55e;
+        }
+
+        .btn-logout {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .fixed-sidebar {
+            position: fixed;
+            top: var(--header-h);
+            left: 0; bottom: 0;
+            width: var(--sidebar-w);
+            background: #ffffff;
+            border-right: 1.5px solid var(--border);
+            padding: 14px 12px;
+            z-index: 950;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.25s ease;
+        }
+
+        body.sidebar-collapsed .fixed-sidebar { transform: translateX(-100%); }
+
+        .sidebar-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px 6px 6px;
+            border-bottom: 1px dashed var(--border);
+            margin-bottom: 2px;
+        }
+
+        .sidebar-label { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--muted); }
+
+        .btn-hide-side {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .side-btn {
+            width: 100%;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            padding: 10px 11px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e293b;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            transition: all 0.2s;
+        }
+
+        .side-btn:hover { background: #f0fdf4; border-color: #86efac; }
+        .side-btn.active { background: var(--primary); border-color: var(--primary); color: white; box-shadow: 0 4px 10px rgba(20, 83, 45, 0.22); }
+
+        .sidebar-advisor-card {
+            margin-top: auto;
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12.5px;
+            color: #14532d;
+        }
+
+        @media (max-width: 820px) {
+            #appWrapper { padding-left: 12px; padding-right: 12px; }
+            .fixed-sidebar { transform: translateX(-100%); }
+            .fixed-sidebar.mobile-open { transform: translateX(0); }
+            .header-title-wrap h1 { font-size: 14.5px; }
+            .header-title-wrap p { display: none; }
+        }
+
+        .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 900; }
+        .sidebar-backdrop.show { display: block; }
+        .main-content { max-width: 1040px; margin: 0 auto; }
+
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 720px) { .kpi-strip { grid-template-columns: 1fr 1fr; } }
+
+        .kpi-box {
+            background: white;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary);
+        }
+
+        .kpi-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+        .kpi-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+        .active-patient-bar {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .active-patient-select-wrap { flex: 2; min-width: 260px; }
+
+        .active-patient-info {
+            flex: 1.5;
+            min-width: 230px;
+            font-size: 13.5px;
+            color: #1e3a8a;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-quick-new-pat {
+            background: var(--blue);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        label { display: block; font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 4px; }
+        .req { color: #dc2626; font-weight: 900; }
+
+        input[type="text"], input[type="tel"], input[type="number"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 15.5px;
+            outline: none;
+            background: #fff;
+            color: var(--text);
+        }
+
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(20, 83, 45, 0.15); }
+
+        .panel-card {
+            background: var(--card);
+            padding: 18px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
+        }
+
+        .reg-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .search-mic-wrap { display: flex; gap: 8px; align-items: center; }
+
+        .btn-mic {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-mic.listening { background: #15803d; animation: pulseMic 1s infinite; }
+
+        @keyframes pulseMic {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 650px) { .filter-row { grid-template-columns: 1fr; } }
+
+        .sym-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1.5px dashed var(--border);
+            margin-bottom: 12px;
+        }
+
+        .sym-header-title { font-size: 16px; font-weight: 700; }
+        .sym-count-pill { background: var(--primary-soft); color: var(--primary); padding: 5px 14px; border-radius: 20px; font-size: 14px; font-weight: 800; }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+            gap: 10px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 550px) { .symptoms-grid { grid-template-columns: 1fr; } }
+
+        .sym-chip {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .sym-chip input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); flex-shrink: 0; }
+        .sym-chip.checked { background: var(--primary-soft); border-color: var(--primary); color: #0f3d22; font-weight: 700; }
+
+        .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .btn-submit {
+            flex: 2;
+            min-width: 220px;
+            padding: 14px 20px;
+            background: var(--blue);
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            flex: 0.6;
+            min-width: 100px;
+            padding: 13px 16px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .save-toast {
+            display: none;
+            background: #dcfce7;
+            border: 1.5px solid #22c55e;
+            color: #14532d;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 14.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .cards-list { display: flex; flex-direction: column; gap: 18px; }
+
+        .disease-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            border-top: 5px solid var(--primary);
+        }
+
+        .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 7px; }
+        .cat-badge { background: #e0f2fe; color: #0369a1; font-size: 12.5px; font-weight: 700; padding: 4px 11px; border-radius: 6px; }
+        .match-badge { background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 6px; border: 1px solid #86efac; }
+        .stock-ok { background: #dcfce7; color: #166534; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
+        .stock-low { background: #fef3c7; color: #92400e; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px; }
+        .stock-out { background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
+
+        .disease-title { margin: 0 0 12px 0; font-size: 20px; color: #0f172a; }
+
+        .syms-box {
+            background: var(--blue-soft);
+            border-left: 5px solid var(--blue);
+            padding: 13px 15px;
+            border-radius: 10px;
+            font-size: 16.5px;
+            line-height: 1.65;
+            margin-bottom: 14px;
+            color: #1e3a8a;
+        }
+
+        .med-breakdown-box {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }
+
+        .combo-highlight {
+            background: #dcfce7;
+            color: #0f3d22;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            border-left: 4px solid #15803d;
+        }
+
+        .med-item {
+            background: white;
+            border: 1px solid #bbf7d0;
+            padding: 10px 13px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            margin-bottom: 8px;
+        }
+
+        .med-item-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .med-name { font-weight: 800; color: #166534; font-size: 15.5px; }
+        .med-price-tag { background: #fef3c7; color: #92400e; font-weight: 800; font-size: 13px; padding: 2px 9px; border-radius: 6px; }
+
+        .dosage-line {
+            margin-top: 4px;
+            font-size: 13.5px;
+            color: #0369a1;
+            background: #f0f9ff;
+            padding: 4px 8px;
+            border-radius: 5px;
+        }
+
+        .total-cost-box {
+            background: #0f3d22;
+            color: #ffffff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .total-cost-main { font-size: 17px; font-weight: 800; }
+        .total-cost-sub { font-size: 13px; color: #bbf7d0; }
+
+        .diet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+        @media (max-width: 680px) { .diet-grid { grid-template-columns: 1fr; } }
+
+        .eat-box { background: #f8fafc; border: 1px solid var(--border); padding: 12px 14px; border-radius: 10px; font-size: 14.5px; }
+        .eat-box strong { color: #15803d; display: block; margin-bottom: 4px; }
+
+        .avoid-box { background: #fff1f2; border: 1px solid #fecdd3; padding: 12px 14px; border-radius: 10px; font-size: 14.5px; }
+        .avoid-box strong { color: #be123c; display: block; margin-bottom: 4px; }
+
+        .card-actions-bar { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+
+        .btn-confirm-save {
+            flex: 1.5;
+            min-width: 230px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-confirm-save.saved-done { background: #15803d; cursor: default; }
+
+        .btn-wa {
+            flex: 1;
+            min-width: 180px;
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .status-control-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 550px) { .status-control-row { grid-template-columns: 1fr; } }
+
+        .lab-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+        .lab-result-card { background: white; border-radius: 14px; padding: 16px 18px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); border-left: 6px solid #0284c7; }
+        .status-normal { border-left-color: #16a34a; }
+        .status-low { border-left-color: #d97706; background: #fffbeb; }
+        .status-high { border-left-color: #dc2626; background: #fef2f2; }
+
+        .table-wrap { overflow-x: auto; background: white; border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+        table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        th { background: var(--primary); color: white; padding: 12px 12px; text-align: left; white-space: nowrap; }
+        td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr.selected-row { background: #f0fdf4 !important; }
+
+        .qty-input { width: 62px !important; padding: 6px 8px !important; font-size: 14px !important; text-align: center; }
+        .price-pill { display: inline-block; background: #dcfce7; color: #14532d; font-weight: 800; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+        .price-empty { color: #94a3b8; font-size: 13px; font-style: italic; }
+
+        .sticky-cart-bar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-w);
+            right: 0;
+            background: #0f172a;
+            color: white;
+            padding: 12px 20px;
+            z-index: 980;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.25);
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            transition: left 0.25s ease;
+        }
+
+        body.sidebar-collapsed .sticky-cart-bar { left: 0; }
+        @media (max-width: 820px) { .sticky-cart-bar { left: 0; padding: 10px 14px; } }
+
+        .cart-totals-text { font-size: 14.5px; font-weight: 700; }
+        .cart-totals-text span.big-mrp { font-size: 18px; color: #4ade80; font-weight: 800; }
+
+        .loader { background: white; padding: 35px; border-radius: 14px; text-align: center; font-size: 16px; font-weight: 600; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<!-- ==========================================
+     1. एडवाइजर लॉगिन व रेफरल रजिस्ट्रेशन स्क्रीन
+     ========================================== -->
+<div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+        <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthMode('login')">🔐 मेंबर लॉगिन</button>
+            <button class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthMode('register')">🤝 नया रेफरल जॉइन</button>
+        </div>
+
+        <div class="auth-msg" id="authMsgBox"></div>
+
+        <!-- लॉगिन फ़ॉर्म -->
+        <div id="loginFormWrap">
+            <div class="auth-header">
+                <h2>🌿 Ezykart वेलनेस एडवाइजर लॉगिन</h2>
+                <p>अपनी Advisor ID और Password डालकर डैशबोर्ड खोलें।</p>
+            </div>
+
+            <div class="auth-field">
+                <label for="loginAdvisorId">वेलनेस एडवाइजर आईडी <span class="req">*</span></label>
+                <input type="text" id="loginAdvisorId" placeholder="उदाहरण: EZY101" style="text-transform:uppercase; font-weight:700;">
+            </div>
+
+            <div class="auth-field">
+                <label for="loginPassword">पासवर्ड (Password) <span class="req">*</span></label>
+                <input type="password" id="loginPassword" placeholder="अपना पासवर्ड दर्ज करें">
+            </div>
+
+            <button class="btn-auth" id="btnLoginSubmit" onclick="verifyAdvisorAndOpenApp()">🔓 लॉगिन करें व मेंबर डैशबोर्ड खोलें</button>
+        </div>
+
+        <!-- नया रेफरल रजिस्ट्रेशन फ़ॉर्म -->
+        <div id="registerFormWrap" style="display:none;">
+            <div class="auth-header">
+                <h2>🤝 रेफरल से नया एडवाइजर जुड़ें</h2>
+                <p>रजिस्ट्रेशन के बाद एडमिन द्वारा एक्टिवेशन होने पर आपकी आईडी चालू होगी।</p>
+            </div>
+
+            <div class="auth-field">
+                <label for="regRefId">रेफरल आईडी (Sponsor ID) <span class="req">*</span></label>
+                <input type="text" id="regRefId" placeholder="Sponsor ID (जैसे: EZY101)" style="text-transform:uppercase; font-weight:700;" onblur="checkReferrerName()">
+                <div class="ref-verified-badge" id="refNamePreview"></div>
+            </div>
+
+            <div class="auth-field">
+                <label for="regAdvName">आपका पूरा नाम <span class="req">*</span></label>
+                <input type="text" id="regAdvName" placeholder="अपना पूरा नाम लिखें">
+            </div>
+
+            <div class="auth-field">
+                <label for="regAdvMobile">मोबाइल नंबर (10 अंक) <span class="req">*</span></label>
+                <input type="tel" id="regAdvMobile" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+            </div>
+
+            <div class="auth-field">
+                <label for="regAdvCity">शहर / गांव / केंद्र <span class="req">*</span></label>
+                <input type="text" id="regAdvCity" placeholder="आपका शहर या गांव">
+            </div>
+
+            <div class="auth-field">
+                <label for="regAdvPass">अपना नया पासवर्ड बनाएं <span class="req">*</span></label>
+                <input type="password" id="regAdvPass" placeholder="कम से कम 4 अक्षर या अंक">
+            </div>
+
+            <button class="btn-auth" style="background:var(--blue);" id="btnRegisterAdv" onclick="submitReferralRegistration()">📝 रजिस्ट्रेशन सबमिट करें</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================
+     2. मेंबर / एडवाइजर मुख्य डैशबोर्ड
+     ========================================== -->
+<div id="appWrapper">
+    <header class="fixed-header">
+        <div class="header-left">
+            <button class="menu-toggle" onclick="toggleSidebar()" title="साइडबार दिखाएं या छिपाएं">☰ मेनू</button>
+            <div class="header-title-wrap">
+                <h1>🌿 Ezykart वेलनेस एडवाइजर डैशबोर्ड</h1>
+                <p id="headerAdvisorInfo">स्वागत है</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="mode-toggle-btn" id="modeToggleBtn" onclick="toggleCustomerMode()">👁️ एडवाइजर मोड</button>
+            <button class="btn-logout" onclick="logoutAdvisor()">🚪 लॉगआउट</button>
+        </div>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+    <aside class="fixed-sidebar" id="fixedSidebar">
+        <div class="sidebar-top-row">
+            <span class="sidebar-label">मेंबर मेनू</span>
+            <button class="btn-hide-side" onclick="toggleSidebar()">✕ छिपाएं</button>
+        </div>
+
+        <button class="side-btn active" id="navBtnPatientReg" onclick="switchTab('tabPatientReg', this)">
+            <span>👤</span>
+            <span>मरीज़ पंजीकरण एवं रिकॉर्ड</span>
+        </button>
+        <button class="side-btn" id="navBtnDisease" onclick="switchTab('tabDisease', this)">
+            <span>🩺</span>
+            <span>लक्षण व 53 रोग पहचान</span>
+        </button>
+        <button class="side-btn" id="navBtnLab" onclick="switchTab('tabLabCheck', this)">
+            <span>🩸</span>
+            <span>रक्त जांच रिपोर्ट डालें</span>
+        </button>
+        <button class="side-btn" id="navBtnProducts" onclick="switchTab('tabProducts', this)">
+            <span>💊</span>
+            <span>उत्पाद, स्टॉक व MRP लिस्ट</span>
+        </button>
+        <button class="side-btn" id="navBtnHistory" onclick="switchTab('tabHistory', this)">
+            <span>🔎</span>
+            <span>कन्फर्म ऑर्डर व फॉलो-अप</span>
+        </button>
+        <button class="side-btn" id="navBtnReferrals" onclick="switchTab('tabReferrals', this)">
+            <span>🤝</span>
+            <span>मेरी रेफरल टीम</span>
+        </button>
+        <button class="side-btn" id="navBtnRoutine" onclick="switchTab('tabRoutine', this)">
+            <span>🥗</span>
+            <span>दिनचर्या व स्पेशल किट्स</span>
+        </button>
+        <button class="side-btn" id="navBtnPassword" onclick="switchTab('tabPassword', this)">
+            <span>🔑</span>
+            <span>पासवर्ड बदलें</span>
+        </button>
+
+        <div class="sidebar-advisor-card" id="sidebarAdvisorCard">
+            <strong>🆔 लॉगिन एडवाइजर:</strong><br>
+            लोड हो रहा है...
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="kpi-strip">
+            <div class="kpi-box">
+                <div class="kpi-label">👥 मेरे कन्फर्म ऑर्डर</div>
+                <div class="kpi-val" id="kpiTotalPatients">0</div>
+            </div>
+            <div class="kpi-box" style="border-left-color:#1d4ed8;">
+                <div class="kpi-label">💰 कुल बिक्री (MRP)</div>
+                <div class="kpi-val" id="kpiTotalMrp">₹0</div>
+            </div>
+            <div class="kpi-box dist-only" style="border-left-color:#15803d;">
+                <div class="kpi-label">📈 रिटेल लाभ (Margin)</div>
+                <div class="kpi-val" style="color:#15803d;" id="kpiTotalMargin">₹0</div>
+            </div>
+            <div class="kpi-box dist-only" style="border-left-color:#d97706;">
+                <div class="kpi-label">⭐ कुल अर्जित BV</div>
+                <div class="kpi-val" style="color:#b45309;" id="kpiTotalBv">0 BV</div>
+            </div>
+        </div>
+
+        <div id="saveStatusBanner" class="save-toast"></div>
+
+        <!-- टैब 1: मरीज़ पंजीकरण -->
+        <div id="tabPatientReg">
+            <div class="panel-card" style="border-top: 5px solid var(--blue);">
+                <h2 style="margin:0 0 6px 0; font-size:20px; color:var(--blue);">👤 नया मरीज़ पंजीकरण एवं संपूर्ण रिकॉर्ड</h2>
+                <p style="margin:0 0 16px 0; font-size:14px; color:var(--muted);">
+                    यहाँ मरीज़ का पूरा विवरण एक बार सेव कर दें — इसके बाद <strong>लक्षण पहचान</strong>, <strong>रक्त जांच</strong> और <strong>उत्पाद लिस्ट</strong> में मरीज़ का नाम सीधे ड्रॉपडाउन से चुन सकेंगे।
+                </p>
+
+                <div class="reg-form-grid">
+                    <div>
+                        <label for="regPatName">मरीज़ का पूरा नाम <span class="req">*</span></label>
+                        <input type="text" id="regPatName" placeholder="उदाहरण: राजेश कुमार शर्मा">
+                    </div>
+                    <div>
+                        <label for="regPatMobile">मोबाइल नंबर (10 अंक) <span class="req">*</span></label>
+                        <input type="tel" id="regPatMobile" maxlength="10" placeholder="9876543210">
+                    </div>
+                    <div>
+                        <label for="regPatAge">उम्र (वर्ष) <span class="req">*</span></label>
+                        <input type="number" id="regPatAge" placeholder="38">
+                    </div>
+                    <div>
+                        <label for="regPatGender">लिंग (Gender)</label>
+                        <select id="regPatGender">
+                            <option value="पुरुष">पुरुष (Male)</option>
+                            <option value="महिला">महिला (Female)</option>
+                            <option value="अन्य">अन्य</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="regPatAddress">पूरा पता / गांव / शहर <span class="req">*</span></label>
+                        <input type="text" id="regPatAddress" placeholder="गांव/वार्ड, तहसील, जिला">
+                    </div>
+                    <div>
+                        <label for="regPatBloodWeight">ब्लड ग्रुप व वजन (वैकल्पिक)</label>
+                        <input type="text" id="regPatBloodWeight" placeholder="उदाहरण: B+ | 68 kg">
+                    </div>
+                </div>
+
+                <div style="margin-bottom:16px;">
+                    <label for="regPatMedicalNotes">पुरानी बीमारी, चल रही दवाइयां या एलर्जी (Medical History)</label>
+                    <textarea id="regPatMedicalNotes" rows="2" placeholder="जैसे: शुगर/बीपी की पुरानी दवा चल रही है..."></textarea>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-submit" style="background:var(--primary);" id="btnRegisterPatient" onclick="registerNewPatientProfile()">
+                        💾 मरीज़ का रिकॉर्ड सेव करें व लक्षण जांच पर जाएं
+                    </button>
+                    <button class="btn-reset" onclick="clearPatientRegForm()">फ़ॉर्म साफ करें</button>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <h3 style="margin:0; font-size:17.5px; color:#0f172a;">📒 मेरे रजिस्टर्ड मरीज़ों की सूची (<span id="regPatCount">0</span>)</h3>
+                    <input type="text" id="regPatDirectorySearch" style="max-width:320px;" placeholder="🔍 नाम, मोबाइल या गांव से खोजें..." oninput="renderRegisteredPatientsDirectory()">
+                </div>
+                <div class="table-wrap" id="registeredPatientsTableBox"></div>
+            </div>
+        </div>
+
+        <!-- टैब 2: लक्षण व रोग पहचान -->
+        <div id="tabDisease" style="display:none;">
+            <div class="active-patient-bar">
+                <div class="active-patient-select-wrap">
+                    <label style="font-size:13px; color:#1e3a8a;">👤 मरीज़ चुनें (रजिस्टर्ड सूची से):</label>
+                    <select class="patient-dropdown-sync" onchange="onSelectGlobalPatient(this.value)">
+                        <option value="">-- मरीज़ चुनें (नाम व मोबाइल) --</option>
+                    </select>
+                </div>
+                <div class="active-patient-info" id="activePatientInfoDisease">कोई मरीज़ नहीं चुना गया है</div>
+                <button class="btn-quick-new-pat" onclick="goToPatientRegistration()">➕ नया मरीज़ जोड़ें</button>
+            </div>
+
+            <div class="panel-card">
+                <div class="filter-row">
+                    <div class="search-mic-wrap">
+                        <input type="text" id="diseaseSearch" placeholder="🔍 रोग या लक्षण लिखें या बोलें..." oninput="renderSymptomCheckboxes()">
+                        <button class="btn-mic" id="btnVoiceMic" onclick="startHindiVoiceSearch()">🎤 बोलें</button>
+                    </div>
+                    <select id="categorySelect" onchange="renderSymptomCheckboxes()">
+                        <option value="">सभी स्वास्थ्य श्रेणियां (53 रोग)</option>
+                    </select>
+                </div>
+
+                <div class="sym-header">
+                    <span class="sym-header-title">👇 मरीज़ के लक्षण चुनें:</span>
+                    <span class="sym-count-pill" id="symCountBadge">चुने गए लक्षण: 0</span>
+                </div>
+                <div class="symptoms-grid" id="symptomCheckboxes"></div>
+
+                <div class="btn-row">
+                    <button class="btn-submit" onclick="showDiseaseResultsOnly()">🔍 संभावित बीमारी, स्टॉक, सेवन विधि व MRP देखें</button>
+                    <button class="btn-reset" onclick="resetDiseaseSection()">रीसेट करें</button>
+                </div>
+            </div>
+
+            <div id="diseaseResultSection" style="display:none;">
+                <div style="font-weight:800; font-size:16px; margin-bottom:12px; color:#1e293b;" id="diseaseResultHeading"></div>
+                <div id="diseaseCardsList" class="cards-list"></div>
+            </div>
+        </div>
+
+        <!-- टैब 3: रक्त जांच -->
+        <div id="tabLabCheck" style="display:none;">
+            <div class="active-patient-bar">
+                <div class="active-patient-select-wrap">
+                    <label style="font-size:13px; color:#1e3a8a;">👤 मरीज़ चुनें (रजिस्टर्ड सूची से):</label>
+                    <select class="patient-dropdown-sync" onchange="onSelectGlobalPatient(this.value)">
+                        <option value="">-- मरीज़ चुनें (नाम व मोबाइल) --</option>
+                    </select>
+                </div>
+                <div class="active-patient-info" id="activePatientInfoLab">कोई मरीज़ नहीं चुना गया है</div>
+                <button class="btn-quick-new-pat" onclick="goToPatientRegistration()">➕ नया मरीज़ जोड़ें</button>
+            </div>
+
+            <div class="panel-card">
+                <h2 style="margin:0 0 12px 0; font-size:18px; color:var(--primary);">🩸 रक्त जांच (Blood Test) की वैल्यू डालें</h2>
+                <div class="lab-form-grid">
+                    <div><label>हीमोग्लोबिन (Hb - g/dL)</label><input type="number" step="0.1" id="inpHb" placeholder="11.5"></div>
+                    <div><label>WBC Count (cells/µL)</label><input type="number" id="inpWbc" placeholder="8500"></div>
+                    <div><label>प्लेटलेट काउंट (लाख / µL)</label><input type="number" step="0.1" id="inpPlatelet" placeholder="1.8"></div>
+                    <div><label>थायराइड TSH (mIU/L)</label><input type="number" step="0.01" id="inpTsh" placeholder="5.2"></div>
+                    <div><label>Fasting Sugar (FBS - mg/dL)</label><input type="number" id="inpFbs" placeholder="115"></div>
+                    <div><label>Random Sugar (RBS - mg/dL)</label><input type="number" id="inpRbs" placeholder="160"></div>
+                    <div><label>LDL Cholesterol (mg/dL)</label><input type="number" id="inpLdl" placeholder="130"></div>
+                    <div><label>Triglycerides (mg/dL)</label><input type="number" id="inpTrig" placeholder="170"></div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn-submit" onclick="analyzeLabReportOnly()">🔍 ब्लड रिपोर्ट का परिणाम देखें</button>
+                    <button class="btn-reset" onclick="resetLabForm()">साफ करें</button>
+                </div>
+            </div>
+
+            <div id="userLabAnalysisArea" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                    <strong style="font-size:16px;">📋 रक्त जांच विश्लेषण रिपोर्ट:</strong>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button class="btn-confirm-save" id="btnSaveLabConfirm" style="min-width:210px;" onclick="confirmAndSaveLabRecord()">✅ ग्राहक दवाई ले रहा है — सेव करें</button>
+                        <button class="btn-wa" style="min-width:160px;" onclick="shareLabReportWA()">📲 WhatsApp भेजें</button>
+                    </div>
+                </div>
+                <div id="userLabCards" class="cards-list"></div>
+            </div>
+        </div>
+
+        <!-- टैब 4: उत्पाद व रेट लिस्ट -->
+        <div id="tabProducts" style="display:none;">
+            <div class="active-patient-bar">
+                <div class="active-patient-select-wrap">
+                    <label style="font-size:13px; color:#1e3a8a;">👤 मरीज़ चुनें (जिसके लिए बिल बनाना है):</label>
+                    <select class="patient-dropdown-sync" onchange="onSelectGlobalPatient(this.value)">
+                        <option value="">-- मरीज़ चुनें (नाम व मोबाइल) --</option>
+                    </select>
+                </div>
+                <div class="active-patient-info" id="activePatientInfoProd">कोई मरीज़ नहीं चुना गया है</div>
+                <button class="btn-quick-new-pat" onclick="goToPatientRegistration()">➕ नया मरीज़ जोड़ें</button>
+            </div>
+
+            <div class="panel-card">
+                <h2 style="margin:0 0 8px 0; font-size:18px; color:var(--primary);">💊 Ezykart उत्पाद रेट, लाइव स्टॉक एवं कुल MRP कैलकुलेटर</h2>
+                <div class="filter-row" style="margin-bottom:0;">
+                    <input type="text" id="prodSearchInput" placeholder="🔎 उत्पाद का नाम या रोग लिखकर खोजें..." oninput="renderProductRateTable()">
+                    <select id="prodCategoryFilter" onchange="renderProductRateTable()">
+                        <option value="">सभी उत्पाद श्रेणियां</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:700; font-size:14.5px; color:#334155;" id="prodCountLabel"></span>
+                <button class="btn-reset" style="padding:7px 14px; font-size:13px;" onclick="clearSelectedProducts()">चयन साफ करें</button>
+            </div>
+            <div class="table-wrap" id="productRateTableBox"></div>
+        </div>
+
+        <!-- टैब 5: कन्फर्म ऑर्डर व फॉलो-अप -->
+        <div id="tabHistory" style="display:none;">
+            <div class="panel-card">
+                <h2 style="margin:0 0 8px 0; font-size:18px; color:var(--primary);">🔎 मेरे कन्फर्म ऑर्डर, पेमेंट स्टेटस व फॉलो-अप</h2>
+                <div class="filter-row" style="margin-bottom:0;">
+                    <input type="text" id="historySearchInput" placeholder="📞 मोबाइल नंबर या मरीज़ का नाम लिखें..." oninput="renderPatientHistoryList()">
+                    <select id="historyFilterMode" onchange="renderPatientHistoryList()">
+                        <option value="all">मेरे सभी कन्फर्म ऑर्डर</option>
+                        <option value="today">📅 आज के फॉलो-अप (Due Today)</option>
+                        <option value="pendingPay">⏳ बकाया पेमेंट (Pending Payment)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="historyCardsContainer" class="cards-list"></div>
+        </div>
+
+        <!-- टैब 6: मेरी रेफरल टीम -->
+        <div id="tabReferrals" style="display:none;">
+            <div class="panel-card" style="border-top:5px solid var(--blue);">
+                <h2 style="margin:0 0 8px 0; font-size:18px; color:var(--blue);">🤝 मेरी रेफरल टीम (My Direct Referrals)</h2>
+                <p style="margin:0 0 12px 0; font-size:14px; color:var(--muted);">
+                    आपकी रेफरल आईडी: <strong id="myOwnRefCodeBadge" style="color:var(--primary);"></strong> — जो भी नया व्यक्ति आपकी इस ID से जॉइन करेगा, उसकी सूची नीचे दिखेगी।
+                </p>
+                <div class="table-wrap" id="myReferralsTableBox"></div>
+            </div>
+        </div>
+
+        <!-- टैब 7: दैनिक दिनचर्या -->
+        <div id="tabRoutine" style="display:none;">
+            <div id="routineCardsList" class="cards-list"></div>
+        </div>
+
+        <!-- टैब 8: पासवर्ड बदलें -->
+        <div id="tabPassword" style="display:none;">
+            <div class="panel-card" style="max-width:500px; border-top:5px solid var(--primary);">
+                <h2 style="margin:0 0 8px 0; font-size:19px; color:var(--primary);">🔑 अपना लॉगिन पासवर्ड बदलें</h2>
+                <p style="margin:0 0 16px 0; font-size:14px; color:var(--muted);">
+                    सुरक्षा के लिए आप कभी भी अपना पुराना पासवर्ड डालकर नया पासवर्ड सेट कर सकते हैं।
+                </p>
+                <div class="auth-field">
+                    <label>पुराना पासवर्ड (Old Password) <span class="req">*</span></label>
+                    <input type="password" id="oldPassInp" placeholder="वर्तमान पासवर्ड">
+                </div>
+                <div class="auth-field">
+                    <label>नया पासवर्ड (New Password) <span class="req">*</span></label>
+                    <input type="password" id="newPassInp" placeholder="नया पासवर्ड लिखें">
+                </div>
+                <div class="auth-field">
+                    <label>नया पासवर्ड दोबारा लिखें <span class="req">*</span></label>
+                    <input type="password" id="confirmPassInp" placeholder="नया पासवर्ड कन्फर्म करें">
+                </div>
+                <button class="btn-confirm-save" id="btnChangePass" onclick="submitPasswordChange()">💾 नया पासवर्ड अपडेट करें</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- नीचे फिक्स लाइव टोटल बार -->
+    <div class="sticky-cart-bar" id="stickyCartBar">
+        <div class="cart-totals-text" id="cartTotalsDisplay">
+            चुने गए उत्पाद: 0 | कुल MRP: <span class="big-mrp">₹0</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-confirm-save" style="padding:8px 14px; font-size:13.5px; min-width:auto;" onclick="confirmAndSaveCartOrder()">✅ ऑर्डर कन्फर्म व सेव करें</button>
+            <button class="btn-wa" style="padding:8px 14px; font-size:13.5px; min-width:auto;" onclick="shareCartEstimateWA()">📲 WhatsApp</button>
+            <button class="btn-reset" style="padding:8px 12px; font-size:13px; min-width:auto;" onclick="clearSelectedProducts()">रीसेट</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // यहाँ अपना Google Apps Script Web App URL पेस्ट करें
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0DJE6K4FjxaeUIWlJ_ATo6SFQJqxop-kSEarP_YQu85WzQob9FI1ucNxqovWHR2-3/exec";
+    const SESSION_KEY = "ezykart_member_session_v1";
+
+    let currentAdvisor = null;
+    let myReferrals = [];
+    let registeredPatients = [];
+    let selectedPatientObj = null;
+    let allDiseases = [];
+    let allRoutines = [];
+    let allProducts = [];
+    let allHistory = [];
+    const selectedSymptoms = new Set();
+    const selectedCart = new Map();
+    let lastLabWaText = "";
+    let pendingLabPayload = null;
+
+    function switchAuthMode(mode) {
+        const msgBox = document.getElementById("authMsgBox");
+        msgBox.style.display = "none";
+        if (mode === "login") {
+            document.getElementById("tabBtnLogin").classList.add("active");
+            document.getElementById("tabBtnRegister").classList.remove("active");
+            document.getElementById("loginFormWrap").style.display = "block";
+            document.getElementById("registerFormWrap").style.display = "none";
+        } else {
+            document.getElementById("tabBtnRegister").classList.add("active");
+            document.getElementById("tabBtnLogin").classList.remove("active");
+            document.getElementById("registerFormWrap").style.display = "block";
+            document.getElementById("loginFormWrap").style.display = "none";
+        }
+    }
+
+    function showAuthMsg(text, isOk = false) {
+        const box = document.getElementById("authMsgBox");
+        box.textContent = text;
+        box.className = "auth-msg " + (isOk ? "ok" : "err");
+        box.style.display = "block";
+    }
+
+    async function checkReferrerName() {
+        const refId = document.getElementById("regRefId").value.trim().toUpperCase();
+        const preview = document.getElementById("refNamePreview");
+        if (!refId || !GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+            preview.textContent = "";
+            return;
+        }
+        preview.style.color = "#475569";
+        preview.textContent = "⏳ रेफरल आईडी जांची जा रही है...";
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=checkReferrer&refId=${encodeURIComponent(refId)}`);
+            const data = await res.json();
+            if (data.success) {
+                preview.style.color = "#15803d";
+                preview.textContent = `✅ स्पॉन्सर का नाम: ${data.referrerName} (${data.referrerId})`;
+            } else {
+                preview.style.color = "#dc2626";
+                preview.textContent = `❌ ${data.error}`;
+            }
+        } catch (e) { preview.textContent = ""; }
+    }
+
+    async function submitReferralRegistration() {
+        const refId = document.getElementById("regRefId").value.trim().toUpperCase();
+        const name = document.getElementById("regAdvName").value.trim();
+        const mobile = document.getElementById("regAdvMobile").value.trim();
+        const city = document.getElementById("regAdvCity").value.trim();
+        const pass = document.getElementById("regAdvPass").value.trim();
+        const btn = document.getElementById("btnRegisterAdv");
+
+        if (!refId) return showAuthMsg("⚠️ कृपया रेफरल आईडी (Sponsor ID) दर्ज करें।");
+        if (!name) return showAuthMsg("⚠️ कृपया अपना पूरा नाम दर्ज करें।");
+        if (!/^[6-9]\d{9}$/.test(mobile)) return showAuthMsg("⚠️ कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।");
+        if (!city) return showAuthMsg("⚠️ कृपया अपना शहर या गांव दर्ज करें।");
+        if (pass.length < 4) return showAuthMsg("⚠️ कृपया कम से कम 4 अक्षर या अंकों का पासवर्ड बनाएं।");
+
+        btn.disabled = true;
+        btn.textContent = "⏳ रजिस्ट्रेशन हो रहा है...";
+
+        try {
+            const checkRes = await fetch(`${GAS_WEB_APP_URL}?action=checkReferrer&refId=${encodeURIComponent(refId)}`);
+            const checkData = await checkRes.json();
+            if (!checkData.success) {
+                showAuthMsg("❌ " + checkData.error);
+                btn.disabled = false;
+                btn.textContent = "📝 रजिस्ट्रेशन सबमिट करें";
+                return;
+            }
+
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "selfRegisterAdvisor",
+                    referralId: refId, name, mobile, city, password: pass
+                })
+            });
+
+            showAuthMsg(
+                `✅ आपका रजिस्ट्रेशन आवेदन जमा हो गया है! जब एडमिन आपकी आईडी को सक्रिय (Active) कर देंगे, तब आप अपनी Advisor ID और पासवर्ड से लॉगिन कर सकेंगे।`,
+                true
+            );
+            ["regRefId", "regAdvName", "regAdvMobile", "regAdvCity", "regAdvPass"].forEach(id => document.getElementById(id).value = "");
+            document.getElementById("refNamePreview").textContent = "";
+        } catch (err) {
+            showAuthMsg("❌ त्रुटि: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "📝 रजिस्ट्रेशन सबमिट करें";
+        }
+    }
+
+    window.onload = function() {
+        const savedSession = sessionStorage.getItem(SESSION_KEY);
+        if (savedSession) {
+            try {
+                const creds = JSON.parse(savedSession);
+                if (creds.id && creds.pass) {
+                    document.getElementById("loginAdvisorId").value = creds.id;
+                    document.getElementById("loginPassword").value = creds.pass;
+                    verifyAdvisorAndOpenApp();
+                }
+            } catch (e) {}
+        }
+    };
+
+    async function verifyAdvisorAndOpenApp() {
+        const btn = document.getElementById("btnLoginSubmit");
+        const advId = document.getElementById("loginAdvisorId").value.trim().toUpperCase();
+        const pass = document.getElementById("loginPassword").value.trim();
+
+        document.getElementById("authMsgBox").style.display = "none";
+
+        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+            return showAuthMsg("⚠️ कृपया कोड में GAS_WEB_APP_URL की जगह अपना Google Apps Script Web App लिंक डालें।");
+        }
+        if (!advId || !pass) {
+            return showAuthMsg("⚠️ कृपया अपनी Advisor ID और Password दोनों दर्ज करें।");
+        }
+
+        btn.disabled = true;
+        btn.textContent = "⏳ लॉगिन हो रहा है...";
+
+        try {
+            const url = `${GAS_WEB_APP_URL}?action=login&advisorId=${encodeURIComponent(advId)}&password=${encodeURIComponent(pass)}`;
+            const response = await fetch(url);
+            const res = await response.json();
+
+            if (!res.success) {
+                showAuthMsg(res.error || "❌ लॉगिन विफल!");
+                btn.disabled = false;
+                btn.textContent = "🔓 लॉगिन करें व मेंबर डैशबोर्ड खोलें";
+                sessionStorage.removeItem(SESSION_KEY);
+                return;
+            }
+
+            currentAdvisor = res.advisor;
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: advId, pass: pass }));
+
+            myReferrals = res.myReferrals || [];
+            registeredPatients = res.registeredPatients || [];
+            allDiseases = res.diseases || [];
+            allRoutines = res.routines || [];
+            allProducts = res.priceList || [];
+            allHistory = res.patientHistory || [];
+
+            document.getElementById("headerAdvisorInfo").textContent =
+                `🆔 ${currentAdvisor.id} | ${currentAdvisor.name} (${currentAdvisor.city || ""})`;
+            document.getElementById("sidebarAdvisorCard").innerHTML =
+                `<strong>🆔 आईडी: ${currentAdvisor.id}</strong><br>${currentAdvisor.name}<br>📞 ${currentAdvisor.mobile}<br>📍 ${currentAdvisor.city || ""}`;
+            document.getElementById("myOwnRefCodeBadge").textContent = currentAdvisor.id;
+
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("appWrapper").style.display = "block";
+
+            syncPatientDropdowns();
+            renderRegisteredPatientsDirectory();
+            renderMyReferralsTable();
+            updateAdvisorKpis();
+            populateCategories();
+            renderSymptomCheckboxes();
+            populateProductCategories();
+            renderProductRateTable();
+            renderPatientHistoryList();
+            renderRoutineCards();
+        } catch (err) {
+            showAuthMsg("❌ सर्वर से जुड़ने में त्रुटि: " + err.message);
+            btn.disabled = false;
+            btn.textContent = "🔓 लॉगिन करें व मेंबर डैशबोर्ड खोलें";
+        }
+    }
+
+    async function submitPasswordChange() {
+        const oldP = document.getElementById("oldPassInp").value.trim();
+        const newP = document.getElementById("newPassInp").value.trim();
+        const confP = document.getElementById("confirmPassInp").value.trim();
+        const btn = document.getElementById("btnChangePass");
+
+        if (!oldP || !newP || !confP) return alert("⚠️ कृपया सभी पासवर्ड बॉक्स भरें।");
+        if (newP.length < 4) return alert("⚠️ नया पासवर्ड कम से कम 4 अक्षर या अंकों का होना चाहिए।");
+        if (newP !== confP) return alert("❌ नया पासवर्ड और कन्फर्म पासवर्ड मेल नहीं खा रहे हैं!");
+
+        btn.disabled = true;
+        btn.textContent = "⏳ पासवर्ड अपडेट हो रहा है...";
+
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "changePassword",
+                    advisorId: currentAdvisor.id,
+                    oldPassword: oldP,
+                    newPassword: newP
+                })
+            });
+
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id: currentAdvisor.id, pass: newP }));
+            ["oldPassInp", "newPassInp", "confirmPassInp"].forEach(id => document.getElementById(id).value = "");
+            alert("✅ पासवर्ड बदलने का अनुरोध भेज दिया गया है! अगली बार नए पासवर्ड से लॉगिन करें।");
+        } catch (e) {
+            alert("❌ त्रुटि: " + e.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "💾 नया पासवर्ड अपडेट करें";
+        }
+    }
+
+    function renderMyReferralsTable() {
+        const box = document.getElementById("myReferralsTableBox");
+        if (!myReferrals || myReferrals.length === 0) {
+            box.innerHTML = `<div class="loader" style="color:#64748b;">अभी आपकी रेफरल आईडी से कोई नया एडवाइजर नहीं जुड़ा है।</div>`;
+            return;
+        }
+        let html = `<table><thead><tr><th>Advisor ID</th><th>नाम</th><th>मोबाइल नंबर</th><th>शहर / केंद्र</th><th>जॉइनिंग तारीख</th><th>स्टेटस</th></tr></thead><tbody>`;
+        myReferrals.forEach(r => {
+            const badge = r.status.toLowerCase() === "active"
+                ? `<span class="stock-ok">✅ Active</span>`
+                : `<span class="stock-low">⏳ ${r.status} (Admin Approval बाकी)</span>`;
+            html += `<tr><td><strong>${r.id}</strong></td><td>${r.name}</td><td>${r.mobile}</td><td>${r.city}</td><td>${r.regDate || "-"}</td><td>${badge}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        box.innerHTML = html;
+    }
+
+    function startHindiVoiceSearch() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) return alert("आपके ब्राउज़र में वॉइस सर्च समर्थित नहीं है।");
+        const micBtn = document.getElementById("btnVoiceMic");
+        const recognition = new SpeechRecognition();
+        recognition.lang = "hi-IN";
+        recognition.interimResults = false;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "🎙️ सुन रहा हूँ...";
+        recognition.onresult = function(event) {
+            document.getElementById("diseaseSearch").value = event.results[0][0].transcript;
+            renderSymptomCheckboxes();
+        };
+        recognition.onerror = function() { alert("आवाज़ स्पष्ट नहीं सुनाई दी, कृपया दोबारा बोलें।"); };
+        recognition.onend = function() { micBtn.classList.remove("listening"); micBtn.textContent = "🎤 बोलें"; };
+        recognition.start();
+    }
+
+    function updateAdvisorKpis() {
+        let totalMrp = 0, totalDp = 0, totalBv = 0;
+        allHistory.forEach(h => {
+            totalMrp += (Number(h.mrpVal) || 0);
+            totalDp += (Number(h.dpVal) || 0);
+            totalBv += (Number(h.bvVal) || 0);
+        });
+        const margin = totalDp > 0 ? Math.max(0, totalMrp - totalDp) : 0;
+        document.getElementById("kpiTotalPatients").textContent = allHistory.length;
+        document.getElementById("kpiTotalMrp").textContent = `₹${totalMrp.toFixed(0)}`;
+        document.getElementById("kpiTotalMargin").textContent = `₹${margin.toFixed(0)}`;
+        document.getElementById("kpiTotalBv").textContent = `${totalBv} BV`;
+    }
+
+    function logoutAdvisor() {
+        sessionStorage.removeItem(SESSION_KEY);
+        currentAdvisor = null;
+        document.getElementById("appWrapper").style.display = "none";
+        document.getElementById("authScreen").style.display = "flex";
+        document.getElementById("btnLoginSubmit").disabled = false;
+        document.getElementById("btnLoginSubmit").textContent = "🔓 लॉगिन करें व मेंबर डैशबोर्ड खोलें";
+    }
+
+    function getAdvisorSignature() {
+        if (!currentAdvisor) return "";
+        let sig = `\n\n━━━━━━━━━━━━━━━━━━\n*🌿 वेलनेस एडवाइजर:* ${currentAdvisor.name} (ID: ${currentAdvisor.id})`;
+        if (currentAdvisor.mobile) sig += `\n*📞 संपर्क करें:* ${currentAdvisor.mobile}`;
+        if (currentAdvisor.city) sig += `\n*📍 केंद्र:* ${currentAdvisor.city}`;
+        return sig;
+    }
+
+    function toggleSidebar() {
+        const sidebar = document.getElementById("fixedSidebar");
+        const backdrop = document.getElementById("sidebarBackdrop");
+        if (window.innerWidth <= 820) {
+            sidebar.classList.toggle("mobile-open");
+            backdrop.classList.toggle("show");
+        } else {
+            document.body.classList.toggle("sidebar-collapsed");
+        }
+    }
+
+    function toggleCustomerMode() {
+        const isCustomer = document.body.classList.toggle("customer-mode");
+        document.getElementById("modeToggleBtn").textContent = isCustomer ? "🔒 कस्टमर मोड (MRP)" : "👁️ एडवाइजर मोड";
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll(".side-btn").forEach(b => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        ["tabPatientReg", "tabDisease", "tabLabCheck", "tabProducts", "tabHistory", "tabReferrals", "tabRoutine", "tabPassword"].forEach(id => {
+            document.getElementById(id).style.display = "none";
+        });
+        document.getElementById(tabId).style.display = "block";
+        if (window.innerWidth <= 820) {
+            document.getElementById("fixedSidebar").classList.remove("mobile-open");
+            document.getElementById("sidebarBackdrop").classList.remove("show");
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goToPatientRegistration() { switchTab("tabPatientReg", document.getElementById("navBtnPatientReg")); }
+
+    function syncPatientDropdowns() {
+        document.querySelectorAll(".patient-dropdown-sync").forEach(sel => {
+            const currentVal = selectedPatientObj ? selectedPatientObj.patientId : "";
+            sel.innerHTML = `<option value="">-- मरीज़ चुनें (${registeredPatients.length} उपलब्ध) --</option>`;
+            registeredPatients.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.patientId;
+                opt.textContent = `${p.name} — ${p.mobile} (${p.age ? p.age + " वर्ष, " : ""}${p.address || "पता नहीं"})`;
+                sel.appendChild(opt);
+            });
+            sel.value = currentVal;
+        });
+        updateActivePatientBadges();
+    }
+
+    function onSelectGlobalPatient(patId) {
+        selectedPatientObj = registeredPatients.find(p => p.patientId === patId) || null;
+        document.querySelectorAll(".patient-dropdown-sync").forEach(sel => sel.value = patId);
+        updateActivePatientBadges();
+    }
+
+    function updateActivePatientBadges() {
+        const infoText = selectedPatientObj
+            ? `✅ <strong>${selectedPatientObj.name}</strong> (${selectedPatientObj.mobile}) | ${selectedPatientObj.age ? selectedPatientObj.age + " वर्ष, " : ""}${selectedPatientObj.gender} | 📍 ${selectedPatientObj.address || "-"}${selectedPatientObj.medicalNotes ? "<br>⚠️ <em>इतिहास: " + selectedPatientObj.medicalNotes + "</em>" : ""}`
+            : `⚠️ अभी कोई मरीज़ नहीं चुना गया है (ऊपर ड्रॉपडाउन से चुनें या 'नया मरीज़ जोड़ें' दबाएं)`;
+
+        ["activePatientInfoDisease", "activePatientInfoLab", "activePatientInfoProd"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = infoText;
+        });
+    }
+
+    async function registerNewPatientProfile() {
+        const name = document.getElementById("regPatName").value.trim();
+        const mobile = document.getElementById("regPatMobile").value.trim();
+        const age = document.getElementById("regPatAge").value.trim();
+        const gender = document.getElementById("regPatGender").value;
+        const address = document.getElementById("regPatAddress").value.trim();
+        const bloodWeight = document.getElementById("regPatBloodWeight").value.trim();
+        const medicalNotes = document.getElementById("regPatMedicalNotes").value.trim();
+
+        if (!name || !/^[6-9]\d{9}$/.test(mobile) || !age || !address) {
+            alert("⚠️ कृपया मरीज़ का नाम, 10 अंकों का मोबाइल नंबर, उम्र और पता सही-सही भरें!");
+            return;
+        }
+
+        const btn = document.getElementById("btnRegisterPatient");
+        btn.disabled = true;
+        btn.textContent = "⏳ मरीज़ का प्रोफाइल सेव हो रहा है...";
+
+        const tempId = "PT-" + Date.now().toString().slice(-6);
+        const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "registerPatient", name, mobile, age, gender, address, bloodWeight, medicalNotes,
+                    advisorId: currentAdvisor ? currentAdvisor.id : "", advisorName: currentAdvisor ? currentAdvisor.name : ""
+                })
+            });
+
+            const newPatObj = { patientId: tempId, regDate: todayStr, name, mobile, age, gender, address, bloodWeight, medicalNotes, advisorId: currentAdvisor ? currentAdvisor.id : "" };
+            registeredPatients.unshift(newPatObj);
+            selectedPatientObj = newPatObj;
+            syncPatientDropdowns();
+            renderRegisteredPatientsDirectory();
+            clearPatientRegForm();
+
+            const banner = document.getElementById("saveStatusBanner");
+            banner.style.display = "block";
+            banner.textContent = `✅ मरीज़ '${name}' (${mobile}) का संपूर्ण रिकॉर्ड सेव हो गया है!`;
+            switchTab("tabDisease", document.getElementById("navBtnDisease"));
+        } catch (err) {
+            alert("❌ सेव करने में त्रुटि: " + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "💾 मरीज़ का रिकॉर्ड सेव करें व लक्षण जांच पर जाएं";
+        }
+    }
+
+    function clearPatientRegForm() {
+        ["regPatName", "regPatMobile", "regPatAge", "regPatAddress", "regPatBloodWeight", "regPatMedicalNotes"].forEach(id => document.getElementById(id).value = "");
+    }
+
+    function renderRegisteredPatientsDirectory() {
+        const box = document.getElementById("registeredPatientsTableBox");
+        const countEl = document.getElementById("regPatCount");
+        const q = (document.getElementById("regPatDirectorySearch")?.value || "").trim().toLowerCase();
+
+        const filtered = registeredPatients.filter(p => !q || p.name.toLowerCase().includes(q) || p.mobile.includes(q) || p.address.toLowerCase().includes(q));
+        countEl.textContent = filtered.length;
+
+        if (filtered.length === 0) {
+            box.innerHTML = `<div class="loader" style="color:#64748b;">कोई मरीज़ पंजीकृत नहीं है। ऊपर फ़ॉर्म भरकर नया मरीज़ जोड़ें।</div>`;
+            return;
+        }
+
+        let html = `<table><thead><tr><th>तारीख</th><th>मरीज़ का नाम व मोबाइल</th><th>उम्र / लिंग</th><th>पता / गांव</th><th>मेडिकल इतिहास</th><th>एक्शन</th></tr></thead><tbody>`;
+        filtered.forEach(p => {
+            html += `<tr><td>${p.regDate}</td><td><strong>${p.name}</strong><br><small>📞 ${p.mobile}</small></td><td>${p.age} वर्ष / ${p.gender}</td><td>${p.address}</td><td>${p.medicalNotes || "-"}</td><td><button style="background:var(--blue); color:white; border:none; padding:7px 12px; border-radius:7px; cursor:pointer; font-weight:700; font-size:13px;" onclick="selectPatientAndGoToSymptoms('${p.patientId}')">🩺 लक्षण देखें</button></td></tr>`;
+        });
+        html += `</tbody></table>`;
+        box.innerHTML = html;
+    }
+
+    function selectPatientAndGoToSymptoms(patId) { onSelectGlobalPatient(patId); switchTab("tabDisease", document.getElementById("navBtnDisease")); }
+
+    function getValidatedSelectedPatient() {
+        if (!selectedPatientObj) {
+            alert("⚠️ कृपया पहले ऊपर ड्रॉपडाउन से मरीज़ का नाम चुनें (या '➕ नया मरीज़ जोड़ें' बटन से पंजीकरण करें)!");
+            return null;
+        }
+        return {
+            name: selectedPatientObj.name,
+            mobile: selectedPatientObj.mobile,
+            ageGender: `${selectedPatientObj.age ? selectedPatientObj.age + " वर्ष" : ""} / ${selectedPatientObj.gender} / ${selectedPatientObj.address || ""}`
+        };
+    }
+
+    async function sendConfirmedDataToSheet(payload, btnElement = null) {
+        const banner = document.getElementById("saveStatusBanner");
+        banner.style.display = "block";
+        banner.style.background = "#fef3c7";
+        banner.style.borderColor = "#f59e0b";
+        banner.style.color = "#78350f";
+        banner.textContent = "⏳ कन्फर्म किया गया ऑर्डर Google Sheet में सेव हो रहा है...";
+
+        const fullPayload = {
+            action: "saveOrder", ...payload,
+            advisorId: currentAdvisor ? currentAdvisor.id : "",
+            advisorName: currentAdvisor ? currentAdvisor.name : ""
+        };
+
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(fullPayload)
+            });
+
+            if (fullPayload.deductItems) {
+                fullPayload.deductItems.forEach(di => {
+                    const pObj = allProducts.find(p => p.name.toLowerCase().includes(di.name.toLowerCase()) || di.name.toLowerCase().includes(p.name.toLowerCase()));
+                    if (pObj && pObj.stock !== null) pObj.stock = Math.max(0, pObj.stock - (di.qty || 1));
+                });
+                renderProductRateTable();
+            }
+
+            const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+            const nextDate = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toLocaleDateString("en-GB").replace(/\//g, "-");
+            allHistory.unshift({
+                rowNum: null, date: todayStr, name: fullPayload.patientName, mobile: fullPayload.patientMobile,
+                ageGender: fullPayload.ageGender, checkType: fullPayload.checkType, symptoms: fullPayload.symptomsOrValues,
+                disease: fullPayload.matchedDiseases, combos: fullPayload.recommendedCombos, nextFollowUp: nextDate,
+                advisorId: fullPayload.advisorId, mrpVal: Number(fullPayload.totalMrp) || 0,
+                dpVal: Number(fullPayload.totalDp) || 0, bvVal: Number(fullPayload.totalBv) || 0,
+                paymentStatus: "Paid", deliveryStatus: "Delivered"
+            });
+
+            updateAdvisorKpis();
+            renderPatientHistoryList();
+
+            banner.style.background = "#dcfce7";
+            banner.style.borderColor = "#22c55e";
+            banner.style.color = "#14532d";
+            banner.textContent = `✅ कन्फर्म! मरीज़ (${fullPayload.patientName}) का ऑर्डर सेव हो गया है (अगला फॉलो-अप: ${nextDate})।`;
+            banner.scrollIntoView({ behavior: "smooth", block: "center" });
+
+            if (btnElement) {
+                btnElement.textContent = "✔️ शीट में सेव हो चुका है";
+                btnElement.classList.add("saved-done");
+                btnElement.disabled = true;
+            }
+        } catch (e) {
+            banner.style.background = "#fee2e2";
+            banner.style.borderColor = "#ef4444";
+            banner.style.color = "#991b1b";
+            banner.textContent = "❌ रिकॉर्ड सेव करने में समस्या आई: " + e.message;
+        }
+    }
+
+    function populateCategories() {
+        const sel = document.getElementById("categorySelect");
+        sel.innerHTML = `<option value="">सभी स्वास्थ्य श्रेणियां (${allDiseases.length} रोग)</option>`;
+        [...new Set(allDiseases.map(d => d.category).filter(Boolean))].forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c; opt.textContent = c; sel.appendChild(opt);
+        });
+    }
+
+    function renderSymptomCheckboxes() {
+        const grid = document.getElementById("symptomCheckboxes");
+        const q = document.getElementById("diseaseSearch").value.trim().toLowerCase();
+        const cat = document.getElementById("categorySelect").value;
+        const tokenSet = new Set();
+        allDiseases.forEach(d => {
+            if (cat && d.category !== cat) return;
+            d.symptomTokens.forEach(t => {
+                if (!q || t.toLowerCase().includes(q) || d.hinName.toLowerCase().includes(q) || d.engName.toLowerCase().includes(q)) tokenSet.add(t);
+            });
+        });
+        grid.innerHTML = "";
+        Array.from(tokenSet).forEach(sym => {
+            const isChecked = selectedSymptoms.has(sym);
+            const label = document.createElement("label");
+            label.className = "sym-chip" + (isChecked ? " checked" : "");
+            label.innerHTML = `<input type="checkbox" ${isChecked ? "checked" : ""}><span>${sym}</span>`;
+            const cb = label.querySelector("input");
+            cb.onchange = function() {
+                if (cb.checked) { selectedSymptoms.add(sym); label.classList.add("checked"); }
+                else { selectedSymptoms.delete(sym); label.classList.remove("checked"); }
+                document.getElementById("symCountBadge").textContent = `चुने गए लक्षण: ${selectedSymptoms.size}`;
+            };
+            grid.appendChild(label);
+        });
+    }
+
+    function getStockBadgeHtml(stockVal) {
+        if (stockVal === null || stockVal === undefined) return "";
+        if (stockVal <= 0) return `<span class="stock-out">🔴 आउट ऑफ स्टॉक (0)</span>`;
+        if (stockVal <= 5) return `<span class="stock-low">⚠️ कम स्टॉक (${stockVal} बचे)</span>`;
+        return `<span class="stock-ok">🟢 स्टॉक: ${stockVal}</span>`;
+    }
+
+    function showDiseaseResultsOnly() {
+        const q = document.getElementById("diseaseSearch").value.trim().toLowerCase();
+        const cat = document.getElementById("categorySelect").value;
+        const chosenArr = Array.from(selectedSymptoms);
+        if (chosenArr.length === 0 && !q && !cat) return alert("कृपया कम से कम एक लक्षण चुनें या रोग का नाम लिखें!");
+
+        let filtered = [];
+        allDiseases.forEach((d, idx) => {
+            const matchCat = !cat || d.category === cat;
+            const matchText = !q || d.engName.toLowerCase().includes(q) || d.hinName.toLowerCase().includes(q) || d.symptoms.toLowerCase().includes(q);
+            if (!matchCat || !matchText) return;
+            if (chosenArr.length > 0) {
+                const hits = chosenArr.filter(s => d.symptomTokens.includes(s) || d.symptoms.toLowerCase().includes(s.toLowerCase()));
+                if (hits.length > 0) filtered.push({ ...d, origIdx: idx, hitCount: hits.length, matchPercent: Math.round((hits.length / chosenArr.length) * 100), hits: hits });
+            } else {
+                filtered.push({ ...d, origIdx: idx, hitCount: 0, matchPercent: 100, hits: [] });
+            }
+        });
+
+        if (chosenArr.length > 0) filtered.sort((a, b) => b.hitCount - a.hitCount || b.matchPercent - a.matchPercent);
+        const section = document.getElementById("diseaseResultSection");
+        const container = document.getElementById("diseaseCardsList");
+        const pNamePreview = selectedPatientObj ? selectedPatientObj.name : "";
+        document.getElementById("diseaseResultHeading").textContent = `📋 ${pNamePreview ? "मरीज़: " + pNamePreview + " — " : ""}कुल ${filtered.length} संभावित परिणाम:`;
+
+        if (filtered.length === 0) { container.innerHTML = `<div class="loader" style="color:#64748b;">कोई सीधा मिलान नहीं मिला।</div>`; section.style.display = "block"; return; }
+
+        let html = "";
+        filtered.forEach(item => {
+            const matchBadge = chosenArr.length > 0 ? `<span class="match-badge">🎯 ${item.matchPercent}% मिलान (${item.hits.join(", ")})</span>` : "";
+            const symsHtml = item.symptoms ? `<div class="syms-box"><strong>🩺 प्रमुख लक्षण:</strong> ${item.symptoms}</div>` : "";
+            let medItemsHtml = "";
+            if (item.productDetails) {
+                item.productDetails.forEach(pd => {
+                    const dpTag = pd.dp !== null ? `<span class="dist-only"> | DP: ₹${pd.dp}</span>` : "";
+                    const priceBadge = (pd.mrp !== null && pd.mrp !== undefined) ? `<span class="med-price-tag">MRP: ₹${pd.mrp}${dpTag}</span>` : `<span class="med-price-tag" style="background:#f1f5f9; color:#64748b;">MRP: शीट में भरें</span>`;
+                    medItemsHtml += `<div class="med-item"><div class="med-item-top"><span class="med-name">💊 ${pd.name} ${pd.inCombo ? "⭐" : ""} ${getStockBadgeHtml(pd.stock)}</span>${priceBadge}</div><div style="margin-top:3px;">👉 <strong>किस काम के लिए:</strong> ${pd.role}</div>${pd.dosage ? `<div class="dosage-line">⏰ <strong>सेवन विधि:</strong> ${pd.dosage}</div>` : ""}</div>`;
+                });
+            }
+
+            const ct = item.comboTotals || { mrp: 0, dp: 0, offerPrice: 0, bv: 0, pricedCount: 0, totalComboItems: 0 };
+            const totalMrpText = ct.mrp > 0 ? `₹${ct.mrp.toFixed(2)}` : `₹0 (शीट में MRP भरें)`;
+            let subDetails = [];
+            if (ct.dp > 0) subDetails.push(`<span class="dist-only">कुल DP: ₹${ct.dp.toFixed(2)}</span>`);
+            if (ct.offerPrice > 0) subDetails.push(`ऑफर टोटल: ₹${ct.offerPrice.toFixed(2)}`);
+            if (ct.bv > 0) subDetails.push(`<span class="dist-only">कुल BV: ${ct.bv}</span>`);
+            const subText = subDetails.length > 0 ? subDetails.join(" • ") : `कॉम्बिनेशन के ${ct.pricedCount}/${ct.totalComboItems} उत्पादों का रेट उपलब्ध`;
+            const symTextForSave = chosenArr.length > 0 ? chosenArr.join(", ") : `खोज: ${q || cat}`;
+
+            html += `
+                <div class="disease-card">
+                    <div class="badges"><span class="cat-badge">${item.category}</span>${matchBadge}</div>
+                    <h3 class="disease-title">${item.id}. ${item.hinName} (${item.engName})</h3>
+                    ${symsHtml}
+                    <div class="med-breakdown-box">
+                        <div class="combo-highlight">✅ अनुशंसित कॉम्बिनेशन: ${item.combination}</div>
+                        ${medItemsHtml}
+                        <div class="total-cost-box">
+                            <div><div class="total-cost-main">💰 कॉम्बिनेशन कुल MRP: ${totalMrpText}</div><div class="total-cost-sub">${subText}</div></div>
+                            <div style="font-size:12px; opacity:0.85;">(⭐ मुख्य कॉम्बिनेशन उत्पाद)</div>
+                        </div>
+                    </div>
+                    <div class="diet-grid">
+                        <div class="eat-box"><strong>🥗 क्या खाना चाहिए:</strong>${item.eat}</div>
+                        <div class="avoid-box"><strong>🚫 क्या नहीं खाना चाहिए:</strong>${item.avoid}</div>
+                    </div>
+                    <div class="card-actions-bar">
+                        <button class="btn-confirm-save" onclick="confirmAndSaveSingleDisease(${item.origIdx}, '${symTextForSave.replace(/'/g, "\\'")}', ${item.matchPercent}, this)">✅ ग्राहक दवाई ले रहा है — कन्फर्म व शीट में सेव करें</button>
+                        <button class="btn-wa" onclick="shareDiseaseWA(${item.origIdx})">📲 WhatsApp पर भेजें</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+        section.style.display = "block";
+        section.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function confirmAndSaveSingleDisease(origIdx, symText, matchPercent, btnEl) {
+        const patient = getValidatedSelectedPatient();
+        if (!patient) return;
+        const d = allDiseases[origIdx];
+        const ct = d.comboTotals || { mrp: 0, dp: 0, bv: 0 };
+        if (!confirm(`क्या आप कन्फर्म करते हैं कि ग्राहक दवाई ले रहा है?\n\n• मरीज़: ${patient.name} (${patient.mobile})\n• बीमारी: ${d.hinName}\n• कुल MRP: ₹${ct.mrp.toFixed(2)}`)) return;
+        const deductList = (d.productDetails || []).filter(pd => pd.inCombo).map(pd => ({ name: pd.name, qty: 1 }));
+        sendConfirmedDataToSheet({
+            patientName: patient.name, patientMobile: patient.mobile, ageGender: patient.ageGender,
+            checkType: "कन्फर्म दवाई ऑर्डर (रोग पहचान)", symptomsOrValues: symText,
+            matchedDiseases: `${d.hinName} (${d.engName}) [${matchPercent}% मिलान]`,
+            recommendedCombos: `${d.combination} [Total MRP: ₹${ct.mrp.toFixed(2)}]`,
+            totalMrp: ct.mrp, totalDp: ct.dp, totalBv: ct.bv, deductItems: deductList
+        }, btnEl);
+    }
+
+    function shareDiseaseWA(idx) {
+        const pName = selectedPatientObj ? selectedPatientObj.name : "ग्राहक / मरीज़";
+        const d = allDiseases[idx];
+        const ct = d.comboTotals || { mrp: 0 };
+        let msg = `*🌿 Ezykart स्वास्थ्य सलाह एवं कोटेशन (${pName})*\n\n*रोग / समस्या:* ${d.hinName} (${d.engName})\n`;
+        if (d.symptoms) msg += `*🩺 लक्षण:* ${d.symptoms}\n`;
+        msg += `\n*✅ अनुशंसित कॉम्बिनेशन:* ${d.combination}\n\n*💊 औषधि विवरण, कीमत व सेवन विधि:*\n`;
+        if (d.productDetails) {
+            d.productDetails.forEach(pd => {
+                const pTag = pd.mrp !== null ? ` [MRP: ₹${pd.mrp}]` : "";
+                msg += `• *${pd.name}${pTag}:* ${pd.role}\n  _सेवन विधि: ${pd.dosage}_\n`;
+            });
+        }
+        if (ct.mrp > 0) msg += `\n*💰 कॉम्बिनेशन कुल MRP: ₹${ct.mrp.toFixed(2)}*\n`;
+        msg += `\n*🥗 क्या खाएं:* ${d.eat}\n\n*🚫 परहेज:* ${d.avoid}` + getAdvisorSignature();
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function resetDiseaseSection() {
+        document.getElementById("diseaseSearch").value = "";
+        document.getElementById("categorySelect").value = "";
+        selectedSymptoms.clear();
+        document.getElementById("symCountBadge").textContent = "चुने गए लक्षण: 0";
+        document.getElementById("diseaseResultSection").style.display = "none";
+        renderSymptomCheckboxes();
+    }
+
+    function analyzeLabReportOnly() {
+        const isFemale = selectedPatientObj && selectedPatientObj.gender === "महिला";
+        const results = [], inputSummary = [];
+        const hb = parseFloat(document.getElementById("inpHb").value);
+        if (!isNaN(hb)) {
+            inputSummary.push(`Hb: ${hb}`);
+            const minHb = isFemale ? 12.0 : 13.5, maxHb = isFemale ? 15.5 : 17.5;
+            if (hb < minHb) results.push({ name: `हीमोग्लोबिन: ${hb} g/dL`, status: "low", badge: "⬇️ कम (Anemia)", advice: "Blood Purifier Syrup + Punarnava Cap + Amla Juice" });
+            else if (hb > maxHb) results.push({ name: `हीमोग्लोबिन: ${hb} g/dL`, status: "high", badge: "⬆️ अधिक", advice: "पर्याप्त पानी पिएं व डॉक्टर से मिलें" });
+            else results.push({ name: `हीमोग्लोबिन: ${hb} g/dL`, status: "normal", badge: "✅ सामान्य", advice: "संतुलित आहार जारी रखें" });
+        }
+        const wbc = parseFloat(document.getElementById("inpWbc").value);
+        if (!isNaN(wbc)) {
+            inputSummary.push(`WBC: ${wbc}`);
+            if (wbc < 4000) results.push({ name: `WBC: ${wbc}`, status: "low", badge: "⬇️ कम इम्यूनिटी", advice: "Immunity Booster Cap + Giloy Juice + Tulsi Gold Drop" });
+            else if (wbc > 11000) results.push({ name: `WBC: ${wbc}`, status: "high", badge: "⬆️ अधिक", advice: "डॉक्टर से परामर्श लें" });
+            else results.push({ name: `WBC: ${wbc}`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const plt = parseFloat(document.getElementById("inpPlatelet").value);
+        if (!isNaN(plt)) {
+            inputSummary.push(`Platelets: ${plt}L`);
+            if (plt < 1.5) results.push({ name: `Platelets: ${plt} लाख`, status: "high", badge: "🚨 कम", advice: "Os-Plate++ Cap/Syrup + पपीता पत्ता रस" });
+            else results.push({ name: `Platelets: ${plt} लाख`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const tsh = parseFloat(document.getElementById("inpTsh").value);
+        if (!isNaN(tsh)) {
+            inputSummary.push(`TSH: ${tsh}`);
+            if (tsh < 0.4) results.push({ name: `TSH: ${tsh} mIU/L`, status: "low", badge: "⬇️ कम (Hyperthyroid)", advice: "Thyroid Care Cap + Thyrodin Syrup + Punarnava Cap" });
+            else if (tsh > 4.0) results.push({ name: `TSH: ${tsh} mIU/L`, status: "high", badge: "⬆️ अधिक (Hypothyroid)", advice: "Thyroid Care Cap + Thyrodin Syrup + Ashwagandha Cap" });
+            else results.push({ name: `TSH: ${tsh} mIU/L`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const fbs = parseFloat(document.getElementById("inpFbs").value);
+        if (!isNaN(fbs)) {
+            inputSummary.push(`FBS: ${fbs}`);
+            if (fbs > 125) results.push({ name: `Fasting Sugar: ${fbs}`, status: "high", badge: "⬆️ उच्च शुगर", advice: "Diabetic Care Cap + Diabetic Care Syrup + Diabo Care Juice" });
+            else if (fbs > 100) results.push({ name: `Fasting Sugar: ${fbs}`, status: "low", badge: "⚠️ प्री-डायबिटीज", advice: "चीनी-मैदा बंद करें" });
+            else results.push({ name: `Fasting Sugar: ${fbs}`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const rbs = parseFloat(document.getElementById("inpRbs").value);
+        if (!isNaN(rbs)) {
+            inputSummary.push(`RBS: ${rbs}`);
+            if (rbs >= 200) results.push({ name: `Random Sugar: ${rbs}`, status: "high", badge: "⬆️ उच्च शुगर", advice: "Diabetic Care Cap + Diabetic Care Syrup + Diabo Care Juice" });
+            else results.push({ name: `Random Sugar: ${rbs}`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const ldl = parseFloat(document.getElementById("inpLdl").value);
+        if (!isNaN(ldl)) {
+            inputSummary.push(`LDL: ${ldl}`);
+            if (ldl >= 100) results.push({ name: `LDL Cholesterol: ${ldl}`, status: "high", badge: "⬆️ अधिक", advice: "Heart Care Tab + Arjun Chhaal" });
+            else results.push({ name: `LDL Cholesterol: ${ldl}`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+        const trig = parseFloat(document.getElementById("inpTrig").value);
+        if (!isNaN(trig)) {
+            inputSummary.push(`Triglycerides: ${trig}`);
+            if (trig >= 150) results.push({ name: `Triglycerides: ${trig}`, status: "high", badge: "⬆️ अधिक", advice: "Liver Care Cap + Heart Care Tab" });
+            else results.push({ name: `Triglycerides: ${trig}`, status: "normal", badge: "✅ सामान्य", advice: "सामान्य" });
+        }
+
+        if (results.length === 0) return alert("कृपया कम से कम एक जांच की वैल्यू डालें!");
+
+        const pName = selectedPatientObj ? selectedPatientObj.name : "मरीज़";
+        const area = document.getElementById("userLabAnalysisArea");
+        const container = document.getElementById("userLabCards");
+        const saveBtn = document.getElementById("btnSaveLabConfirm");
+        saveBtn.textContent = "✅ ग्राहक दवाई ले रहा है — सेव करें";
+        saveBtn.classList.remove("saved-done");
+        saveBtn.disabled = false;
+
+        let html = "", waLines = [`*🩸 रक्त जांच रिपोर्ट (${pName})*\n`];
+        results.forEach(r => {
+            const cls = r.status === "normal" ? "status-normal" : (r.status === "low" ? "status-low" : "status-high");
+            html += `<div class="lab-result-card ${cls}"><h3 style="margin:0 0 6px 0;">${r.name} — <span>${r.badge}</span></h3><div class="combo-highlight" style="margin-bottom:0;">🌿 सुझाव: ${r.advice}</div></div>`;
+            waLines.push(`• *${r.name}* (${r.badge}) → ${r.advice}`);
+        });
+
+        lastLabWaText = waLines.join("\n") + getAdvisorSignature();
+        pendingLabPayload = {
+            checkType: "कन्फर्म दवाई ऑर्डर (रक्त जांच)",
+            symptomsOrValues: inputSummary.join(", "),
+            matchedDiseases: results.map(r => `${r.name} [${r.badge}]`).join(" | "),
+            recommendedCombos: results.filter(r => r.status !== "normal").map(r => r.advice).join(" | ") || "सभी मान सामान्य"
+        };
+
+        container.innerHTML = html;
+        area.style.display = "block";
+        area.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function confirmAndSaveLabRecord() {
+        if (!pendingLabPayload) return;
+        const patient = getValidatedSelectedPatient();
+        if (!patient) return;
+        if (!confirm(`क्या आप कन्फर्म करते हैं कि ग्राहक दवाई ले रहा है?\n\n• मरीज़: ${patient.name} (${patient.mobile})`)) return;
+        sendConfirmedDataToSheet({ patientName: patient.name, patientMobile: patient.mobile, ageGender: patient.ageGender, ...pendingLabPayload }, document.getElementById("btnSaveLabConfirm"));
+    }
+
+    function shareLabReportWA() { if (lastLabWaText) window.open(`https://wa.me/?text=${encodeURIComponent(lastLabWaText)}`, "_blank"); }
+    function resetLabForm() { ["inpHb", "inpWbc", "inpPlatelet", "inpTsh", "inpFbs", "inpRbs", "inpLdl", "inpTrig"].forEach(id => document.getElementById(id).value = ""); pendingLabPayload = null; document.getElementById("userLabAnalysisArea").style.display = "none"; }
+
+    function populateProductCategories() {
+        const sel = document.getElementById("prodCategoryFilter");
+        sel.innerHTML = `<option value="">सभी उत्पाद श्रेणियां (${allProducts.length})</option>`;
+        [...new Set(allProducts.map(p => p.category).filter(Boolean))].forEach(c => {
+            const opt = document.createElement("option");
+            opt.value = c; opt.textContent = c; sel.appendChild(opt);
+        });
+    }
+
+    function toggleProductInCart(prodId, checkbox) {
+        if (checkbox.checked) selectedCart.set(prodId, 1);
+        else selectedCart.delete(prodId);
+        renderProductRateTable();
+        updateCartTotalsBar();
+    }
+
+    function updateProductQty(prodId, newQty) {
+        const q = Math.max(1, parseInt(newQty) || 1);
+        if (selectedCart.has(prodId)) { selectedCart.set(prodId, q); updateCartTotalsBar(); }
+    }
+
+    function clearSelectedProducts() { selectedCart.clear(); renderProductRateTable(); updateCartTotalsBar(); }
+
+    function updateCartTotalsBar() {
+        const bar = document.getElementById("stickyCartBar");
+        const display = document.getElementById("cartTotalsDisplay");
+        if (selectedCart.size === 0) { bar.style.display = "none"; return; }
+
+        let totalItems = 0, sumMrp = 0, sumDp = 0, sumOffer = 0, sumBv = 0;
+        selectedCart.forEach((qty, id) => {
+            const prod = allProducts.find(p => p.id === id);
+            if (prod) {
+                totalItems += qty;
+                if (prod.mrp !== null) sumMrp += prod.mrp * qty;
+                if (prod.dp !== null) sumDp += prod.dp * qty;
+                if (prod.offerPrice !== null) sumOffer += prod.offerPrice * qty;
+                if (prod.bv !== null) sumBv += prod.bv * qty;
+            }
+        });
+
+        let extraParts = [];
+        if (sumDp > 0) extraParts.push(`<span class="dist-only">कुल DP: ₹${sumDp.toFixed(2)}</span>`);
+        if (sumOffer > 0) extraParts.push(`ऑफर टोटल: ₹${sumOffer.toFixed(2)}`);
+        if (sumBv > 0) extraParts.push(`<span class="dist-only">कुल BV: ${sumBv}</span>`);
+        if (sumDp > 0 && sumMrp > sumDp) extraParts.push(`<span class="dist-only" style="color:#4ade80;">लाभ: ₹${(sumMrp - sumDp).toFixed(2)}</span>`);
+
+        display.innerHTML = `चुने गए उत्पाद: ${selectedCart.size} (मात्रा: ${totalItems}) | कुल MRP: <span class="big-mrp">₹${sumMrp.toFixed(2)}</span>${extraParts.length > 0 ? `<br><small style="color:#cbd5e1;">${extraParts.join(" • ")}</small>` : ""}`;
+        bar.style.display = "flex";
+    }
+
+    function confirmAndSaveCartOrder() {
+        if (selectedCart.size === 0) return;
+        const patient = getValidatedSelectedPatient();
+        if (!patient) return;
+
+        let itemStrings = [], deductItems = [], sumMrp = 0, sumDp = 0, sumBv = 0;
+        selectedCart.forEach((qty, id) => {
+            const p = allProducts.find(item => item.id === id);
+            if (p) {
+                sumMrp += (p.mrp || 0) * qty;
+                sumDp += (p.dp || 0) * qty;
+                sumBv += (p.bv || 0) * qty;
+                itemStrings.push(`${p.name} (x${qty})`);
+                deductItems.push({ name: p.name, qty: qty });
+            }
+        });
+
+        if (!confirm(`क्या आप इस ऑर्डर को कन्फर्म करके Google Sheet में सेव करना चाहते हैं?\n\n• मरीज़: ${patient.name} (${patient.mobile})\n• कुल MRP: ₹${sumMrp.toFixed(2)}`)) return;
+
+        sendConfirmedDataToSheet({
+            patientName: patient.name, patientMobile: patient.mobile, ageGender: patient.ageGender,
+            checkType: "कन्फर्म दवाई ऑर्डर (प्रोडक्ट लिस्ट)", symptomsOrValues: "सीधा उत्पाद चयन",
+            matchedDiseases: `${selectedCart.size} उत्पाद चुने गए`,
+            recommendedCombos: `${itemStrings.join(" + ")} [Total MRP: ₹${sumMrp.toFixed(2)}]`,
+            totalMrp: sumMrp, totalDp: sumDp, totalBv: sumBv, deductItems: deductItems
+        });
+    }
+
+    function shareCartEstimateWA() {
+        if (selectedCart.size === 0) return;
+        const pName = selectedPatientObj ? selectedPatientObj.name : "ग्राहक / मरीज़";
+        let lines = [`*🧾 Ezykart उत्पाद एस्टीमेट (${pName})*\n`], sumMrp = 0;
+        selectedCart.forEach((qty, id) => {
+            const p = allProducts.find(item => item.id === id);
+            if (p) {
+                const lineMrp = (p.mrp || 0) * qty;
+                sumMrp += lineMrp;
+                lines.push(`• *${p.name}* (${p.packSize}) × ${qty} = ₹${lineMrp.toFixed(2)}`);
+            }
+        });
+        lines.push(`\n*💰 कुल MRP टोटल: ₹${sumMrp.toFixed(2)}*`, getAdvisorSignature());
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+    }
+
+    function renderProductRateTable() {
+        const q = document.getElementById("prodSearchInput").value.trim().toLowerCase();
+        const cat = document.getElementById("prodCategoryFilter").value;
+        const box = document.getElementById("productRateTableBox");
+        const countLabel = document.getElementById("prodCountLabel");
+
+        const filtered = allProducts.filter(p => (!cat || p.category === cat) && (!q || p.name.toLowerCase().includes(q) || p.uses.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+        countLabel.textContent = `कुल उत्पाद: ${filtered.length}`;
+
+        if (filtered.length === 0) { box.innerHTML = `<div class="loader">कोई उत्पाद नहीं मिला।</div>`; return; }
+
+        let html = `<table><thead><tr><th>चुनें</th><th>मात्रा</th><th>उत्पाद का नाम व स्टॉक</th><th>उपयोग व सेवन विधि</th><th>MRP (₹)</th><th class="dist-only">DP (₹)</th><th>ऑफर प्राइस</th><th class="dist-only">BV</th></tr></thead><tbody>`;
+        filtered.forEach(p => {
+            const isChecked = selectedCart.has(p.id);
+            const qtyVal = isChecked ? selectedCart.get(p.id) : 1;
+            const mrpStr = p.mrp !== null ? `<span class="price-pill">₹${p.mrp}</span>` : `<span class="price-empty">-</span>`;
+            const dpStr = p.dp !== null ? `<span class="price-pill" style="background:#e0f2fe; color:#0369a1;">₹${p.dp}</span>` : `<span class="price-empty">-</span>`;
+            const offerStr = p.offerPrice !== null ? `<span class="price-pill" style="background:#fef3c7; color:#92400e;">₹${p.offerPrice}</span>` : `<span class="price-empty">-</span>`;
+            html += `<tr class="${isChecked ? "selected-row" : ""}"><td><input type="checkbox" style="width:19px; height:19px; accent-color:#14532d;" ${isChecked ? "checked" : ""} onchange="toggleProductInCart(${p.id}, this)"></td><td><input type="number" class="qty-input" min="1" value="${qtyVal}" ${isChecked ? "" : "disabled"} onchange="updateProductQty(${p.id}, this.value)"></td><td><strong>${p.name}</strong> ${getStockBadgeHtml(p.stock)}<br><small style="color:#64748b;">पैक: ${p.packSize}</small></td><td><div>${p.uses}</div>${p.dosage ? `<small style="color:#0369a1;">⏰ ${p.dosage}</small>` : ""}</td><td>${mrpStr}</td><td class="dist-only">${dpStr}</td><td>${offerStr}</td><td class="dist-only">${p.bv !== null ? "<strong>" + p.bv + "</strong>" : "-"}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        box.innerHTML = html;
+    }
+
+    function renderPatientHistoryList() {
+        const container = document.getElementById("historyCardsContainer");
+        const q = (document.getElementById("historySearchInput")?.value || "").trim().toLowerCase();
+        const mode = document.getElementById("historyFilterMode")?.value || "all";
+        const todayStr = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
+
+        const filtered = allHistory.filter(h => {
+            const matchText = !q || h.name.toLowerCase().includes(q) || h.mobile.includes(q) || h.disease.toLowerCase().includes(q);
+            if (!matchText) return false;
+            if (mode === "today") return h.nextFollowUp && h.nextFollowUp === todayStr;
+            if (mode === "pendingPay") return (h.paymentStatus || "").toLowerCase() !== "paid";
+            return true;
+        });
+
+        if (filtered.length === 0) { container.innerHTML = `<div class="loader" style="color:#64748b;">कोई कन्फर्म ऑर्डर रिकॉर्ड नहीं मिला।</div>`; return; }
+
+        let html = "";
+        filtered.forEach((h, idx) => {
+            const waFollowMsg = `नमस्ते *${h.name}* जी 🙏,\nEzykart वेलनेस केयर से आपका हालचाल जानने के लिए संपर्क कर रहे हैं। आपकी पिछली समस्या (*${h.disease}*) और दवाइयों का कोर्स कैसा चल रहा है?${getAdvisorSignature()}`;
+            const statusControls = h.rowNum ? `
+                <div class="status-control-row">
+                    <div>
+                        <label style="font-size:12.5px;">💳 पेमेंट स्टेटस:</label>
+                        <select style="padding:7px 9px; font-size:13.5px;" onchange="updateOrderRowStatus(${h.rowNum}, 'paymentStatus', this.value)">
+                            <option value="Paid" ${h.paymentStatus === "Paid" ? "selected" : ""}>✅ Paid (पूरा भुगतान)</option>
+                            <option value="Pending" ${h.paymentStatus === "Pending" ? "selected" : ""}>⏳ Pending (उधार / बाकी)</option>
+                            <option value="Partial" ${h.paymentStatus === "Partial" ? "selected" : ""}>🌓 Partial (आंशिक भुगतान)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12.5px;">🚚 डिलीवरी स्टेटस:</label>
+                        <select style="padding:7px 9px; font-size:13.5px;" onchange="updateOrderRowStatus(${h.rowNum}, 'deliveryStatus', this.value)">
+                            <option value="Delivered" ${h.deliveryStatus === "Delivered" ? "selected" : ""}>📦 Delivered (दवाई दे दी गई)</option>
+                            <option value="Ordered" ${h.deliveryStatus === "Ordered" ? "selected" : ""}>🛒 Ordered (मंगवाई गई है)</option>
+                        </select>
+                    </div>
+                </div>
+            ` : "";
+
+            html += `
+                <div class="disease-card" style="border-top-color:#1d4ed8;">
+                    <div class="badges">
+                        <span class="cat-badge">📅 तारीख: ${h.date}</span>
+                        ${h.nextFollowUp ? `<span class="match-badge" style="background:#fef3c7; color:#92400e; border-color:#f59e0b;">🔔 अगला फॉलो-अप: ${h.nextFollowUp}</span>` : ""}
+                        ${h.mrpVal > 0 ? `<span class="match-badge">💰 MRP: ₹${h.mrpVal}</span>` : ""}
+                    </div>
+                    <h3 class="disease-title">👤 ${h.name} — 📞 ${h.mobile} <small style="font-weight:500; color:#64748b;">(${h.ageGender})</small></h3>
+                    <div class="syms-box" style="font-size:15px;"><strong>🩺 समस्या:</strong> ${h.disease}<br><small><strong>लक्षण/जांच:</strong> ${h.symptoms}</small></div>
+                    <div class="combo-highlight">💊 दी गई दवाइयां: ${h.combos}</div>
+                    ${statusControls}
+                    <div class="card-actions-bar">
+                        <button class="btn-confirm-save" onclick="repeatPatientOrder(${idx})">🔄 1-क्लिक रिपीट ऑर्डर कन्फर्म करें</button>
+                        <a class="btn-wa" style="text-align:center; text-decoration:none;" target="_blank" href="https://wa.me/91${h.mobile}?text=${encodeURIComponent(waFollowMsg)}">📲 फॉलो-अप WhatsApp भेजें</a>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    async function updateOrderRowStatus(rowNum, field, val) {
+        try {
+            await fetch(GAS_WEB_APP_URL, {
+                method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "updateOrderStatus", rowNum: rowNum, [field]: val })
+            });
+            const target = allHistory.find(item => item.rowNum === rowNum);
+            if (target) target[field] = val;
+        } catch (e) {}
+    }
+
+    function repeatPatientOrder(idx) {
+        const h = allHistory[idx];
+        if (!h || !confirm(`क्या आप ${h.name} (${h.mobile}) का यही ऑर्डर दोबारा कन्फर्म करना चाहते हैं?`)) return;
+        sendConfirmedDataToSheet({
+            patientName: h.name, patientMobile: h.mobile, ageGender: h.ageGender,
+            checkType: "रिपीट ऑर्डर (Repeat Order)", symptomsOrValues: h.symptoms,
+            matchedDiseases: h.disease, recommendedCombos: h.combos,
+            totalMrp: h.mrpVal || 0, totalDp: h.dpVal || 0, totalBv: h.bvVal || 0
+        });
+    }
+
+    function renderRoutineCards() {
+        const container = document.getElementById("routineCardsList");
+        let html = "";
+        allRoutines.forEach(r => {
+            html += `<div class="disease-card" style="border-top-color:#d97706;"><span class="cat-badge">${r.section}</span><h3 style="margin:8px 0;">${r.title}</h3><div class="combo-highlight">📋 मुख्य विवरण एवं लाभ: ${r.details}</div><div class="avoid-box"><strong>⚠️ सावधानियां:</strong> ${r.precautions}</div></div>`;
+        });
+        container.innerHTML = html;
+    }
+</script>
+</body>
+</html>
