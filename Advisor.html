@@ -161,8 +161,19 @@
             white-space: nowrap;
         }
 
-        .header-title-wrap h1 { margin: 0; font-size: 17.5px; line-height: 1.25; }
-        .header-title-wrap p { margin: 0; font-size: 12px; color: #bbf7d0; font-weight: 600; }
+        .header-title-wrap {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.header-title-wrap h1 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
         .header-right { display: flex; align-items: center; gap: 8px; }
 
         .mode-toggle-btn {
