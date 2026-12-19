@@ -20,7 +20,7 @@
             --text: #0f172a;
             --muted: #475569;
             --border: #cbd5e1;
-            --header-h: 68px;
+            --header-h: 64px;
             --sidebar-w: 265px;
         }
 
@@ -129,60 +129,86 @@
         body.sidebar-collapsed #appWrapper { padding-left: 16px; }
         body.customer-mode .dist-only { display: none !important; }
 
+        /* फिक्स हेडर और उसके बटन */
         .fixed-header {
             position: fixed;
-            top: 0; left: 0; right: 0;
+            top: 0;
+            left: 0;
+            right: 0;
             height: var(--header-h);
             background: linear-gradient(135deg, #0f3d22, #166534);
             color: white;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 16px;
+            padding: 0 10px;
             z-index: 1000;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
-            gap: 10px;
+            gap: 8px;
         }
 
-        .header-left { display: flex; align-items: center; gap: 10px; }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
 
         .menu-toggle {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             background: rgba(255, 255, 255, 0.18);
             border: 1px solid rgba(255, 255, 255, 0.4);
             color: white;
-            font-size: 14.5px;
+            font-size: 13.5px;
             font-weight: 700;
-            padding: 7px 11px;
-            border-radius: 9px;
+            padding: 6px 9px;
+            border-radius: 8px;
             cursor: pointer;
             white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .header-title-wrap {
-    min-width: 0;
-    overflow: hidden;
-}
+            min-width: 0;
+            overflow: hidden;
+        }
 
-.header-title-wrap h1 {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.25;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-        .header-right { display: flex; align-items: center; gap: 8px; }
+        .header-title-wrap h1 {
+            margin: 0;
+            font-size: 15.5px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-title-wrap p {
+            margin: 0;
+            font-size: 11.5px;
+            color: #bbf7d0;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
 
         .mode-toggle-btn {
             background: #fef3c7;
             color: #92400e;
             border: 1.5px solid #f59e0b;
-            padding: 6px 11px;
-            border-radius: 20px;
-            font-size: 12.5px;
+            padding: 6px 10px;
+            border-radius: 18px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
@@ -198,9 +224,9 @@
             background: #dc2626;
             color: white;
             border: none;
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 8px;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             white-space: nowrap;
@@ -281,8 +307,13 @@
             #appWrapper { padding-left: 12px; padding-right: 12px; }
             .fixed-sidebar { transform: translateX(-100%); }
             .fixed-sidebar.mobile-open { transform: translateX(0); }
-            .header-title-wrap h1 { font-size: 14.5px; }
             .header-title-wrap p { display: none; }
+        }
+
+        @media (max-width: 520px) {
+            .header-title-wrap h1 { font-size: 13px; }
+            .mode-toggle-btn, .btn-logout { font-size: 11px; padding: 5px 7px; }
+            .menu-toggle { font-size: 12.5px; padding: 5px 8px; }
         }
 
         .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 900; }
@@ -680,9 +711,6 @@
 </head>
 <body>
 
-<!-- ==========================================
-     1. एडवाइजर लॉगिन व रेफरल रजिस्ट्रेशन स्क्रीन
-     ========================================== -->
 <div class="auth-screen" id="authScreen">
     <div class="auth-card">
         <div class="auth-tabs">
@@ -692,7 +720,6 @@
 
         <div class="auth-msg" id="authMsgBox"></div>
 
-        <!-- लॉगिन फ़ॉर्म -->
         <div id="loginFormWrap">
             <div class="auth-header">
                 <h2>🌿 Ezykart वेलनेस एडवाइजर लॉगिन</h2>
@@ -712,7 +739,6 @@
             <button class="btn-auth" id="btnLoginSubmit" onclick="verifyAdvisorAndOpenApp()">🔓 लॉगिन करें व मेंबर डैशबोर्ड खोलें</button>
         </div>
 
-        <!-- नया रेफरल रजिस्ट्रेशन फ़ॉर्म -->
         <div id="registerFormWrap" style="display:none;">
             <div class="auth-header">
                 <h2>🤝 रेफरल से नया एडवाइजर जुड़ें</h2>
@@ -750,9 +776,6 @@
     </div>
 </div>
 
-<!-- ==========================================
-     2. मेंबर / एडवाइजर मुख्य डैशबोर्ड
-     ========================================== -->
 <div id="appWrapper">
     <header class="fixed-header">
         <div class="header-left">
@@ -837,7 +860,6 @@
 
         <div id="saveStatusBanner" class="save-toast"></div>
 
-        <!-- टैब 1: मरीज़ पंजीकरण -->
         <div id="tabPatientReg">
             <div class="panel-card" style="border-top: 5px solid var(--blue);">
                 <h2 style="margin:0 0 6px 0; font-size:20px; color:var(--blue);">👤 नया मरीज़ पंजीकरण एवं संपूर्ण रिकॉर्ड</h2>
@@ -898,7 +920,6 @@
             </div>
         </div>
 
-        <!-- टैब 2: लक्षण व रोग पहचान -->
         <div id="tabDisease" style="display:none;">
             <div class="active-patient-bar">
                 <div class="active-patient-select-wrap">
@@ -940,7 +961,6 @@
             </div>
         </div>
 
-        <!-- टैब 3: रक्त जांच -->
         <div id="tabLabCheck" style="display:none;">
             <div class="active-patient-bar">
                 <div class="active-patient-select-wrap">
@@ -984,7 +1004,6 @@
             </div>
         </div>
 
-        <!-- टैब 4: उत्पाद व रेट लिस्ट -->
         <div id="tabProducts" style="display:none;">
             <div class="active-patient-bar">
                 <div class="active-patient-select-wrap">
@@ -1014,7 +1033,6 @@
             <div class="table-wrap" id="productRateTableBox"></div>
         </div>
 
-        <!-- टैब 5: कन्फर्म ऑर्डर व फॉलो-अप -->
         <div id="tabHistory" style="display:none;">
             <div class="panel-card">
                 <h2 style="margin:0 0 8px 0; font-size:18px; color:var(--primary);">🔎 मेरे कन्फर्म ऑर्डर, पेमेंट स्टेटस व फॉलो-अप</h2>
@@ -1030,7 +1048,6 @@
             <div id="historyCardsContainer" class="cards-list"></div>
         </div>
 
-        <!-- टैब 6: मेरी रेफरल टीम -->
         <div id="tabReferrals" style="display:none;">
             <div class="panel-card" style="border-top:5px solid var(--blue);">
                 <h2 style="margin:0 0 8px 0; font-size:18px; color:var(--blue);">🤝 मेरी रेफरल टीम (My Direct Referrals)</h2>
@@ -1041,12 +1058,10 @@
             </div>
         </div>
 
-        <!-- टैब 7: दैनिक दिनचर्या -->
         <div id="tabRoutine" style="display:none;">
             <div id="routineCardsList" class="cards-list"></div>
         </div>
 
-        <!-- टैब 8: पासवर्ड बदलें -->
         <div id="tabPassword" style="display:none;">
             <div class="panel-card" style="max-width:500px; border-top:5px solid var(--primary);">
                 <h2 style="margin:0 0 8px 0; font-size:19px; color:var(--primary);">🔑 अपना लॉगिन पासवर्ड बदलें</h2>
@@ -1070,7 +1085,6 @@
         </div>
     </main>
 
-    <!-- नीचे फिक्स लाइव टोटल बार -->
     <div class="sticky-cart-bar" id="stickyCartBar">
         <div class="cart-totals-text" id="cartTotalsDisplay">
             चुने गए उत्पाद: 0 | कुल MRP: <span class="big-mrp">₹0</span>
@@ -1085,7 +1099,7 @@
 
 <script>
     // यहाँ अपना Google Apps Script Web App URL पेस्ट करें
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw0DJE6K4FjxaeUIWlJ_ATo6SFQJqxop-kSEarP_YQu85WzQob9FI1ucNxqovWHR2-3/exec";
+    const GAS_WEB_APP_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
     const SESSION_KEY = "ezykart_member_session_v1";
 
     let currentAdvisor = null;
