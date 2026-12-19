@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Ezykart एडमिन कंट्रोल पैनल (Restricted)</title>
+    <style>
+        :root {
+            --primary: #7c2d12;
+            --primary-dark: #431407;
+            --green: #15803d;
+            --blue: #1d4ed8;
+            --red: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, Arial, sans-serif; }
+        body { margin: 0; background: var(--bg); color: #0f172a; font-size: 15.5px; }
+
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1e1b4b, #431407);
+            padding: 16px;
+        }
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 28px 24px;
+            border-radius: 16px;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        .login-box h2 { margin: 6px 0; color: var(--primary-dark); }
+        .field { text-align: left; margin-bottom: 14px; }
+        label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        input, select {
+            width: 100%; padding: 11px 13px; border: 1.5px solid var(--border);
+            border-radius: 9px; font-size: 15px; outline: none;
+        }
+        .btn {
+            padding: 12px 16px; border: none; border-radius: 9px; font-size: 15px;
+            font-weight: 800; cursor: pointer; color: white;
+        }
+        .err-box {
+            display: none; background: #fee2e2; border: 1px solid #f87171;
+            color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 12px;
+            font-size: 13.5px; font-weight: 700; text-align: left;
+        }
+
+        /* एडमिन डैशबोर्ड */
+        #adminDashboard { display: none; max-width: 1140px; margin: 0 auto; padding: 16px; }
+        .top-bar {
+            background: linear-gradient(135deg, #431407, #9a3412);
+            color: white; padding: 16px 20px; border-radius: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+        }
+        .kpi-row {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;
+        }
+        @media (max-width: 720px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
+        .kpi {
+            background: white; padding: 14px; border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); border-left: 5px solid #9a3412;
+        }
+        .kpi small { font-weight: 700; color: #64748b; }
+        .kpi div { font-size: 20px; font-weight: 800; margin-top: 3px; }
+
+        .card {
+            background: white; padding: 18px; border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06); margin-bottom: 18px;
+        }
+        .grid-form {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px; margin-bottom: 14px;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        th { background: #1e293b; color: white; padding: 11px; text-align: left; white-space: nowrap; }
+        td { padding: 10px 11px; border-bottom: 1px solid #e2e8f0; }
+        tr:nth-child(even) { background: #f8fafc; }
+        .badge-ok { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 6px; font-weight: 800; font-size: 12.5px; }
+        .badge-pend { background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 6px; font-weight: 800; font-size: 12.5px; }
+        .badge-off { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 6px; font-weight: 800; font-size: 12.5px; }
+    </style>
+</head>
+<body>
+
+<!-- एडमिन लॉगिन स्क्रीन -->
+<div class="login-wrap" id="adminLoginScreen">
+    <div class="login-box">
+        <div style="font-size:42px;">👑</div>
+        <h2>Ezykart एडमिन कंट्रोल लॉगिन</h2>
+        <p style="color:#64748b; font-size:13.5px; margin-bottom:18px;">केवल मुख्य एडमिन (Admin Role) ही इस पैनल को खोल सकते हैं।</p>
+        <div class="err-box" id="adminErr"></div>
+        <div class="field">
+            <label>Admin ID *</label>
+            <input type="text" id="admId" placeholder="EZY101" style="text-transform:uppercase; font-weight:700;">
+        </div>
+        <div class="field">
+            <label>Admin Password *</label>
+            <input type="password" id="admPass" placeholder="पासवर्ड डालें">
+        </div>
+        <button class="btn" id="btnAdmLogin" style="width:100%; background:#9a3412;" onclick="loginAdmin()">🔐 एडमिन डैशबोर्ड खोलें</button>
+    </div>
+</div>
+
+<!-- मुख्य एडमिन डैशबोर्ड -->
+<div id="adminDashboard">
+    <div class="top-bar">
+        <div>
+            <h2 style="margin:0; font-size:20px;">👑 Ezykart एडमिन नियंत्रण केंद्र</h2>
+            <small id="admHeaderSub">एडमिन लॉगिन</small>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button class="btn" style="background:#15803d; padding:8px 14px;" onclick="loginAdmin()">🔄 रिफ्रेश करें</button>
+            <button class="btn" style="background:#dc2626; padding:8px 14px;" onclick="logoutAdmin()">🚪 लॉगआउट</button>
+        </div>
+    </div>
+
+    <div class="kpi-row">
+        <div class="kpi"><small>👥 कुल एडवाइजर्स</small><div id="kTotalAdv">0</div></div>
+        <div class="kpi" style="border-left-color:#f59e0b;"><small>⏳ एक्टिवेशन बाकी (Pending)</small><div id="kPendingAdv" style="color:#b45309;">0</div></div>
+        <div class="kpi" style="border-left-color:#15803d;"><small>💰 कुल टीम बिक्री (MRP)</small><div id="kTeamMrp" style="color:#15803d;">₹0</div></div>
+        <div class="kpi" style="border-left-color:#1d4ed8;"><small>⭐ कुल टीम BV</small><div id="kTeamBv" style="color:#1d4ed8;">0 BV</div></div>
+    </div>
+
+    <!-- नया एडवाइजर सीधे जोड़ें -->
+    <div class="card" style="border-top:4px solid #15803d;">
+        <h3 style="margin:0 0 12px 0; color:#14532d;">➕ नया एडवाइजर सीधे बनाएं (तुरंत Active)</h3>
+        <div class="grid-form">
+            <div><label>Advisor ID *</label><input type="text" id="cId" placeholder="EZY102" style="text-transform:uppercase;"></div>
+            <div><label>पूरा नाम *</label><input type="text" id="cName" placeholder="नाम लिखें"></div>
+            <div><label>मोबाइल नंबर *</label><input type="tel" id="cMobile" maxlength="10" placeholder="10 अंक"></div>
+            <div><label>शहर / केंद्र</label><input type="text" id="cCity" placeholder="शहर"></div>
+            <div><label>पासवर्ड *</label><input type="text" id="cPass" value="123456"></div>
+            <div>
+                <label>भूमिका (Role)</label>
+                <select id="cRole">
+                    <option value="Advisor">Advisor</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn" style="background:#15803d;" onclick="createNewAdvisorByAdmin()">✅ नया एडवाइजर चालू करें</button>
+    </div>
+
+    <!-- सभी एडवाइजर्स की एक्टिवेशन और पासवर्ड सूची -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <h3 style="margin:0;">🔐 एडवाइजर एक्टिवेशन, रेफरल नेटवर्क व पासवर्ड नियंत्रण</h3>
+            <input type="text" id="advFilterInput" style="max-width:300px;" placeholder="🔍 ID, नाम या रेफरल से खोजें..." oninput="renderAdvisorsTable()">
+        </div>
+        <div class="table-wrap" id="advisorsTableContainer"></div>
+    </div>
+
+    <!-- पूरी टीम के हालिया कन्फर्म ऑर्डर -->
+    <div class="card">
+        <h3 style="margin:0 0 12px 0;">📊 पूरी टीम के हालिया कन्फर्म मरीज़ ऑर्डर</h3>
+        <div class="table-wrap" id="teamOrdersTableContainer"></div>
+    </div>
+</div>
+
+<script>
+    // यहाँ अपना Google Apps Script Web App URL पेस्ट करें
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzJJW7JV0AWFLrZSuCMWwNJkdAM0C7uqMQ6jxPkrFknoz7zKEk6y0NfLQAcQJ6rog2v/exec";
+    let adminCreds = null;
+    let advisorsData = [];
+    let teamOrdersData = [];
+
+    async function loginAdmin() {
+        const id = document.getElementById("admId").value.trim().toUpperCase() || (adminCreds && adminCreds.id);
+        const pass = document.getElementById("admPass").value.trim() || (adminCreds && adminCreds.pass);
+        const errBox = document.getElementById("adminErr");
+        const btn = document.getElementById("btnAdmLogin");
+
+        errBox.style.display = "none";
+        if (!id || !pass) {
+            errBox.textContent = "⚠️ कृपया Admin ID और Password दर्ज करें।";
+            errBox.style.display = "block";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "⏳ सत्यापित हो रहा है...";
+
+        try {
+            const res = await fetch(`${GAS_WEB_APP_URL}?action=adminLogin&adminId=${encodeURIComponent(id)}&password=${encodeURIComponent(pass)}`);
+            const data = await res.json();
+            if (!data.success) {
+                errBox.textContent = data.error || "⛔ प्रवेश अस्वीकृत!";
+                errBox.style.display = "block";
+                btn.disabled = false;
+                btn.textContent = "🔐 एडमिन डैशबोर्ड खोलें";
+                return;
+            }
+
+            adminCreds = { id, pass };
+            advisorsData = data.advisorsList || [];
+            teamOrdersData = data.teamHistory || [];
+
+            document.getElementById("admHeaderSub").textContent = `लॉगिन एडमिन: ${data.admin.name} (${data.admin.id})`;
+            document.getElementById("adminLoginScreen").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "block";
+
+            updateAdminKpis();
+            renderAdvisorsTable();
+            renderTeamOrdersTable();
+        } catch (e) {
+            errBox.textContent = "❌ त्रुटि: " + e.message;
+            errBox.style.display = "block";
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "🔐 एडमिन डैशबोर्ड खोलें";
+        }
+    }
+
+    function logoutAdmin() {
+        adminCreds = null;
+        document.getElementById("adminDashboard").style.display = "none";
+        document.getElementById("adminLoginScreen").style.display = "flex";
+    }
+
+    function updateAdminKpis() {
+        const pendingCount = advisorsData.filter(a => a.status.toLowerCase() !== "active").length;
+        let totalMrp = 0, totalBv = 0;
+        teamOrdersData.forEach(o => { totalMrp += (o.mrpVal || 0); totalBv += (o.bvVal || 0); });
+
+        document.getElementById("kTotalAdv").textContent = advisorsData.length;
+        document.getElementById("kPendingAdv").textContent = pendingCount;
+        document.getElementById("kTeamMrp").textContent = `₹${totalMrp.toFixed(0)}`;
+        document.getElementById("kTeamBv").textContent = `${totalBv} BV`;
+    }
+
+    function renderAdvisorsTable() {
+        const q = (document.getElementById("advFilterInput").value || "").trim().toLowerCase();
+        const filtered = advisorsData.filter(a =>
+            !q || a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) ||
+            a.mobile.includes(q) || a.referralId.toLowerCase().includes(q)
+        );
+
+        let html = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>Advisor ID</th>
+                        <th>नाम व शहर</th>
+                        <th>मोबाइल</th>
+                        <th>रेफरल (Sponsor)</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>एडमिन कंट्रोल</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        filtered.forEach(a => {
+            const st = a.status.toLowerCase();
+            const badge = st === "active" ? `<span class="badge-ok">Active</span>` :
+                          (st === "pending" ? `<span class="badge-pend">Pending</span>` : `<span class="badge-off">Inactive</span>`);
+            const nextSt = st === "active" ? "Inactive" : "Active";
+            const btnColor = st === "active" ? "#dc2626" : "#15803d";
+            const btnText = st === "active" ? "🚫 बंद करें" : "✅ एक्टिवेट करें";
+
+            html += `
+                <tr>
+                    <td><strong>${a.id}</strong><br><small style="color:#64748b;">${a.regDate || ""}</small></td>
+                    <td><strong>${a.name}</strong><br><small>${a.city}</small></td>
+                    <td>${a.mobile}</td>
+                    <td><strong>${a.referralId}</strong></td>
+                    <td>${a.role}</td>
+                    <td>${badge}</td>
+                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="btn" style="background:${btnColor}; padding:6px 10px; font-size:12.5px;" onclick="toggleAdvStatus(${a.rowNum}, '${nextSt}')">${btnText}</button>
+                        <button class="btn" style="background:#1d4ed8; padding:6px 10px; font-size:12.5px;" onclick="resetAdvPass(${a.rowNum}, '${a.id}')">🔑 पासवर्ड</button>
+                    </td>
+                </tr>
+            `;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("advisorsTableContainer").innerHTML = html;
+    }
+
+    async function toggleAdvStatus(rowNum, newStatus) {
+        await fetch(GAS_WEB_APP_URL, {
+            method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "manageAdvisor", subAction: "toggleStatus",
+                adminId: adminCreds.id, adminPassword: adminCreds.pass,
+                rowNum, newStatus
+            })
+        });
+        const target = advisorsData.find(x => x.rowNum === rowNum);
+        if (target) target.status = newStatus;
+        updateAdminKpis();
+        renderAdvisorsTable();
+    }
+
+    async function resetAdvPass(rowNum, advId) {
+        const np = prompt(`एडवाइजर '${advId}' का नया पासवर्ड लिखें:`);
+        if (!np || np.trim().length < 4) return;
+        await fetch(GAS_WEB_APP_URL, {
+            method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "manageAdvisor", subAction: "adminResetPass",
+                adminId: adminCreds.id, adminPassword: adminCreds.pass,
+                rowNum, newPassword: np.trim()
+            })
+        });
+        alert(`✅ '${advId}' का पासवर्ड बदलकर '${np.trim()}' कर दिया गया है।`);
+    }
+
+    async function createNewAdvisorByAdmin() {
+        const newId = document.getElementById("cId").value.trim().toUpperCase();
+        const newName = document.getElementById("cName").value.trim();
+        const newMobile = document.getElementById("cMobile").value.trim();
+        const newCity = document.getElementById("cCity").value.trim();
+        const newPassword = document.getElementById("cPass").value.trim() || "123456";
+        const newRole = document.getElementById("cRole").value;
+
+        if (!newId || !newName || !/^[6-9]\d{9}$/.test(newMobile)) {
+            alert("⚠️ कृपया Advisor ID, नाम और 10 अंकों का मोबाइल नंबर सही भरें।");
+            return;
+        }
+        await fetch(GAS_WEB_APP_URL, {
+            method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "manageAdvisor", subAction: "add",
+                adminId: adminCreds.id, adminPassword: adminCreds.pass,
+                newId, newName, newMobile, newCity, newPassword, newRole
+            })
+        });
+        alert(`✅ नया एडवाइजर '${newId}' सक्रिय हो गया है!`);
+        loginAdmin();
+    }
+
+    function renderTeamOrdersTable() {
+        if (!teamOrdersData.length) {
+            document.getElementById("teamOrdersTableContainer").innerHTML = `<p style="color:#64748b;">अभी कोई ऑर्डर दर्ज नहीं है।</p>`;
+            return;
+        }
+        let html = `<table><thead><tr><th>तारीख</th><th>एडवाइजर</th><th>मरीज़</th><th>बीमारी / उत्पाद</th><th>MRP</th><th>BV</th><th>पेमेंट</th></tr></thead><tbody>`;
+        teamOrdersData.forEach(o => {
+            html += `<tr><td>${o.date}</td><td><strong>${o.advisorId}</strong> (${o.advisorName})</td><td>${o.name}<br><small>${o.mobile}</small></td><td>${o.disease}<br><small>${o.combos}</small></td><td>₹${o.mrpVal}</td><td>${o.bvVal}</td><td>${o.paymentStatus}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        document.getElementById("teamOrdersTableContainer").innerHTML = html;
+    }
+</script>
+</body>
+</html>
